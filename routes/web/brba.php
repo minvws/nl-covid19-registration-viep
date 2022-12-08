@@ -1,0 +1,48 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Http\Controllers\BrbaPdfController;
+use App\Http\Controllers\BrbaUserController;
+
+Route::middleware(['auth:web', 'password', 'active'])->group(function () {
+    Route::middleware(['role:admin', 'role:brba_user_management'])->group(function () {
+        Route::match(['get', 'post'], '/users/brba', [BrbaUserController::class, 'overview'])
+            ->name('users.brba.overview');
+
+        Route::get('/users/brba/entry/{id}', [BrbaUserController::class, 'view'])->name('users.brba.view');
+    });
+
+    Route::middleware(['needs_writeaccess'])->group(function () {
+        Route::middleware(['role:admin', 'role:brba_user_management'])->group(function () {
+            Route::get('/users/brba/create', [BrbaUserController::class, 'create'])
+                ->name('users.brba.create');
+            Route::post('/users/brba/create', [BrbaUserController::class, 'store'])
+                ->name('users.brba.store');
+            Route::get('/users/brba/entry/{id}/edit', [BrbaUserController::class, 'edit'])
+                ->name('users.brba.edit');
+
+            Route::post('/users/brba/entry/{id}/account', [BrbaUserController::class, 'account'])
+                ->name('users.brba.account');
+
+            Route::post('/users/brba/entry/{id}/address', [BrbaUserController::class, 'address'])
+                ->name('users.brba.address');
+            Route::post('/users/brba/entry/{id}/roles', [BrbaUserController::class, 'roles'])
+                ->name('users.brba.roles');
+            Route::post('/users/brba/entry/{id}/reset', [BrbaUserController::class, 'reset'])
+                ->name('users.brba.reset_credentials');
+
+            Route::post('/users/brba/entry/{id}/deactivate', [BrbaUserController::class, 'deactivate'])
+                ->name('users.brba.deactivate');
+            Route::post('/users/brba/entry/{id}/activate', [BrbaUserController::class, 'activate'])
+                ->name('users.brba.activate');
+
+            Route::get('/users/brba/pdf', [BrbaPdfController::class, 'overview'])->name('pdf.brba.overview');
+            Route::post('/users/brba/pdf/batch', [BrbaPdfController::class, 'batchDownload'])
+                    ->name('pdf.brba.batch_download');
+            Route::get('/users/brba/pdf/{uuid}/download', [BrbaPdfController::class, 'download'])->name(
+                'pdf.brba.download'
+            );
+        });
+    });
+});

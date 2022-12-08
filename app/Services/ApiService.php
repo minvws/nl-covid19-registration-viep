@@ -1,0 +1,169 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Models\BrbaUser;
+use App\Role;
+use Cache;
+use GuzzleHttp\Client;
+
+class ApiService
+{
+    protected Client $client;
+
+    protected const BRBA_SYNC_KEY = 'brba_sync_since';
+
+    public function __construct(Client $client)
+    {
+        $this->client = $client;
+    }
+
+    public function createBrbaUser(BrbaUser $brbaUser): bool
+    {
+        $data = [
+            'name' => $brbaUser->name,
+            'email' => $brbaUser->email,
+            'is_admin' => $brbaUser->hasRole(Role::ADMIN),
+            'is_auditor' => $brbaUser->hasRole(Role::AUDITOR),
+            'agb_code' => $brbaUser->agbcode,
+
+            'password' => $brbaUser->credentials->password,
+            'two_factor_secret' => decrypt($brbaUser->two_factor_secret ?? ''),
+        ];
+
+        $response = $this->client->post('/user', [
+            'json' => $data,
+            'http_errors' => false,
+        ]);
+
+        return ($response->getStatusCode() === 200);
+    }
+
+    public function updateBrbaUser(BrbaUser $user): bool
+    {
+        $data = [
+            'name' => $user->name,
+            'is_admin' => $user->hasRole(Role::ADMIN),
+            'is_auditor' => $user->hasRole(Role::AUDITOR),
+            'agb_code' => $user->agbcode,
+        ];
+
+        $response = $this->client->post('/user/' . urlencode($user->email), [
+            'json' => $data,
+            'http_errors' => false,
+        ]);
+
+        return ($response->getStatusCode() === 200);
+    }
+
+    public function getOrganisations(): array
+    {
+        $response = $this->client->get('/organisations', [
+            'http_errors' => false,
+        ]);
+
+        return json_decode($response->getBody()->getContents(), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    public function deactivate(BrbaUser $user): void
+    {
+        $this->client->post('/user/deactivate', [
+            'http_errors' => false,
+            'json' => [
+                'user_email' => $user->email,
+            ],
+        ]);
+    }
+
+    public function activate(BrbaUser $user): void
+    {
+        $this->client->post('/user/activate', [
+            'http_errors' => false,
+            'json' => [
+                'user_email' => $user->email,
+            ],
+        ]);
+    }
+
+    public function reset(BrbaUser $user, ?string $password): void
+    {
+        $this->client->post('/user/reset', [
+            'http_errors' => false,
+            'json' => [
+                'user_email' => $user->email,
+                'password' => $password,
+                'two_factor_secret' => decrypt($user->two_factor_secret ?? ''),
+            ],
+        ]);
+    }
+
+    // Fetches a single user from the BRBA API and updates it in the local database
+    public function syncBrbaUser(BrbaUser $user): void
+    {
+        $response = $this->client->get('/user/' . urlencode($user->email), [
+            'http_errors' => false,
+        ]);
+
+        $data = json_decode($response->getBody()->getContents(), true, flags: JSON_THROW_ON_ERROR);
+        $this->populate($user, $data);
+    }
+
+    // Fetches all new users from the BRBA API and creates them in the local database
+    public function syncNewBrbaUpdates(): void
+    {
+        $now = time();
+        $since = Cache::get(self::BRBA_SYNC_KEY, 0);
+
+        // Iterate pages until we get an empty page
+        $page = 1;
+        do {
+            $response = $this->client->get('/users', [
+                'http_errors' => false,
+                'query' => [
+                    'since' => $since,
+                    'page' => $page,
+                ],
+            ]);
+
+            // Next page
+            $page++;
+
+            if ($response->getStatusCode() != 200) {
+                break;
+            }
+
+            $result = json_decode($response->getBody()->getContents(), true, flags: JSON_THROW_ON_ERROR);
+            foreach ($result['entries'] as $data) {
+                $user = BrbaUser::whereEmail($data['email'])->first();
+                if (!$user) {
+                    $user = new BrbaUser();
+                }
+                $this->populate($user, $data);
+            }
+        } while (count($result['entries']) !== 0);
+
+        Cache::put(self::BRBA_SYNC_KEY, $now);
+    }
+
+    // Populates a BrbaUser model with data from the BRBA API
+    protected function populate(BrbaUser $user, array $data): void
+    {
+        $user->name = $data['name'];
+        $user->email = $data['email'];
+        $user->agbcode = $data['agb_code'];
+        $user->active = $data['active'];
+
+        $roles = [];
+        if ($data['is_admin']) {
+            $roles[] = Role::ADMIN;
+        }
+        if ($data['is_auditor']) {
+            $roles[] = Role::AUDITOR;
+        }
+        $user->roles = $roles;
+
+        $user->save();
+    }
+}

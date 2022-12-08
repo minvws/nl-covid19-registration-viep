@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use App\Models\I3user;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Tests\CreatesApplication;
+
+abstract class TestCase extends BaseTestCase
+{
+    use CreatesApplication;
+    use RefreshDatabase;
+
+    /**
+     * @param array $attributes
+     * @param bool $own
+     *
+     * @return User
+     */
+    protected function setupUser(array $attributes = [], bool $own = false): User
+    {
+        /** @var User $user */
+        $user = User::factory()->create($attributes);
+        $user->password_updated_at = now();
+        $user->active = true;
+        if ($own) {
+            $this->be($user);
+        }
+        return $user;
+    }
+
+    /**
+     * @param array $attributes
+     *
+     * @return I3user
+     */
+    protected function setupI3User(array $attributes = []): I3user
+    {
+        /** @var I3user $user */
+        $user = I3user::factory()->create($attributes);
+        $user->password_updated_at = now();
+        $user->active = true;
+        $user->terms_accepted = 1;
+        return $user;
+    }
+}

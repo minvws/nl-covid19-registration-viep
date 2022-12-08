@@ -1,0 +1,221 @@
+@extends('layouts.app')
+
+@section('content')
+
+    <article>
+        <div>
+
+            <h1>{{__('Modify user')}} {{ $user->email }}</h1>
+
+            @if ($errors->any())
+                <div class="error">
+                    {{__('An error occured while validating the data')}}
+                </div>
+            @endif
+
+            @if (isset($user->active) && !$user->active)
+                <div class="warning">
+                    {{__('This user is inactive')}}
+                </div>
+            @endif
+
+            @if ($user->suspicious_activity >= 1)
+                <div class="warning">
+                    {{__('This account is marked as suspicious')}}
+                </div>
+            @endif
+
+            @if ($user->hasRole(\App\Role::ADMIN) && empty($user->address['street']) && $user->active && !$user->isUzi)
+                <div class="warning">
+                    {{__('The delivery information is empty. Please fill this before resetting a password, which needs to be send by physical mail to the user.')}}
+                </div>
+            @endif
+
+
+            <table>
+                <tr>
+                    <td>{{__('Name')}}</td>
+                    <td>{{$user->name}}</td>
+                </tr>
+                <tr>
+                    <td>{{__('Email')}}</td>
+                    <td>{{$user->email}}</td>
+                </tr>
+                <tr>
+                    <td>{{__('Created at')}}</td>
+                    <td>{{$user->created_at->format('Y-m-d H:i:s')}}</td>
+                </tr>
+                @if(isset($user->created_by))
+                    <tr>
+                        <td>{{__('Created by')}}</td>
+                        <td>
+                            @if ($user->createdBy)
+                                <a href="{{ route("users.viep.edit", ['id' => $user->createdBy->id])}}"><span
+                                        class="ro-icon ro-icon-user"></span> {{ $user->createdBy->name }}
+                                    ({{$user->createdBy->email}})</a>
+                            @elseif($user->adminCreatedBy)
+                                <span class="ro-icon ro-icon-user"></span> {{ $user->adminCreatedBy->name }}
+                                ({{$user->adminCreatedBy->email}})
+                            @endif
+                        </td>
+                    </tr>
+                @endif
+                <tr>
+                    <td>{{__('Last login')}}</td>
+                    <td>{{$user->last_login_at ? $user->last_login_at->format('Y-m-d H:i:s') : __('not yet logged in')}}</td>
+                </tr>
+            </table>
+
+
+            <form method=POST action={{ route("users.viep.account", ['id' => $user->id])}} class="horizontal-view">
+                @csrf
+                <fieldset>
+                    <legend>{{__('Data')}}</legend>
+                    <div>
+                        <label for="account.name">{{__('Name')}}</label>
+                        <input id="account.name" name="account[name]" placeholder="" type="text"
+                               value="{{ $user->name ?? '' }}">
+                        <x-input-error for="account.name" id="account.name_error"/>
+                    </div>
+
+                </fieldset>
+                <button type="submit">{{__('Update account data')}}</button>
+            </form>
+
+            <form method=POST action={{ route("users.viep.roles", ['id' => $user->id])}} class="horizontal-view">
+                @csrf
+                <fieldset>
+                    <legend>{{__('Roles')}}</legend>
+                    <x-input-error for="roles" id="roles_error"/>
+
+                    <x-roles :disabled=false :availableRoles="$availableRoles" :user=$user/>
+                </fieldset>
+                <button type="submit">{{__('Save roles')}}</button>
+            </form>
+
+            @if(isset($user->active))
+                @if ($user->active)
+                    <form method=POST
+                          action={{ route("users.viep.deactivate", ['id' => $user->id])}} class="horizontal-view">
+                        @csrf
+                        <fieldset>
+                            <legend>{{__('Deactivate')}}</legend>
+                            <div>
+                                <button type="submit">{{__('Deactivate user')}}</button>
+                            </div>
+                        </fieldset>
+                    </form>
+                @else
+                    <form method=POST
+                          action={{ route("users.viep.activate", ['id' => $user->id])}} class="horizontal-view">
+                        @csrf
+                        <fieldset>
+                            <legend>{{__('Activate')}}</legend>
+                            <div>
+                                <button type="submit">{{__('Activate user')}}</button>
+                            </div>
+                        </fieldset>
+                    </form>
+                @endif
+            @endif
+
+            @if(Route::has("users.viep.address"))
+                <form method=POST
+                      action={{ route("users.viep.address", ['id' => $user->id])}} class="horizontal-view">
+                    @csrf
+                    <fieldset>
+                        <legend>{{__('Delivery information')}}</legend>
+
+                        <p>{{ __('All fields are required') }}</p>
+                        <div>
+                            <label for="address.location">{{__('Company/Location')}}</label>
+                            <input id="address.location" name="address[location]" placeholder="" type="text"
+                                   value="{{ old('address.location') ?? $user->address['location'] ?? '' }}">
+                            <x-input-error for="address.location" id="location_error"/>
+                        </div>
+                        <div>
+                            <label for="address.street">{{__('Street')}}</label>
+                            <input id="address.street" name="address[street]" placeholder="" type="text"
+                                   value="{{ old('address.street') ?? $user->address['street'] ?? '' }}">
+                            <x-input-error for="address.street" id="street_error"/>
+                        </div>
+                        <div>
+                            <label for="address.housenr">{{__('House nr')}}</label>
+                            <input id="address.housenr" name="address[housenr]" placeholder="" type="text"
+                                   value="{{ old('address.housenr') ?? $user->address['housenr'] ?? '' }}">
+                            <x-input-error for="address.housenr" id="housenr_error"/>
+                        </div>
+                        <div>
+                            <label for="address.zipcode">{{__('Postal code')}}</label>
+                            <input id="address.zipcode" name="address[zipcode]" placeholder="1234 AB" type="text"
+                                   value="{{ old('address.zipcode') ?? $user->address['zipcode'] ?? '' }}">
+                            <x-input-error for="address.zipcode" id="zipcode_error"/>
+                        </div>
+                        <div>
+                            <label for="address.city">{{__('City')}}</label>
+                            <input id="address.city" name="address[city]" placeholder="" type="text"
+                                   value="{{ old('address.city') ?? $user->address['city'] ?? '' }}">
+                            <x-input-error for="address.city" id="city_error"/>
+                        </div>
+                        <div>
+                            <label for="address.country">{{__('Country')}}</label>
+                            <input id="address.country" name="address[country]" placeholder="" value="Nederland"
+                                   type="text" value="{{ old('address.country') ?? $user->address['country'] ?? '' }}">
+                            <x-input-error for="address.country" id="country_error"/>
+                        </div>
+
+                        <div class="m-3">&nbsp;
+                        </div>
+
+                        <div>
+                            <label for="address.phone">{{__('Phone')}}</label>
+                            <input id="address.phone" name="address[phone]" placeholder="" type="phone"
+                                   value="{{ old('address.phone') ?? $user->address['phone'] ?? ''  }}">
+                            <x-input-error for="address.phone" id="phone_error"/>
+                        </div>
+
+                    </fieldset>
+                    <button type="submit">{{__('Update delivery data')}}</button>
+                </form>
+            @endif
+
+            <form method="post"
+                  action={{ route("users.viep.reset_credentials", ['id' => $user->id])}} class="horizontal-view">
+
+                @if ($user->hasRole(\App\Role::ADMIN) && empty($user->address['street']) && $user->active && !$user->isUzi)
+                    <p class="warning" role="group"
+                       aria-label="waarschuwing">{{__('The delivery information is empty. Please fill this before resetting a password, which needs to be send by physical mail to the user.')}}</p>
+                @endif
+
+                @csrf
+                <fieldset>
+                    <legend>{{__('Reset login credentials')}}</legend>
+                    <div>
+                        <input type="checkbox" id="change_pwd" name="change_pwd">
+                        <label for="change_pwd">{{__('I want to reset the password')}}</label>
+                    </div>
+
+                    <div>
+                        <input type="checkbox" id="change_2fa" name="change_2fa">
+                        <label for="change_2fa">{{__('I want to reset 2FA')}}</label>
+                    </div>
+                </fieldset>
+
+                @if ($ampUploadEnabled)
+                    <fieldset>
+                        <legend>{{__('Upload to AMP')}}</legend>
+                        <div>
+                            <input type="checkbox" id="upload_amp" name="upload_amp" checked>
+                            <label for="upload_amp">{{__("Upload directly to AMP")}}</label>
+                            <span
+                                class="nota-bene">{{__("If this box is checked, the credentials will automatically be uploaded to AMP")}}</span>
+                        </div>
+                    </fieldset>
+                @endif
+
+                <button type="submit">{{__('Reset login data')}}</button>
+            </form>
+
+        </div>
+    </article>
+@endsection
