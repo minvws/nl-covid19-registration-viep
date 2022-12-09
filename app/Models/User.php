@@ -80,7 +80,8 @@ class User extends AbstractUser implements
     AuthenticatableContract,
     AuthorizableContract,
     CanResetPasswordContract,
-    HasAmpCode
+    HasAmpCode,
+    HasPasswordField
 {
     use Authenticatable;
     use Authorizable;

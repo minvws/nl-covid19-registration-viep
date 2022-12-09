@@ -28,7 +28,6 @@ class ApiService
             'is_admin' => $brbaUser->hasRole(Role::ADMIN),
             'is_auditor' => $brbaUser->hasRole(Role::AUDITOR),
             'agb_code' => $brbaUser->agbcode,
-
             'password' => $brbaUser->credentials->password,
             'two_factor_secret' => decrypt($brbaUser->two_factor_secret ?? ''),
         ];
@@ -152,6 +151,9 @@ class ApiService
     {
         $user->name = $data['name'];
         $user->email = $data['email'];
+        $user->agbcode = $data['agb_code'] ?? null;
+        $user->active = $data['active'];
+
         $user->agbcode = $data['agb_code'];
         $user->active = $data['active'];
 

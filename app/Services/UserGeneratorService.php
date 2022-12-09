@@ -6,7 +6,9 @@ namespace App\Services;
 
 use App\Exceptions\UserException;
 use App\Models\AbstractUser;
+use App\Models\HasPasswordField;
 use App\Role;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Minvws\HorseBattery\HorseBattery;
@@ -69,9 +71,15 @@ class UserGeneratorService
             $user = $class::create([
                 'email' => $email,
                 'name' => $name,
-                'password' => Hash::make($password),
                 'uuid' => Uuid::uuid4(),
             ]);
+
+            if ($user instanceof HasPasswordField) {
+                /** @var Model $user */
+                $user->forceFill([
+                    'password' => Hash::make($password),
+                ]);
+            }
 
             $user->forceFill([
                 'roles' => $roles,
@@ -114,25 +122,28 @@ class UserGeneratorService
             $user->uuid = (string)Uuid::uuid4();
         }
 
-        if ($resetPwd) {
-            $password = $this->horseBatteryService->generate(4);
-            $user->forceFill([
-                'password' => Hash::make($password),
-                'password_updated_at' => null,
-            ]);
-            $user->save();
-
-            $this->setCredentialsPassword($user, $password);
-        } else {
-            $this->setCredentialsPassword($user, "[niet gewijzigd]");
-        }
-
         if ($reset2fa) {
             $user->forceFill([
                 'two_factor_secret' => encrypt($this->google2fa->generateSecretKey()),
                 'two_factor_recovery_codes' => null,
             ]);
             $user->save();
+        }
+
+        if ($resetPwd) {
+            $password = $this->horseBatteryService->generate(4);
+
+            if ($user instanceof HasPasswordField) {
+                $user->forceFill([
+                    'password' => Hash::make($password),
+                    'password_updated_at' => null,
+                ]);
+                $user->save();
+            }
+
+            $this->setCredentialsPassword($user, $password);
+        } else {
+            $this->setCredentialsPassword($user, "[niet gewijzigd]");
         }
 
         if ($sendToAmp && $this->ampService->canSend($user)) {
@@ -148,9 +159,9 @@ class UserGeneratorService
     protected function setCredentialsPassword(AbstractUser $user, string $password): void
     {
         // Save credentials for PDF generation at a later time
-        $class = $user->getCredentialClass();
+        $credentialClass = $user->getCredentialClass();
 
-        $class::updateOrCreate(
+        $credentialClass::updateOrCreate(
             ['user_id' => $user->id],
             [
                 'amp_code' => $user->ampcode ?? "",

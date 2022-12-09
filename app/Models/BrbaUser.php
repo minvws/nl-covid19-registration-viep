@@ -123,7 +123,6 @@ class BrbaUser extends AbstractUser implements
     protected $fillable = [
         'name',
         'email',
-        'password',
         'roles',
         'agbcode',
         'active',
@@ -143,7 +142,6 @@ class BrbaUser extends AbstractUser implements
      * @var array<int, string>
      */
     protected $hidden = [
-        'password',
         'remember_token',
         'two_factor_recovery_codes',
         'two_factor_secret',

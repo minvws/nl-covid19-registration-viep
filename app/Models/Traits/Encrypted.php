@@ -31,6 +31,11 @@ trait Encrypted
             return $value;
         }
 
+        // Don't decrypt null values
+        if ($value === null) {
+            return null;
+        }
+
         $decoded = json_decode(base64_decode($value));
         if ($decoded === false) {
             throw new DecryptException('Encoding broken.');
@@ -70,6 +75,10 @@ trait Encrypted
     public function setAttribute($key, $value)
     {
         if (in_array($key, $this->encrypted)) {
+            if ($value === null) {
+                return parent::setAttribute($key, $value);
+            }
+
             $nonce = random_bytes(
                 SODIUM_CRYPTO_SECRETBOX_NONCEBYTES
             );
