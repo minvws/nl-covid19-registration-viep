@@ -8,7 +8,6 @@ use App\Exceptions\UserException;
 use App\Models\AbstractUser;
 use App\Models\HasPasswordField;
 use App\Role;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Minvws\HorseBattery\HorseBattery;
@@ -68,18 +67,16 @@ class UserGeneratorService
         try {
             DB::beginTransaction();
 
-            $user = $class::create([
+            $fields = [
                 'email' => $email,
                 'name' => $name,
                 'uuid' => Uuid::uuid4(),
-            ]);
+            ];
 
-            if ($user instanceof HasPasswordField) {
-                /** @var Model $user */
-                $user->forceFill([
-                    'password' => Hash::make($password),
-                ]);
+            if ($class::class instanceof HasPasswordField) {
+                $fields['password'] = Hash::make($password);
             }
+            $user = $class::create($fields);
 
             $user->forceFill([
                 'roles' => $roles,
