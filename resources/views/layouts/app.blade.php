@@ -40,7 +40,7 @@
                     @endrole
 
                     @role([\App\Role::HPK_CODE_MANAGEMENT])
-                    <x-nav-item :route="'users.viep.overview'">{{__('HPK Codes')}} </x-nav-item>
+                    <x-nav-item :route="'vaccineBatches.overview'">{{__('HPK Codes')}} </x-nav-item>
                     @endrole
 
                     @role([\App\Role::SCREENING])

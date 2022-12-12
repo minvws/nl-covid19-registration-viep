@@ -168,4 +168,36 @@ class ApiService
 
         $user->save();
     }
+
+    /**** Vaccine Batches ****/
+    /**
+     * @return array
+     * @throws \GuzzleHttp\Exception\GuzzleException
+     * @throws \JsonException
+     */
+    public function getVaccineBatches(): array
+    {
+        $response = $this->client->get('/vaccine-batches', [
+            'http_errors' => false,
+        ]);
+
+        return json_decode($response->getBody()->getContents(), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * @param array $vaccineBatch
+     *
+     * @return array
+     * @throws \GuzzleHttp\Exception\GuzzleException
+     * @throws \JsonException
+     */
+    public function createVaccineBatch(array $vaccineBatch): array
+    {
+        $response = $this->client->post('/vaccine-batches', [
+            'http_errors' => false,
+            'json'        => $vaccineBatch
+        ]);
+
+        return json_decode($response->getBody()->getContents(), true, flags: JSON_THROW_ON_ERROR);
+    }
 }

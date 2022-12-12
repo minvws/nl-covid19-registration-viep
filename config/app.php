@@ -176,6 +176,7 @@ return [
         App\Providers\UserGeneratorServiceProvider::class,
         App\Providers\UserRequestServiceProvider::class,
         App\Providers\ApiServiceProvider::class,
+        App\Providers\HpkCodeServiceProvider::class,
     ],
 
     /*

@@ -6,6 +6,8 @@ namespace App\Providers;
 
 use App\Role;
 use Auth;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
@@ -35,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
         Validator::extend('supporting_roles', 'App\Validators\SupportingRoles@check');
 
         $this->addBladeFunctions();
+        $this->addCollectionMacros();
     }
 
 
@@ -65,6 +68,35 @@ class AppServiceProvider extends ServiceProvider
             }
 
             return !$user->hasRole(Role::READONLY);
+        });
+    }
+
+    private function addCollectionMacros(): void
+    {
+        /**
+         * Paginate a standard Laravel Collection.
+         *
+         * @param int    $perPage
+         * @param int    $total
+         * @param int    $page
+         * @param string $pageName
+         *
+         * @return array
+         */
+        Collection::macro('paginate', function ($perPage, $total = null, $page = null, $pageName = 'page') {
+            $page = $page ?: LengthAwarePaginator::resolveCurrentPage($pageName);
+
+            /** @var Collection $this */
+            return new LengthAwarePaginator(
+                $this->forPage($page, $perPage),
+                $total ?: $this->count(),
+                $perPage,
+                $page,
+                [
+                    'path' => LengthAwarePaginator::resolveCurrentPath(),
+                    'pageName' => $pageName,
+                ]
+            );
         });
     }
 }

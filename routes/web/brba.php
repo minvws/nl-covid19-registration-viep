@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Http\Controllers\BrbaPdfController;
 use App\Http\Controllers\BrbaUserController;
+use App\Http\Controllers\VaccineBatchController;
+use App\Role;
 
 Route::middleware(['auth:web', 'password', 'active'])->group(function () {
     Route::middleware(['role:admin', 'role:brba_user_management'])->group(function () {
@@ -43,6 +45,13 @@ Route::middleware(['auth:web', 'password', 'active'])->group(function () {
             Route::get('/users/brba/pdf/{uuid}/download', [BrbaPdfController::class, 'download'])->name(
                 'pdf.brba.download'
             );
+        });
+
+        Route::middleware(['role:' . Role::ADMIN, 'role:' . Role::HPK_CODE_MANAGEMENT])->group(function () {
+            Route::match(['get', 'post'], '/vaccineBatches', [VaccineBatchController::class, 'overview'])
+                ->name('vaccineBatches.overview');
+            Route::match(['post'], '/vaccineBatches/create', [VaccineBatchController::class, 'create'])
+                ->name('vaccineBatches.create');
         });
     });
 });

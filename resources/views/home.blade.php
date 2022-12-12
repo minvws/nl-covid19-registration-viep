@@ -47,7 +47,7 @@
                 <nav>
                     <ul>
                         @role([\App\Role::HPK_CODE_MANAGEMENT])
-                        <li><a href="#">{{__('HKP Codes')}}</a></li>
+                        <li><a href="{{ route('vaccineBatches.overview') }}">{{__('HKP Codes')}}</a></li>
                         @endrole
                         @role([\App\Role::SCREENING])
                         <li><a href="#">{{__('Screening')}}</a></li>
