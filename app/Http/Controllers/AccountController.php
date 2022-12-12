@@ -27,7 +27,7 @@ class AccountController extends BaseController
 
         // Add new password, and set the password updated_at, so we can actually do something on the site
         $user->forceFill([
-            'password' => Hash::make($request->input['password']),
+            'password' => Hash::make($request->get('password')),
             'password_updated_at' => now(),
         ])->save();
 

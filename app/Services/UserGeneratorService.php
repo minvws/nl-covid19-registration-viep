@@ -73,7 +73,11 @@ class UserGeneratorService
                 'uuid' => Uuid::uuid4(),
             ];
 
-            if ($class::class instanceof HasPasswordField) {
+            $classes = class_implements($class);
+            if (! is_array($classes)) {
+                $classes = [];
+            }
+            if (in_array(HasPasswordField::class, $classes)) {
                 $fields['password'] = Hash::make($password);
             }
             $user = $class::create($fields);
