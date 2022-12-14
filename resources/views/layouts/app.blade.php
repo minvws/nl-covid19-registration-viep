@@ -10,6 +10,7 @@
     <link rel="preload" href="/huisstijl/fonts/RO-SansWebText-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/huisstijl/fonts/RO-SansWebText-Bold.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ url('huisstijl/css/app.css') }}">
+    <link rel="stylesheet" href="{{ url('huisstijl/css/pagination.css') }}">
     <link href="/huisstijl/img/favicon.ico" rel="shortcut icon">
     <script defer src="/js/form-help.min.js"></script>
     <script defer src="/js/navigation.min.js"></script>
@@ -37,6 +38,10 @@
 
                     @role([\App\Role::BRBA_USER_MANAGEMENT])
                     <x-nav-item :route="'users.brba.overview'">{{__('BRBA Users')}} </x-nav-item>
+                    @endrole
+
+                    @role([\App\Role::BRBA_PASSWORD_RESET])
+                    <x-nav-item :route="'brba.accountjob.overview'">{{__('BRBA Reset')}} </x-nav-item>
                     @endrole
 
                     @role([\App\Role::HPK_CODE_MANAGEMENT])

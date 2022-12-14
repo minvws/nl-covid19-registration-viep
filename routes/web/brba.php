@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\BrbaPdfController;
+use App\Http\Controllers\BrbaAccountJobController;
 use App\Http\Controllers\BrbaUserController;
 use App\Http\Controllers\VaccineBatchController;
 use App\Role;
@@ -45,6 +46,15 @@ Route::middleware(['auth:web', 'password', 'active'])->group(function () {
             Route::get('/users/brba/pdf/{uuid}/download', [BrbaPdfController::class, 'download'])->name(
                 'pdf.brba.download'
             );
+        });
+
+        Route::middleware(['role:' . Role::ADMIN, 'role:' . Role::BRBA_PASSWORD_RESET])->group(function () {
+            Route::get('/brba/accountjob', [BrbaAccountJobController::class, 'overview'])
+                ->name('brba.accountjob.overview');
+            Route::post('/brba/accountjob/{id}/accept', [BrbaAccountJobController::class, 'accept'])
+                ->name('brba.accountjob.accept');
+            Route::post('/brba/accountjob/{id}/reject', [BrbaAccountJobController::class, 'reject'])
+                ->name('brba.accountjob.reject');
         });
 
         Route::middleware(['role:' . Role::ADMIN, 'role:' . Role::HPK_CODE_MANAGEMENT])->group(function () {

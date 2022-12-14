@@ -15,6 +15,7 @@ class ApiService
 
     protected const BRBA_SYNC_KEY = 'brba_sync_since';
 
+
     public function __construct(Client $client)
     {
         $this->client = $client;
@@ -154,9 +155,6 @@ class ApiService
         $user->agbcode = $data['agb_code'] ?? null;
         $user->active = $data['active'];
 
-        $user->agbcode = $data['agb_code'];
-        $user->active = $data['active'];
-
         $roles = [];
         if ($data['is_admin']) {
             $roles[] = Role::ADMIN;
@@ -199,5 +197,80 @@ class ApiService
         ]);
 
         return json_decode($response->getBody()->getContents(), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    public function fetchAccountJobs(): array
+    {
+        $response = $this->client->get('/account_jobs', [
+            'http_errors' => false,
+            'query' => [],
+        ]);
+
+        if ($response->getStatusCode() != 200) {
+            return [];
+        }
+
+        return json_decode($response->getBody()->getContents(), false, flags: JSON_THROW_ON_ERROR);
+    }
+
+    public function fetchAccountJob(string $id): ?\stdClass
+    {
+        $response = $this->client->get("/account_jobs/entry/{$id}", [
+            'http_errors' => false,
+            'query' => [],
+        ]);
+
+        if ($response->getStatusCode() != 200) {
+            return null;
+        }
+
+        return json_decode($response->getBody()->getContents(), false, flags: JSON_THROW_ON_ERROR);
+    }
+
+    public function fetchAccountJobsHistory(): array
+    {
+        $response = $this->client->get('/account_jobs/history', [
+            'http_errors' => false,
+            'query' => [],
+        ]);
+
+        if ($response->getStatusCode() != 200) {
+            return [];
+        }
+
+        return json_decode($response->getBody()->getContents(), false, flags: JSON_THROW_ON_ERROR);
+    }
+
+    public function resetCacheKeys(string $key = null): void
+    {
+        if ($key === null) {
+            Cache::forget(self::BRBA_SYNC_KEY);
+        } else {
+            Cache::forget($key);
+        }
+    }
+
+    public function acceptAccountJob(string $id, string $email): bool
+    {
+        $response = $this->client->post("/account_jobs/entry/{$id}/accept", [
+            'http_errors' => false,
+            'json' => [
+                'email' => $email,
+            ],
+        ]);
+
+        return $response->getStatusCode() == 200;
+    }
+
+    public function rejectAccountJob(string $id, string $email): bool
+    {
+        $response = $this->client->post("/account_jobs/entry/{$id}/reject", [
+            'http_errors' => false,
+            'json' => [
+                'email' => $email,
+            ],
+        ]);
+
+        return $response->getStatusCode() == 200;
     }
 }

@@ -73,28 +73,48 @@ class VaccineBatchController extends BaseController
      */
     public function create(Request $request)
     {
+        /** @var Collection $hpkCodes */
         $hpkCodes = collect($this->hpkCodeService->getHpkCodes());
 
-        $hpkCode = $hpkCodes->where('lot_number', $request->get('lot_number'))
-            ->where('hpk_code', $request->get('hpk_code'))->first();
+        /** @var Collection $succeeded */
+        $succeeded = collect([]);
+        /** @var Collection $failed */
+        $failed = collect([]);
+        foreach ($request->get('hpk_codes') as $postedHpkCode) {
+            if (data_get($postedHpkCode, 'checked', false)) {
+                $hpkCode = $hpkCodes->where('lot_number', data_get($postedHpkCode, 'lot_number'))
+                    ->where('hpk_code', data_get($postedHpkCode, 'hpk_code'))->first();
 
-        $result = $this->apiService->createVaccineBatch($hpkCode);
+                $result = $this->apiService->createVaccineBatch($hpkCode);
+                if ($result) {
+                    $succeeded->push($hpkCode);
+                } else {
+                    $failed->push($hpkCode);
+                }
+            }
+        }
 
         if ($request->ajax()) {
-            if ($result) {
-                return response()->json(['message' => __('New vaccine batch created')]);
-            } else {
-                return response()->json(['message' => __('Error creating vaccine batch')], 400);
-            }
+            return response()->json(['succeeded' => $succeeded, 'failed' => $failed]);
         } else {
-            if ($result) {
-                Session::flash('message', __('New vaccine batch created'));
-                return back();
-            } else {
-                Session::flash('message', __('Error creating vaccine batch'));
-                Session::flash('class', 'error');
-                return back();
+            if ($succeeded->count()) {
+                Session::flash('message', __('New vaccine batch(es) created'));
             }
+            if ($failed->count()) {
+                Session::flash('message', __('Error creating vaccine batch(es)'));
+                Session::flash('class', 'error');
+            }
+            if ($succeeded->count() && $failed->count()) {
+                Session::flash(
+                    'message',
+                    __('Succeeded: :succeededCount vaccine batch(es). Failed: :failedCount vaccine batch(es).', [
+                        'succeededCount' => $succeeded->count(),
+                        'failedCount'    => $failed->count(),
+                    ])
+                );
+                Session::flash('class', 'warning');
+            }
+            return back();
         }
     }
 

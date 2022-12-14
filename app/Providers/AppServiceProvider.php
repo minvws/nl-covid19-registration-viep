@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Role;
 use Auth;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Validator;
@@ -35,6 +36,9 @@ class AppServiceProvider extends ServiceProvider
         Validator::extend('not_numeric', 'App\Validators\NotNumeric@check');
         Validator::extend('similarity', 'App\Validators\Similarity@check');
         Validator::extend('supporting_roles', 'App\Validators\SupportingRoles@check');
+
+        Paginator::defaultView('pagination::rijkshuisstijl');
+        Paginator::defaultSimpleView('pagination::rijkshuisstijl');
 
         $this->addBladeFunctions();
         $this->addCollectionMacros();

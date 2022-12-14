@@ -102,8 +102,6 @@ class BrbaUser extends AbstractUser implements
 
     protected const CREDENTIAL_CLASS = BrbaCredential::class;
 
-    public const SITE = "brba.nl";
-
     /**
      * @var string
      */

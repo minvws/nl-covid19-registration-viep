@@ -26,6 +26,7 @@ class ApiServiceProvider extends ServiceProvider
                 ],
                 'verify' => config('api.verify'),
                 'cert' => config('api.cert'),
+                'ssl_key' => config('api.ssl_key'),
             ]);
 
             return new ApiService($client);

@@ -21,7 +21,7 @@ jobs:
           path: './database/repo'
       - name: Build database
         run: |
-          find ./database/repo/hkvi_db/v* -type f -name '*.sql' | sort -V | xargs cat > ./database/schema/pgsql-schema.sql
+          find ./database/repo/viep_db/v* -type f -name '*.sql' | sort -V | xargs cat > ./database/schema/pgsql-schema.sql
           rm -rf ./database/repo
       - name: Git diff
         id: git

@@ -95,7 +95,7 @@ update-db-schema: ## Update database schema
 	echo "Downloading database repo"
 	git clone git@github.com:minvws/nl-rdo-databases ./database/repo
 	echo "Building db schema"
-	find ./database/repo/hkvi_db/v* -type f -name '*.sql' | sort -V | xargs cat > ./database/schema/pgsql-schema.sql
+	find ./database/repo/viep_db/v* -type f -name '*.sql' | sort -V | xargs cat > ./database/schema/pgsql-schema.sql
 	echo "Removing downloaded database repo"
 	rm -rf ./database/repo
 	echo "Done"

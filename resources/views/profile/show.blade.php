@@ -16,7 +16,7 @@
             <ul>
                 <li>{{ __('It must be at least 14 characters long.') }}</li>
                 <li>{{ __('Cannot be similar to your name or email address.') }}</li>
-                <li>{{ __('Is not a &#34;common&#34; password.') }}</li>
+                <li>{{ __('Is not a "common" password.') }}</li>
                 <li>{{ __('Cannot contain only numerics.') }}</li>
             </ul>
 

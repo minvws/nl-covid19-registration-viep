@@ -96,8 +96,6 @@ class User extends AbstractUser implements
 
     protected const CREDENTIAL_CLASS = Credential::class;
 
-    public const SITE = "viep.nl";
-
     /**
      * @var string
      */

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\App;
  */
 class PdfService
 {
-    public function generate(AbstractUser $user, string $password): string
+    public function generate(AbstractUser $user, string $password, string $site): string
     {
         $pdf = new QrPdf(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);
 
@@ -81,13 +81,6 @@ class PdfService
 
         $pdf->SetXY(0, 140);
         $pdf->Write(0, 'Wachtwoord: ' . $password, '', false, 'C', true, 0, false, false, 0);
-
-
-        // Use web.acc.* depending on production
-        $site = $user::SITE;
-        if (! App::environment('production')) {
-            $site = "web.acc." . $site;
-        }
 
         $pdf->SetXY(0, 160);
         $pdf->Write(0, 'Website: https://' . $site, '', false, 'C', true, 0, false, false, 0);

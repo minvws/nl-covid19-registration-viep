@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Exceptions\UserException;
 use App\Http\Requests\BrbaUserAddressRequest;
 use App\Http\Requests\BrbaUserRequest;
 use App\Http\Requests\BrbaUserRolesRequest;
@@ -12,8 +11,7 @@ use App\Http\Requests\BrbaUserUpdateRequest;
 use App\Models\BrbaUser;
 use App\Services\ApiService;
 use App\Services\SftpUploadService;
-use App\Services\UserGeneratorService;
-use App\Services\UserRequestService;
+use App\Services\UserService;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
@@ -25,20 +23,17 @@ use Illuminate\Support\Facades\Session;
 class BrbaUserController extends BaseController
 {
     protected SftpUploadService $sftpUploadService;
-    protected UserRequestService $userRequestService;
-    protected UserGeneratorService $userGeneratorService;
     protected ApiService $apiService;
+    protected UserService $userService;
 
     public function __construct(
         SftpUploadService $sftpUploadService,
-        UserRequestService $userRequestService,
-        UserGeneratorService $userGeneratorService,
         ApiService $apiService,
+        UserService $userService
     ) {
         $this->sftpUploadService = $sftpUploadService;
-        $this->userRequestService = $userRequestService;
-        $this->userGeneratorService = $userGeneratorService;
         $this->apiService = $apiService;
+        $this->userService = $userService;
     }
 
     /**
@@ -82,50 +77,17 @@ class BrbaUserController extends BaseController
      */
     public function store(BrbaUserRequest $request)
     {
-        $input = $request->all();
-
         try {
-            list($user, $password) = $this->userRequestService->createNewUserFromRequest(
-                BrbaUser::class,
+            list($user, $plainTextPassword) = $this->userService->createUser(
                 $request,
-                uploadToAmp: $request->request->getBoolean('upload_amp', false)
+                $request->request->getBoolean('upload_amp')
             );
-
-            $user->agbcode = $input['agbcode'];
-
-            // Send created user to frontend
-            if (!$this->apiService->createBrbaUser($user)) {
-                // revert user creation back
-                $user->credentials->delete();
-                $user->delete();
-
-                throw new UserException(400, 'Could not create user in frontend');
-            }
-
-//            /** @var User $loggedInUser */
-//            $loggedInUser = Auth::user();
-//            $this->logService->log(
-//                new AccountChangeLogEvent(
-//                    $loggedInUser,
-//                    $user,
-//                    [
-//                        'user_id' => $user->id,
-//                    ],
-//                    [],
-//                    GeneralLogEvent::AC_CREATE,
-//                    false,
-//                    false,
-//                    config('app.name')
-//                )
-//            );
-        } catch (UserException $exception) {
-            Session::flash('message', $exception->getMessage());
+        } catch (\Exception $e) {
+            Session::flash('message', $e->getMessage());
             Session::flash('class', 'error');
 
             return back()->withInput();
         }
-
-        $user->save();
 
         if ($request->request->getBoolean('upload_amp', false)) {
             Session::flash('message', __('New user created and uploaded to AMP'));
@@ -136,37 +98,32 @@ class BrbaUserController extends BaseController
 
         return view('users.brba.created')
             ->with('user', $user)
-            ->with('password', $password);
+            ->with('password', $plainTextPassword);
     }
 
-    /**
-     * @psalm-suppress InvalidPropertyFetch
-     * @return Application|Factory|View
-     */
-    public function edit(string $id)
-    {
-        /** @var BrbaUser $user */
-        $user = BrbaUser::findOrFail($id);
-
-        $this->apiService->syncBrbaUser($user);
-
-        return view('users.brba.edit')
-            ->with('availableRoles', BrbaUser::$availableRoles)
-            ->with('hasDeliveryInformation', !empty($this->hasDeliveryInformation))
-            ->with('organisations', $this->apiService->getOrganisations())
-            ->with('user', $user)
-            ->with('ampUploadEnabled', $this->sftpUploadService->isEnabled())
-        ;
-    }
+//    /**
+//     * @psalm-suppress InvalidPropertyFetch
+//     * @return Application|Factory|View
+//     */
+//    public function edit(string $id)
+//    {
+//        /** @var BrbaUser $user */
+//        $user = BrbaUser::findOrFail($id);
+//
+//        $this->apiService->syncBrbaUser($user);
+//
+//        return view('users.brba.edit')
+//            ->with('availableRoles', BrbaUser::$availableRoles)
+//            ->with('hasDeliveryInformation', !empty($this->hasDeliveryInformation))
+//            ->with('organisations', $this->apiService->getOrganisations())
+//            ->with('user', $user)
+//            ->with('ampUploadEnabled', $this->sftpUploadService->isEnabled())
+//        ;
+//    }
 
     public function address(BrbaUserAddressRequest $request, string $id): RedirectResponse
     {
-        $input = $request->all();
-
-        /** @var BrbaUser $user */
-        $user = BrbaUser::findOrFail($id);
-        $user->address = $request->get('address');
-        $user->save();
+        $this->userService->updateAddress($id, $request->get('address'));
 
 //        /** @var User $loggedInUser */
 //        $loggedInUser = Auth::user();
@@ -192,13 +149,9 @@ class BrbaUserController extends BaseController
 
     public function activate(string $id): RedirectResponse
     {
-        /** @var BrbaUser $user */
         $user = BrbaUser::findOrFail($id);
-        $user->active = true;
-        $user->save();
 
-        // Send new roles to API
-        $this->apiService->activate($user);
+        $this->userService->activateUser($user->email);
 
 //        /** @var User $loggedInUser */
 //        $loggedInUser = Auth::user();
@@ -228,13 +181,9 @@ class BrbaUserController extends BaseController
      */
     public function deactivate(string $id): RedirectResponse
     {
-        /** @var BrbaUser $user */
         $user = BrbaUser::findOrFail($id);
-        $user->active = false;
-        $user->save();
 
-        // Send new roles to API
-        $this->apiService->deactivate($user);
+        $this->userService->deactivateUser($user->email);
 
         Session::flash('message', __('User deactivated'));
         Session::flash('class', 'confirmation');
@@ -250,18 +199,13 @@ class BrbaUserController extends BaseController
      */
     public function reset(Request $request, string $id)
     {
-        /** @var BrbaUser $user */
         $user = BrbaUser::findOrFail($id);
-
-        $password = $this->userGeneratorService->resetCredentials(
-            $user,
-            $request->request->getBoolean('change_pwd', false),
-            $request->request->getBoolean('change_2fa', false),
-            $request->request->getBoolean('upload_amp', false)
+        $password = $this->userService->resetPassword(
+            $user->email,
+            $request->request->getBoolean('change_pwd'),
+            $request->request->getBoolean('change_2fa'),
+            $request->request->getBoolean('upload_amp')
         );
-
-        // Sync to frontend
-        $this->apiService->reset($user, $password);
 
         if ($request->request->getBoolean('upload_amp', false)) {
             Session::flash('message', __('Login credentials have been reset and have been uploaded to AMP'));
@@ -294,15 +238,9 @@ class BrbaUserController extends BaseController
 
     public function roles(BrbaUserRolesRequest $request, string $id): RedirectResponse
     {
-        $input = $request->all();
-
-        /** @var BrbaUser $user */
         $user = BrbaUser::findOrFail($id);
-        $user->roles = $request->get('roles');
-        $user->save();
 
-        // Send new roles to API
-        $this->apiService->updateBrbaUser($user);
+        $this->userService->updateRoles($user->email, $request->get('roles'));
 
         Session::flash('message', __('Modified user'));
         Session::flash('class', 'confirmation');
@@ -329,16 +267,9 @@ class BrbaUserController extends BaseController
 
     public function account(BrbaUserUpdateRequest $request, string $id): RedirectResponse
     {
-        $input = $request->all();
-
-        /** @var BrbaUser $user */
         $user = BrbaUser::findOrFail($id);
-        $user->name = $request->get('name');
-        $user->agbcode = $request->get('agbcode');
-        $user->save();
 
-        // Send new roles to API
-        $this->apiService->updateBrbaUser($user);
+        $this->userService->updateAccount($user->email, $request->get('name'), $request->get('agbcode'));
 
         Session::flash('message', __('Modified user'));
         Session::flash('class', 'confirmation');

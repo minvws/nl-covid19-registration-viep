@@ -33,7 +33,7 @@
                         <li><a href="{{ route('users.brba.overview') }}">{{__('BRBA Users')}}</a></li>
                         @endrole
                         @role([\App\Role::BRBA_PASSWORD_RESET])
-                        <li><a href="{{ route('users.brba.overview') }}">{{__('BRBA Password reset')}}</a></li>
+                        <li><a href="{{ route('brba.accountjob.overview') }}">{{__('BRBA Password reset')}}</a></li>
                         @endrole
 
                     </ul>

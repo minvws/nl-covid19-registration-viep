@@ -67,7 +67,8 @@ abstract class AbstractPdfController extends BaseController
                 continue;
             }
 
-            $pdfFile = $this->pdfService->generate($user, $user->credentials->password);
+            $site = config('pdf.sites')[$user::class] ?? '';
+            $pdfFile = $this->pdfService->generate($user, $user->credentials->password, $site);
 
             // Import all pages from the pdf into the main pdf
             $pageCount = $mainPdf->setSourceData($pdfFile);
@@ -108,7 +109,8 @@ abstract class AbstractPdfController extends BaseController
         $user->downloaded_at = now();
         $user->save();
 
-        $pdfFile = $this->pdfService->generate($user, $user->credentials->password);
+        $site = config('pdf.sites')[$user::class] ?? '';
+        $pdfFile = $this->pdfService->generate($user, $user->credentials->password, $site);
 
         return new Response($pdfFile, Response::HTTP_OK, [
             'Content-Type' => 'application/pdf',

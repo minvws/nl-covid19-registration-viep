@@ -11,7 +11,7 @@ return [
     'username' => 'email',
     'email' => 'email',
 
-    'home' => '/users/hkvi',
+    'home' => '/users/viep',
 
     'prefix' => '',
     'domain' => null,
