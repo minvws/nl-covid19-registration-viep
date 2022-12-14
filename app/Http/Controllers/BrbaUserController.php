@@ -101,25 +101,26 @@ class BrbaUserController extends BaseController
             ->with('password', $plainTextPassword);
     }
 
-//    /**
-//     * @psalm-suppress InvalidPropertyFetch
-//     * @return Application|Factory|View
-//     */
-//    public function edit(string $id)
-//    {
-//        /** @var BrbaUser $user */
-//        $user = BrbaUser::findOrFail($id);
-//
-//        $this->apiService->syncBrbaUser($user);
-//
-//        return view('users.brba.edit')
-//            ->with('availableRoles', BrbaUser::$availableRoles)
-//            ->with('hasDeliveryInformation', !empty($this->hasDeliveryInformation))
-//            ->with('organisations', $this->apiService->getOrganisations())
-//            ->with('user', $user)
-//            ->with('ampUploadEnabled', $this->sftpUploadService->isEnabled())
-//        ;
-//    }
+    /**
+     * @psalm-suppress InvalidPropertyFetch
+     * @return Application|Factory|View
+     */
+    public function edit(string $id)
+    {
+        /** @var BrbaUser $user */
+        $user = BrbaUser::findOrFail($id);
+
+        // synchronize user data from BRBA, in case it has change in the meantime
+        $this->apiService->syncBrbaUser($user);
+
+        return view('users.brba.edit')
+            ->with('availableRoles', BrbaUser::$availableRoles)
+            ->with('hasDeliveryInformation', !empty($this->hasDeliveryInformation))
+            ->with('organisations', $this->apiService->getOrganisations())
+            ->with('user', $user)
+            ->with('ampUploadEnabled', $this->sftpUploadService->isEnabled())
+        ;
+    }
 
     public function address(BrbaUserAddressRequest $request, string $id): RedirectResponse
     {
