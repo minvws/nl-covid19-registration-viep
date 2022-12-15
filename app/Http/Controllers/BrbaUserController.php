@@ -208,6 +208,9 @@ class BrbaUserController extends BaseController
             $request->request->getBoolean('upload_amp')
         );
 
+        // Reload user from DB, as 2fa might have changed
+        $user = BrbaUser::find($user->id);
+
         if ($request->request->getBoolean('upload_amp', false)) {
             Session::flash('message', __('Login credentials have been reset and have been uploaded to AMP'));
         } else {

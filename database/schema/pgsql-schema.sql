@@ -215,3 +215,8 @@ grant all on brba_credentials to viep;
 -- Wie : Joshua
 
 grant all on sequence public.brba_users_id_seq to viep;
+-- Datum : 21-07-2021
+-- Waarom : Create/update release table
+-- Wie   : DBA / DEVOPS / DEVELOPMENT
+
+grant select  on deploy_releases to viep;
