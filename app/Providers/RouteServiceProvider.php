@@ -33,10 +33,13 @@ class RouteServiceProvider extends ServiceProvider
         $this->routes(function () {
             Route::middleware('web')
                 ->group(base_path('routes/web.php'));
+
             Route::middleware(['web', 'auth:web', 'password', 'active'])
                 ->group(base_path('routes/web/viep.php'));
             Route::middleware(['web', 'auth:web', 'password', 'active'])
                 ->group(base_path('routes/web/brba.php'));
+            Route::middleware(['web', 'auth:web', 'password', 'active'])
+                ->group(base_path('routes/web/screening.php'));
         });
     }
 

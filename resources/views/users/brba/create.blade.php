@@ -74,7 +74,7 @@
                     <select id="org" name="org">
                         <option value="">{{__('Not linked to an organisation')}}</option>
                         @foreach ($organisations??[] as $org)
-                            <option value="{{$org['agb_code']}}" @if ($org['agb_code'] == old('org')) selected @endif>{{$org['label']}} ({{$org['agb_code']}})</option>
+                            <option value="{{$org->agb_code}}" @if ($org->agb_code == old('org')) selected @endif>{{$org->label}} ({{$org->agb_code}})</option>
                         @endforeach
                     </select>
                 </div>

@@ -4,6 +4,8 @@
   "Show filters": "Show filters",
   "Hide filters": "Hide filters",
   "Keyword": "Keyword",
+  "Explanation": "Explanation",
+  "Quickstart": "Quickstart",
   "You can filter on “Batch / Lot number”, “HPK code” and “Product name”": "You can filter on “Batch / Lot number”, “HPK code” and “Product name”",
   "E.g search by “Product name”": "E.g search by “Product name”",
   "Filter": "Filter",
@@ -14,7 +16,17 @@
   "Expiration date": "Expiration date",
   "Synchronisation status": "Synchronisation status",
   "Synchronize": "Synchronize",
+  "Import CSV": "Import CSV",
+  "File": "File",
+  "Import": "Import",
+  "Upload your file in CSV format": "Upload your file in CSV format",
+  "Do NOT use a header line": "Do NOT use a header line",
+  "Use “;” as the field separator": "Use “;” as the field separator",
+  "Use the following field order": "Use the following field order",
+  "Example line": "Example line",
+  "The following validation errors have been found in line number :lineNumber": "The following validation errors have been found in line number :lineNumber",
   "New vaccine batch(es) created": "New vaccine batch(es) created",
   "Error creating vaccine batch(es)": "Error creating vaccine batch(es)",
-  "Succeeded: :succeededCount vaccine batch(es). Failed: :failedCount vaccine batch(es).": "Succeeded: :succeededCount vaccine batch(es). Failed: :failedCount vaccine batch(es)."
+  "Succeeded: :succeededCount vaccine batch(es). Failed: :failedCount vaccine batch(es).": "Succeeded: :succeededCount vaccine batch(es). Failed: :failedCount vaccine batch(es).",
+  "There is a problem in the connection to the :endpoint. Please try again later.": "There is a problem in the connection to the :endpoint. Please try again later."
 }

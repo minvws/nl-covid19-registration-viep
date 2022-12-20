@@ -4,7 +4,7 @@ services:
   harrie-13:
     build:
       context: '.'
-      dockerfile: Dockerfile.harrie13
+      dockerfile: Dockerfile.viep
     command: bash -c 'bash ./bin/check-development-environment.bash; /usr/local/bin/apache2-foreground'
     container_name: harrie-13
     depends_on:
@@ -14,7 +14,7 @@ services:
       - '${APP_PORT:-443}:443'
     tty: true
     volumes:
-      - './harrie13.conf:/etc/apache2/sites-enabled/harrie13.conf'
+      - './apache_vhost-viep.conf:/etc/apache2/sites-enabled/viep.conf'
       - './ssl/:/etc/apache2/ssl/'
       - '.:/var/www/html'
       - './xdebug.ini:/usr/local/etc/php/conf.d/xdebug.ini'
@@ -29,6 +29,6 @@ services:
     networks:
       default:
         aliases:
-          - harrie13_db
+          - viep_db
     ports:
       - '${FORWARD_DB_PORT:-5432}:5432'

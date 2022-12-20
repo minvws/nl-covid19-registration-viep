@@ -1,0 +1,63 @@
+@extends('layouts.app')
+
+@section('content')
+    <article>
+        <div>
+            <h1>{{__('Screening Overview')}}</h1>
+            <br>
+
+            <a class="button" href="{{route('screening.overview')}}?state=pending">New ({{$counts['pending']}})</a>
+            <a class="button" href="{{route('screening.overview')}}?state=first">First ({{$counts['first']}})</a>
+            <a class="button" href="{{route('screening.overview')}}?state=second">Second ({{$counts['second']}})</a>
+            <a class="button" href="{{route('screening.overview')}}?state=rejected">Rejected ({{$counts['rejected']}})</a>
+            <a class="button" href="{{route('screening.overview')}}?state=approved">Approved ({{$counts['approved']}})</a>
+            <a class="button" href="{{route('screening.overview')}}">All ({{$counts['all']}})</a>
+
+            <section class="filter">
+                <div>
+                    <button aria-expanded="false" data-show-filters-label="Toon filters">Toon filters</button>
+                </div>
+
+                <form action="" method="POST">
+                    @csrf
+                    <label for="filter">{{__('Keyword')}} <br><small>{{__('You can filter on name, email or organisation ')}}</small></label>
+                    <input id="filter" name="filter" placeholder="{{__('E.g search by username')}}" type="text" value="{{Request::get('filter')}}">
+                    <button type="submit">{{__("Filter")}}</button>
+                </form>
+            </section>
+
+            <div class="horizontal-scroll">
+                <table>
+                    <thead>
+                      <tr>
+                        <th scope="col" nowrap> @sortablelink('name', __('Name')) </th>
+                        <th scope="col" nowrap> @sortablelink('email', __('E-mail')) </th>
+                        <th scope="col">{{__('Created at')}}</th>
+                        <th scope="col">{{__('Last update at')}}</th>
+                        <th scope="col">{{__('Organisation')}}</th>
+                        <th scope="col">{{__('Status')}}</th>
+                        <th scope="col">{{__('Details')}}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+    @foreach ($screenings as $screening)
+                      <tr>
+                        <td>{{ $screening->name }}</td>
+                        <td>{{ $screening->email }}</td>
+                        <td>{{ $screening->created_at->format('d-m-Y h:i:s') }}</td>
+                        <td>{{ $screening->updated_at->format('d-m-Y h:i:s') }}</td>
+                        <td>{{ $screening->organisation }}</td>
+                        <td>{{ $screening->status }}</td>
+                        <td nowrap>
+                            <a href="{{ route("screening.view", ['id' => $screening->id])}}"><span class="ro-icon ro-icon-user"></span> {{__('Details')}}</a>
+                        </td>
+                      </tr>
+    @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            {!! $screenings->appends(\Request::except('page'))->render() !!}
+
+        </div></article>
+@endsection

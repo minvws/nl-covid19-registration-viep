@@ -32,6 +32,9 @@
                         @role([\App\Role::BRBA_USER_MANAGEMENT])
                         <li><a href="{{ route('users.brba.overview') }}">{{__('BRBA Users')}}</a></li>
                         @endrole
+                        @role([\App\Role::BRBA_USER_MANAGEMENT])
+                        <li><a href="{{ route('brba.organisation.overview') }}">{{__('BRBA Organisations')}}</a></li>
+                        @endrole
                         @role([\App\Role::BRBA_PASSWORD_RESET])
                         <li><a href="{{ route('brba.accountjob.overview') }}">{{__('BRBA Password reset')}}</a></li>
                         @endrole
@@ -50,7 +53,7 @@
                         <li><a href="{{ route('vaccineBatches.overview') }}">{{__('HKP Codes')}}</a></li>
                         @endrole
                         @role([\App\Role::SCREENING])
-                        <li><a href="#">{{__('Screening')}}</a></li>
+                        <li><a href="{{ route('screening.overview') }}">{{__('Screening')}}</a></li>
                         @endrole
                     </ul>
                 </nav>

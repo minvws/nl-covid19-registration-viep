@@ -3,7 +3,7 @@ name: Notify RDObeheer on config-changes
 on:
   push:
     branches: [ main ]
-    paths: [ '.env.example', 'harrie13.conf' ]
+    paths: [ '.env.example', 'viep.conf' ]
 
 jobs:
   build:
@@ -13,7 +13,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Diff configfiles
-        run: git diff main~1:harrie13.conf harrie13.conf > harrie13.conf.diff
+        run: git diff main~1:viep.conf viep.conf > viep.conf.diff
       - name: Diff configfiles (2)
         run: git diff main~1:.env.example .env.example > env.conf.diff
       - name: Send mail
@@ -29,6 +29,6 @@ jobs:
           secure: false
           body: >
              Config change in ${{github.repository}}
-          attachments: harrie13.conf.diff,env.conf.diff
+          attachments: viep.conf.diff,env.conf.diff
           ignore_cert: false
           convert_markdown: false

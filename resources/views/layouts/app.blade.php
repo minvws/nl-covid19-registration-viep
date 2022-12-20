@@ -49,7 +49,7 @@
                     @endrole
 
                     @role([\App\Role::SCREENING])
-                    <x-nav-item :route="'users.viep.overview'">{{__('Screening')}} </x-nav-item>
+                    <x-nav-item :route="'screening.overview'">{{__('Screening')}} </x-nav-item>
                     @endrole
 
                 </ul>

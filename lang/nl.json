@@ -4,6 +4,8 @@
   "Show filters": "Toon filters",
   "Hide filters": "Verberg filters",
   "Keyword": "Trefwoord",
+  "Explanation": "Toelichting",
+  "Quickstart": "Snelstart",
   "You can filter on “Batch / Lot number”, “HPK code” and “Product name”": "U kunt filteren op “Batch / Lot nummer”, “HPK code” en “Product naam”",
   "E.g search by “Product name”": "Bijvoorbeeld zoeken op “Product naam”",
   "Filter": "Filter",
@@ -14,7 +16,17 @@
   "Expiration date": "Vervaldatum",
   "Synchronisation status": "Synchronisatie status",
   "Synchronize": "Synchroniseer",
+  "Import CSV": "Importeer CSV",
+  "File": "Bestand",
+  "Import": "Importeer",
+  "Upload your file in CSV format": "Upload uw bestand in CSV formaat",
+  "Do NOT use a header line": "Gebruik GEEN header regel",
+  "Use “;” as the field separator": "Gebruik “;” als scheidingsteken tussen de velden",
+  "Use the following field order": "Gebruik de volgende veld volgorde",
+  "Example line": "Voorbeeldregel",
+  "The following validation errors have been found in line number :lineNumber": "De volgende validatie fouten zijn gevonden in regel :lineNumber",
   "New vaccine batch(es) created": "Nieuwe vaccinatie batch(es) aangemaakt",
   "Error creating vaccine batch(es)": "Fout bij het aanmaken van vaccinatie batch(es)",
-  "Succeeded: :succeededCount vaccine batch(es). Failed: :failedCount vaccine batch(es).": "Succesvol: :succeededCount vaccinatie batch(es). Gefaald: :failedCount vaccinatie batch(es)."
+  "Succeeded: :succeededCount vaccine batch(es). Failed: :failedCount vaccine batch(es).": "Succesvol: :succeededCount vaccinatie batch(es). Gefaald: :failedCount vaccinatie batch(es).",
+  "There is a problem in the connection to the :endpoint. Please try again later.": "Er is een fout opgetreden in de verbinding naar de :endpoint. Probeer het later opnieuw."
 }

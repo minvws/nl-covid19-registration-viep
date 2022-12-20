@@ -2,9 +2,9 @@ name: PHP Tests
 
 on:
   push:
-    branches: [ main, master, develop ]
+    branches: [ main, develop ]
   pull_request:
-    branches: [ main, master, develop ]
+    branches: [ main, develop ]
 
 jobs:
   composer-install:
@@ -13,7 +13,7 @@ jobs:
     strategy:
       max-parallel: 3
       matrix:
-        php-versions: [ '8.0', '8.1' ]
+        php-versions: [ '8.0', '8.1', '8.2' ]
     steps:
       - uses: actions/checkout@v3
       - uses: actions/cache@v3
@@ -39,7 +39,7 @@ jobs:
     strategy:
       max-parallel: 3
       matrix:
-        php-versions: [ '8.0', '8.1' ]
+        php-versions: [ '8.0', '8.1', '8.2' ]
 
     services:
       postgres:
@@ -58,7 +58,7 @@ jobs:
       uses: shivammathur/setup-php@master
       with:
         php-version: ${{ matrix.php-versions }}
-        extensions: xdebug, pgsql
+        extensions: pcov, pgsql
     - uses: actions/cache@v3
       with:
         path: vendor/
@@ -91,4 +91,4 @@ jobs:
         KEY_YUBI_TEST: ${{ github.workspace }}/yubi.key
         KEY_TEST: ${{ github.workspace }}/ontvanger.key
         LOCAL_KEY: ${{ secrets.LOCAL_KEY }}
-      run: vendor/bin/phpunit --coverage-clover harrie13_php_clover.xml
+      run: vendor/bin/phpunit --coverage-clover viep_php_clover.xml

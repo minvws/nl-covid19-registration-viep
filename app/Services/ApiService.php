@@ -64,7 +64,7 @@ class ApiService
             'http_errors' => false,
         ]);
 
-        return json_decode($response->getBody()->getContents(), true, flags: JSON_THROW_ON_ERROR);
+        return json_decode($response->getBody()->getContents(), false, flags: JSON_THROW_ON_ERROR);
     }
 
     public function deactivate(BrbaUser $user): void
@@ -268,6 +268,19 @@ class ApiService
             'http_errors' => false,
             'json' => [
                 'email' => $email,
+            ],
+        ]);
+
+        return $response->getStatusCode() == 200;
+    }
+
+    public function updateOrganisation(string $id, string $agb_code, string $label): bool
+    {
+        $response = $this->client->post("/organisation/entry/{$id}", [
+            'http_errors' => false,
+            'json' => [
+                'label' => $label,
+                'agb_code' => $agb_code,
             ],
         ]);
 

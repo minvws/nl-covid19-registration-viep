@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\BrbaOrganisationController;
 use App\Http\Controllers\BrbaPdfController;
 use App\Http\Controllers\BrbaAccountJobController;
 use App\Http\Controllers\BrbaUserController;
@@ -48,6 +49,15 @@ Route::middleware(['auth:web', 'password', 'active'])->group(function () {
             );
         });
 
+        Route::middleware(['role:admin', 'role:brba_user_management'])->group(function () {
+            Route::get('/brba/organisation', [BrbaOrganisationController::class, 'overview'])
+                ->name('brba.organisation.overview');
+            Route::get('/brba/organisation/{id}', [BrbaOrganisationController::class, 'edit'])
+                ->name('brba.organisation.edit');
+            Route::post('/brba/organisation/{id}', [BrbaOrganisationController::class, 'update'])
+                ->name('brba.organisation.update');
+        });
+
         Route::middleware(['role:' . Role::ADMIN, 'role:' . Role::BRBA_PASSWORD_RESET])->group(function () {
             Route::get('/brba/accountjob', [BrbaAccountJobController::class, 'overview'])
                 ->name('brba.accountjob.overview');
@@ -62,6 +72,8 @@ Route::middleware(['auth:web', 'password', 'active'])->group(function () {
                 ->name('vaccineBatches.overview');
             Route::match(['post'], '/vaccineBatches/create', [VaccineBatchController::class, 'create'])
                 ->name('vaccineBatches.create');
+            Route::match(['get', 'post'], '/vaccineBatches/importCsv', [VaccineBatchController::class, 'importCsv'])
+                ->name('vaccineBatches.import_csv');
         });
     });
 });
