@@ -15,7 +15,7 @@ class ApiService
     protected Client $client;
 
     protected const BRBA_SYNC_KEY = 'brba_sync_since';
-
+    protected const ACCOUNT_REQUEST_SYNC_KEY = 'account_request_sync_since';
 
     public function __construct(Client $client)
     {
@@ -246,6 +246,7 @@ class ApiService
     {
         if ($key === null) {
             Cache::forget(self::BRBA_SYNC_KEY);
+            Cache::forget(self::ACCOUNT_REQUEST_SYNC_KEY);
         } else {
             Cache::forget($key);
         }
@@ -300,5 +301,27 @@ class ApiService
         ]);
 
         return $response->getStatusCode() == 200;
+    }
+
+    /**
+     * @return mixed[]
+     */
+    public function fetchAccountRequests(): array
+    {
+        $now = time();
+        $since = Cache::get(self::ACCOUNT_REQUEST_SYNC_KEY, 0);
+
+        $response = $this->client->get('/account_requests?since=' . $since, [
+            'http_errors' => false,
+            'query' => [],
+        ]);
+
+        if ($response->getStatusCode() != 200) {
+            return [];
+        }
+
+        Cache::put(self::ACCOUNT_REQUEST_SYNC_KEY, $now);
+
+        return json_decode($response->getBody()->getContents(), false, flags: JSON_THROW_ON_ERROR);
     }
 }

@@ -35,6 +35,8 @@ class Screening extends Model
         'email',
         'organisation',
         'status',
+        'request_id',
+        'request_data',
     ];
 
     /**
@@ -44,6 +46,7 @@ class Screening extends Model
      */
     protected $casts = [
         'email' => LowerCast::class,
+        'request_data' => 'json',
     ];
 
     protected array $stateTransitions = [

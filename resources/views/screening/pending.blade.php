@@ -28,6 +28,7 @@
               </div>
             </dl>
 
+            <code><pre>{{json_encode($screening->request_data, JSON_PRETTY_PRINT)}}</pre></code>
 
             <form method="post" action="{{route('screening.update', ['id' => $screening->id])}}">
                 @csrf

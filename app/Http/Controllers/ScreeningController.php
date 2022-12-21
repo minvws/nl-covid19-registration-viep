@@ -6,18 +6,29 @@ namespace App\Http\Controllers;
 
 use App\Models\Screening;
 use App\Models\ScreeningHistory;
+use App\Services\ApiService;
 use Auth;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use MinVWS\Crypto\Laravel\Factory;
 
 class ScreeningController extends BaseController
 {
+    protected ApiService $apiService;
+
+    public function __construct(ApiService $apiService)
+    {
+        $this->apiService = $apiService;
+    }
+
     /**
      * @param Request $request
      * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
      */
     public function overview(Request $request)
     {
+        $this->syncScreenings();
+
         if ($request->get('state') === 'pending') {
             $builder = Screening::where('status', Screening::PENDING)->sortable();
         } elseif ($request->get('state') === 'first') {
@@ -122,5 +133,44 @@ class ScreeningController extends BaseController
             ->whereRaw('LOWER(screening.email) LIKE ? ', [ $wildcardFilter ])
             ->orWhereRaw('LOWER(screening.name) LIKE ? ', [ $wildcardFilter ])
         ;
+    }
+
+    protected function syncScreenings(): void
+    {
+        $crypto = Factory::createCmsCryptoService(
+            [],
+            decryptionCertPath: base_path() . '/yubi.pem',
+            decryptionKeyPath: base_path() . '/yubi.key'
+        );
+
+        $requests = $this->apiService->fetchAccountRequests();
+        foreach ($requests as $request) {
+            $screening = Screening::where('request_id', $request->id)->first();
+            if ($screening) {
+                // Screening already exists
+                continue;
+            }
+
+            try {
+                $result = $crypto->decrypt($request->registration);
+                $result = json_decode($result, true);
+                if (!$result) {
+                    continue;
+                }
+
+                dump($result);
+
+                Screening::create([
+                    'name' => $result['name'],
+                    'email' => $result['email'],
+                    'organisation' => $result['organisations'][0]['practice_name'] ?? '',
+                    'status' => Screening::PENDING,
+                    'request_id' => $request->id,
+                    'request_data' => $result,
+                ]);
+            } catch (\Exception $e) {
+                continue;
+            }
+        }
     }
 }
