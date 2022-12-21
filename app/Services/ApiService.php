@@ -8,6 +8,7 @@ use App\Models\BrbaUser;
 use App\Role;
 use Cache;
 use GuzzleHttp\Client;
+use Symfony\Component\Uid\Uuid;
 
 class ApiService
 {
@@ -279,6 +280,20 @@ class ApiService
         $response = $this->client->post("/organisation/entry/{$id}", [
             'http_errors' => false,
             'json' => [
+                'label' => $label,
+                'agb_code' => $agb_code,
+            ],
+        ]);
+
+        return $response->getStatusCode() == 200;
+    }
+
+    public function createOrganisation(string $agb_code, string $label): bool
+    {
+        $response = $this->client->post("/organisation", [
+            'http_errors' => false,
+            'json' => [
+                'id' => (string)Uuid::v4(),
                 'label' => $label,
                 'agb_code' => $agb_code,
             ],

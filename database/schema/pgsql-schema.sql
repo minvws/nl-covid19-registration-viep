@@ -219,4 +219,45 @@ grant all on sequence public.brba_users_id_seq to viep;
 -- Waarom : Create/update release table
 -- Wie   : DBA / DEVOPS / DEVELOPMENT
 
-grant select  on deploy_releases to viep;
+grant select  on deploy_releases to viep;-- Datum : 20-12-2022
+-- Waarom : Create screening tables
+-- Wie   : Joshua
+
+create table screening
+(
+    id           serial
+        primary key,
+    name         varchar(255) not null,
+    email        varchar(255) not null,
+    organisation varchar(255) not null,
+    status       varchar(255) not null
+        constraint screening_status_check
+            check ((status)::text = ANY
+                   (ARRAY [('pending'::character varying)::text, ('first'::character varying)::text, ('second'::character varying)::text, ('approved'::character varying)::text, ('rejected'::character varying)::text])),
+    created_at   timestamp(0),
+    updated_at   timestamp(0)
+);
+
+alter table screening owner to viep_dba;
+
+create table screening_history
+(
+    id           serial
+        primary key,
+    user_id      bigint       not null
+        constraint screening_history_user_id_foreign
+            references users,
+    screening_id bigint       not null
+        constraint screening_history_screening_id_foreign
+            references screening,
+    remark       text         not null,
+    action       varchar(255) not null,
+    created_at   timestamp(0),
+    updated_at   timestamp(0)
+);
+
+alter table screening_history owner to viep_dba;
+
+grant all on screening_history to viep;
+grant all on screening to viep;
+

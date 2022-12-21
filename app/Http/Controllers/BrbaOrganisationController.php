@@ -70,6 +70,31 @@ class BrbaOrganisationController extends BaseController
     /**
      * @return Application|Factory|View|\Illuminate\Http\RedirectResponse
      */
+    public function new()
+    {
+        return view('brba.organisation.create');
+    }
+
+    /**
+     * @return Application|Factory|View|\Illuminate\Http\RedirectResponse
+     */
+    public function create(OrganisationEditRequest $request)
+    {
+        if ($this->apiService->createOrganisation($request->get('agb_code'), $request->get('name'))) {
+            Session::flash('message', 'Created organisation');
+            Session::flash('class', 'confirmation');
+        } else {
+            Session::flash('message', 'An error occurred while creating organisation');
+            Session::flash('class', 'error');
+        }
+
+        return redirect()->route('brba.organisation.overview');
+    }
+
+
+    /**
+     * @return Application|Factory|View|\Illuminate\Http\RedirectResponse
+     */
     public function update(OrganisationEditRequest $request, string $id)
     {
         if ($this->apiService->updateOrganisation($id, $request->get('agb_code'), $request->get('name'))) {

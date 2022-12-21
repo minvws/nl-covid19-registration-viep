@@ -52,6 +52,11 @@ Route::middleware(['auth:web', 'password', 'active'])->group(function () {
         Route::middleware(['role:admin', 'role:brba_user_management'])->group(function () {
             Route::get('/brba/organisation', [BrbaOrganisationController::class, 'overview'])
                 ->name('brba.organisation.overview');
+            Route::get('/brba/organisation/create', [BrbaOrganisationController::class, 'new'])
+                ->name('brba.organisation.new');
+            Route::post('/brba/organisation/create', [BrbaOrganisationController::class, 'create'])
+                ->name('brba.organisation.create');
+
             Route::get('/brba/organisation/{id}', [BrbaOrganisationController::class, 'edit'])
                 ->name('brba.organisation.edit');
             Route::post('/brba/organisation/{id}', [BrbaOrganisationController::class, 'update'])

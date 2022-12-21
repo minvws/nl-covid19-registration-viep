@@ -86,13 +86,7 @@
                                 <option value="{{$org->agb_code}}" @if ($org->agb_code == (old('agbcode') ?? $user->agbcode ?? '')) selected @endif>{{$org->label}} ({{ $org->agb_code }})</option>
                             @endforeach
                         </select>
-                    </div>
-
-                    <div>
-                        <label for="agbcode">{{__('AGB code')}} </label>
-                        <input id="agbcode" name="agbcode" placeholder="" type="text" value="{{ old('agbcode') ?? $user->agbcode ?? '' }}">
-                        <x-input-error for="agbcode" id="agbcode_error" />
-                        <span class="nota-bene">{{ __('Select one of the organisations above or enter the AGB code manually.') }}</span>
+                        <input id="agbcode" name="agbcode" placeholder="" type="hidden" value="{{ old('agbcode') ?? $user->agbcode ?? '' }}">
                     </div>
 
                     <script>

@@ -46,5 +46,7 @@
             </table>
         </div>
 
+        <a href="{{ route("brba.organisation.new")}}" class="button"><span class="ro-icon ro-icon-user"></span> {{__('Create new organisation')}}</a>
+
     </div></article>
 @endsection
