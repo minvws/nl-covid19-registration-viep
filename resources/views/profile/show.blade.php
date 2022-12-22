@@ -5,6 +5,11 @@
         <div>
             @if(Auth::user()->password_updated_at !== null)
             <h1>{{ __('Update Password') }}</h1>
+            <div class="actions">
+                @if(auth()->user()->hasEnabledTwoFactorAuthentication())
+                <a class="button secondary" href="{{ route("profile.two-factor")}}">{{__('2 factor recovery codes')}}</a>
+                @endif
+            </div>
             @else
             <h1>{{ __('Activate account') }}</h1>
 

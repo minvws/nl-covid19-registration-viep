@@ -23,6 +23,14 @@
                 {!! $user->twoFactorQrCodeSvg() !!}
               </dd>
           </div>
+          <div>
+              <dt>{{__('2 factor recovery codes')}}</dt>
+              <ol>
+              @foreach($user->recoveryCodes() as $recoveryCode)
+                  <li>{{ $recoveryCode }}</li>
+              @endforeach
+              </ol>
+          </div>
         </dl>
 
         <div class="actions">

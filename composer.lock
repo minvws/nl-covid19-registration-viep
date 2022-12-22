@@ -1358,16 +1358,16 @@
         },
         {
             "name": "laravel/framework",
-            "version": "v9.45.0",
+            "version": "v9.45.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/framework.git",
-                "reference": "f2c51fdfcb0c50c19cdc49c2e82690ad1a21eafe"
+                "reference": "faeb20d3fc61b69790068161ab42bcf2d5faccbc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/framework/zipball/f2c51fdfcb0c50c19cdc49c2e82690ad1a21eafe",
-                "reference": "f2c51fdfcb0c50c19cdc49c2e82690ad1a21eafe",
+                "url": "https://api.github.com/repos/laravel/framework/zipball/faeb20d3fc61b69790068161ab42bcf2d5faccbc",
+                "reference": "faeb20d3fc61b69790068161ab42bcf2d5faccbc",
                 "shasum": ""
             },
             "require": {
@@ -1540,7 +1540,7 @@
                 "issues": "https://github.com/laravel/framework/issues",
                 "source": "https://github.com/laravel/framework"
             },
-            "time": "2022-12-20T14:16:06+00:00"
+            "time": "2022-12-21T19:37:46+00:00"
         },
         {
             "name": "laravel/serializable-closure",
@@ -2397,16 +2397,16 @@
         },
         {
             "name": "minvws/laravel-crypto",
-            "version": "v3.1.1",
+            "version": "v3.1.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/minvws/laravel-crypto.git",
-                "reference": "cc94228272096dc9d5136c5a896bc9c47f9a535e"
+                "reference": "0c4ddbc1e5277478db8e9a38bf57a5823a3e2905"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/minvws/laravel-crypto/zipball/cc94228272096dc9d5136c5a896bc9c47f9a535e",
-                "reference": "cc94228272096dc9d5136c5a896bc9c47f9a535e",
+                "url": "https://api.github.com/repos/minvws/laravel-crypto/zipball/0c4ddbc1e5277478db8e9a38bf57a5823a3e2905",
+                "reference": "0c4ddbc1e5277478db8e9a38bf57a5823a3e2905",
                 "shasum": ""
             },
             "require": {
@@ -2473,9 +2473,9 @@
             ],
             "support": {
                 "issues": "https://github.com/minvws/laravel-crypto/issues",
-                "source": "https://github.com/minvws/laravel-crypto/tree/v3.1.1"
+                "source": "https://github.com/minvws/laravel-crypto/tree/v3.1.2"
             },
-            "time": "2022-12-12T11:10:23+00:00"
+            "time": "2022-12-21T21:27:24+00:00"
         },
         {
             "name": "minvws/laravel-logging",
@@ -8842,16 +8842,16 @@
         },
         {
             "name": "laravel-lang/lang",
-            "version": "12.8.1",
+            "version": "12.8.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Laravel-Lang/lang.git",
-                "reference": "67291c7b53f4c94f070e7a23ae831012a4879f1d"
+                "reference": "fe586f8cd0de5cb15499fd9ab98b643b9010a2b2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Laravel-Lang/lang/zipball/67291c7b53f4c94f070e7a23ae831012a4879f1d",
-                "reference": "67291c7b53f4c94f070e7a23ae831012a4879f1d",
+                "url": "https://api.github.com/repos/Laravel-Lang/lang/zipball/fe586f8cd0de5cb15499fd9ab98b643b9010a2b2",
+                "reference": "fe586f8cd0de5cb15499fd9ab98b643b9010a2b2",
                 "shasum": ""
             },
             "require": {
@@ -8913,7 +8913,7 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2022-12-21T10:17:06+00:00"
+            "time": "2022-12-21T21:25:01+00:00"
         },
         {
             "name": "laravel/sail",

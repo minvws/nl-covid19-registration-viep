@@ -33,6 +33,7 @@ class ApiService
             'agb_code' => $brbaUser->agbcode,
             'password' => $brbaUser->credentials->password,
             'two_factor_secret' => decrypt($brbaUser->two_factor_secret ?? ''),
+            'two_factor_recovery_codes' => decrypt($brbaUser->two_factor_recovery_codes ?? ''),
         ];
 
         $response = $this->client->post('/user', [

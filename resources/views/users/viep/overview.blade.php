@@ -55,7 +55,7 @@
                         @if (Auth::user()->id != $user->id)
                             @writeaccess
                             <a href="{{ route("users.viep.edit", ['id' => $user->id])}}"><span class="ro-icon ro-icon-user"></span> {{__('Modify')}}</a>
-                            @else
+                        @else
                             <a href="{{ route("users.viep.view", ['id' => $user->id])}}"><span class="ro-icon ro-icon-user"></span> {{__('View')}}</a>
                             @endwriteaccess
                         @endif
@@ -68,5 +68,6 @@
 
         {!! $users->appends(\Request::except('page'))->render() !!}
 
-    </div></article>
+    </div>
+</article>
 @endsection

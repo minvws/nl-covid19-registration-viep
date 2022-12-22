@@ -6,7 +6,6 @@ namespace App\Services;
 
 use App\Models\AbstractUser;
 use App\Services\Pdf\QrPdf;
-use Illuminate\Support\Facades\App;
 
 /**
  * Generates a credentials PDF for given user
@@ -76,15 +75,24 @@ class PdfService
         $pdf->write2DBarcode($user->twoFactorQrCodeUrl(), 'QRCODE,H', 60, 40, 75, 75, $style, 'N');
 
 
-        $pdf->SetXY(0, 130);
+        $pdf->SetXY(0, 115);
+        $pdf->Write(0, '2FA Recovery codes: ', '', false, 'C', true, 0, false, false, 0);
+
+        $recoveryCodesHtml = "<ol>";
+        foreach ($user->recoveryCodes() as $recoveryCode) {
+            $recoveryCodesHtml .= "<li>$recoveryCode</li>";
+        }
+        $recoveryCodesHtml .= "</ol>";
+        $pdf->writeHTMLCell(100, 50, 50, 122, $recoveryCodesHtml);
+
+        $pdf->SetXY(0, 180);
         $pdf->Write(0, 'Email: ' . $user->email, '', false, 'C', true, 0, false, false, 0);
 
-        $pdf->SetXY(0, 140);
+        $pdf->SetXY(0, 190);
         $pdf->Write(0, 'Wachtwoord: ' . $password, '', false, 'C', true, 0, false, false, 0);
 
-        $pdf->SetXY(0, 160);
+        $pdf->SetXY(0, 200);
         $pdf->Write(0, 'Website: https://' . $site, '', false, 'C', true, 0, false, false, 0);
-
 
 
         // Page 3: extra address information

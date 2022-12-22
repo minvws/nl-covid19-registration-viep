@@ -7,6 +7,8 @@ namespace App\Console\Commands;
 use App\Models\User;
 use App\Services\Google2FA;
 use Illuminate\Console\Command;
+use Illuminate\Support\Collection;
+use Laravel\Fortify\RecoveryCode;
 
 class UpdateAdminUser2FA extends Command
 {
@@ -62,7 +64,9 @@ class UpdateAdminUser2FA extends Command
 
         $user->forceFill([
             'two_factor_secret' => encrypt($this->google2fa->generateSecretKey()),
-            'two_factor_recovery_codes' => null,
+            'two_factor_recovery_codes' => encrypt(json_encode(Collection::times(8, function () {
+                return RecoveryCode::generate();
+            })->all())),
         ]);
         $user->save();
 

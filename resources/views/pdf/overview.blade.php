@@ -4,7 +4,7 @@
 
 <article>
     <div>
-        <form id="checkboxes" method="POST" action="{{route('pdf.batch_download')}}">
+        <form id="checkboxes" method="POST" action="{{route("pdf.${route}.batch_download")}}">
             @csrf
             <table>
                 <thead>
@@ -51,5 +51,6 @@
             });
         </script>
 
-    </div></article>
+    </div>
+</article>
 @endsection

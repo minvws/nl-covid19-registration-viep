@@ -24,6 +24,11 @@
             </div>
 
             <x-button>{{ __('Login') }}</x-button>
+
+            <a class="button secondary" href="{{ route('two-factor.recovery') }}">{{ __('Use a recovery code') }}</a>
+            <p class="de-emphasized">
+                {{ __('If you dont have the authentication code, you can use your recovery code instead') }}
+            </p>
         </form>
     </div>
 </section>

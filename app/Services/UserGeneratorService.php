@@ -8,8 +8,10 @@ use App\Exceptions\UserException;
 use App\Models\AbstractUser;
 use App\Models\HasPasswordField;
 use App\Role;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Laravel\Fortify\RecoveryCode;
 use Log;
 use Minvws\HorseBattery\HorseBattery;
 use Ramsey\Uuid\Uuid;
@@ -88,7 +90,9 @@ class UserGeneratorService
                 'address' => $address,
                 'active' => true,
                 'two_factor_secret' => encrypt($this->google2fa->generateSecretKey()),
-                'two_factor_recovery_codes' => null,
+                'two_factor_recovery_codes' => encrypt(json_encode(Collection::times(8, function () {
+                    return RecoveryCode::generate();
+                })->all())),
             ]);
             $user->save();
 
@@ -129,7 +133,9 @@ class UserGeneratorService
         if ($reset2fa) {
             $user->forceFill([
                 'two_factor_secret' => encrypt($this->google2fa->generateSecretKey()),
-                'two_factor_recovery_codes' => null,
+                'two_factor_recovery_codes' => encrypt(json_encode(Collection::times(8, function () {
+                    return RecoveryCode::generate();
+                })->all())),
             ]);
             $user->save();
         }
