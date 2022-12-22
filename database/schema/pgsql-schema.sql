@@ -261,3 +261,10 @@ alter table screening_history owner to viep_dba;
 grant all on screening_history to viep;
 grant all on screening to viep;
 
+-- Datum : 21-12-2022
+-- Waarom : Creating extra fields in screening table
+-- Wie   : Joshua
+
+alter table screening add request_id uuid;
+alter table screening add request_data json;
+

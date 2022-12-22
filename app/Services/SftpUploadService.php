@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use Log;
 use phpseclib3\Net\SFTP;
 
 /**
@@ -38,8 +39,14 @@ class SftpUploadService
             return true;
         }
 
-        $this->client->login($this->username, $this->password);
+        try {
+            $this->client->login($this->username, $this->password);
+            $result = $this->client->put($this->basepath . $filename, $content, SFTP::SOURCE_STRING);
+        } catch (\Exception $e) {
+            Log::error('SFTP upload failed: ' . $e->getMessage());
+            $result = false;
+        }
 
-        return $this->client->put($this->basepath . $filename, $content, SFTP::SOURCE_STRING);
+        return $result;
     }
 }

@@ -8,6 +8,7 @@ use App\Models\BrbaUser;
 use App\Role;
 use Cache;
 use GuzzleHttp\Client;
+use Log;
 use Symfony\Component\Uid\Uuid;
 
 class ApiService
@@ -39,6 +40,14 @@ class ApiService
             'http_errors' => false,
         ]);
 
+        if ($response->getStatusCode() !== 200) {
+            Log::warning('Could not create user in API', [
+                'user' => $brbaUser->email,
+                'http_code' => $response->getStatusCode(),
+                'response' => $response->getBody()->getContents(),
+            ]);
+        }
+
         return ($response->getStatusCode() === 200);
     }
 
@@ -56,6 +65,14 @@ class ApiService
             'http_errors' => false,
         ]);
 
+        if ($response->getStatusCode() !== 200) {
+            Log::warning('Could not update user in API', [
+                'user' => $user->email,
+                'http_code' => $response->getStatusCode(),
+                'response' => $response->getBody()->getContents(),
+            ]);
+        }
+
         return ($response->getStatusCode() === 200);
     }
 
@@ -65,32 +82,55 @@ class ApiService
             'http_errors' => false,
         ]);
 
+        if ($response->getStatusCode() !== 200) {
+            Log::warning('Could not get organisations from API', [
+                'http_code' => $response->getStatusCode(),
+                'response' => $response->getBody()->getContents(),
+            ]);
+        }
+
         return json_decode($response->getBody()->getContents(), false, flags: JSON_THROW_ON_ERROR);
     }
 
     public function deactivate(BrbaUser $user): void
     {
-        $this->client->post('/user/deactivate', [
+        $response = $this->client->post('/user/deactivate', [
             'http_errors' => false,
             'json' => [
                 'user_email' => $user->email,
             ],
         ]);
+
+        if ($response->getStatusCode() !== 200) {
+            Log::warning('Could not deactivate user in API', [
+                'user' => $user->email,
+                'http_code' => $response->getStatusCode(),
+                'response' => $response->getBody()->getContents(),
+            ]);
+        }
     }
 
     public function activate(BrbaUser $user): void
     {
-        $this->client->post('/user/activate', [
+        $response = $this->client->post('/user/activate', [
             'http_errors' => false,
             'json' => [
                 'user_email' => $user->email,
             ],
         ]);
+
+        if ($response->getStatusCode() !== 200) {
+            Log::warning('Could not activate user in API', [
+                'user' => $user->email,
+                'http_code' => $response->getStatusCode(),
+                'response' => $response->getBody()->getContents(),
+            ]);
+        }
     }
 
     public function reset(BrbaUser $user, ?string $password): void
     {
-        $this->client->post('/user/reset', [
+        $response = $this->client->post('/user/reset', [
             'http_errors' => false,
             'json' => [
                 'user_email' => $user->email,
@@ -98,6 +138,14 @@ class ApiService
                 'two_factor_secret' => decrypt($user->two_factor_secret ?? ''),
             ],
         ]);
+
+        if ($response->getStatusCode() !== 200) {
+            Log::warning('Could not reset user in API', [
+                'user' => $user->email,
+                'http_code' => $response->getStatusCode(),
+                'response' => $response->getBody()->getContents(),
+            ]);
+        }
     }
 
     // Fetches a single user from the BRBA API and updates it in the local database
@@ -106,6 +154,14 @@ class ApiService
         $response = $this->client->get('/user/' . urlencode($user->email), [
             'http_errors' => false,
         ]);
+
+        if ($response->getStatusCode() !== 200) {
+            Log::warning('Could not get user from API', [
+                'user' => $user->email,
+                'http_code' => $response->getStatusCode(),
+                'response' => $response->getBody()->getContents(),
+            ]);
+        }
 
         $data = json_decode($response->getBody()->getContents(), true, flags: JSON_THROW_ON_ERROR);
         $this->populate($user, $data);
@@ -132,6 +188,13 @@ class ApiService
             $page++;
 
             if ($response->getStatusCode() != 200) {
+                Log::warning("Could not get users from API", [
+                    'since' => $since,
+                    'page' => $page,
+                    'http_code' => $response->getStatusCode(),
+                    'response' => $response->getBody()->getContents(),
+                ]);
+
                 break;
             }
 
@@ -180,6 +243,13 @@ class ApiService
             'http_errors' => false,
         ]);
 
+        if ($response->getStatusCode() !== 200) {
+            Log::warning('Could not get vaccine batches from API', [
+                'http_code' => $response->getStatusCode(),
+                'response' => $response->getBody()->getContents(),
+            ]);
+        }
+
         return json_decode($response->getBody()->getContents(), true, flags: JSON_THROW_ON_ERROR);
     }
 
@@ -197,6 +267,13 @@ class ApiService
             'json'        => $vaccineBatch
         ]);
 
+        if ($response->getStatusCode() !== 200) {
+            Log::warning('Could not create vaccine batch in API', [
+                'http_code' => $response->getStatusCode(),
+                'response' => $response->getBody()->getContents(),
+            ]);
+        }
+
         return json_decode($response->getBody()->getContents(), true, flags: JSON_THROW_ON_ERROR);
     }
 
@@ -208,6 +285,10 @@ class ApiService
         ]);
 
         if ($response->getStatusCode() != 200) {
+            Log::warning('Could not get account jobs from API', [
+                'http_code' => $response->getStatusCode(),
+                'response' => $response->getBody()->getContents(),
+            ]);
             return [];
         }
 
@@ -222,6 +303,11 @@ class ApiService
         ]);
 
         if ($response->getStatusCode() != 200) {
+            Log::warning('Could not get account job from API', [
+                'account-job-id' => $id,
+                'http_code' => $response->getStatusCode(),
+                'response' => $response->getBody()->getContents(),
+            ]);
             return null;
         }
 
@@ -236,6 +322,10 @@ class ApiService
         ]);
 
         if ($response->getStatusCode() != 200) {
+            Log::warning('Could not get account jobs history from API', [
+                'http_code' => $response->getStatusCode(),
+                'response' => $response->getBody()->getContents(),
+            ]);
             return [];
         }
 
@@ -261,6 +351,15 @@ class ApiService
             ],
         ]);
 
+        if ($response->getStatusCode() != 200) {
+            Log::warning('Could not accept account job from API', [
+                'account-job-id' => $id,
+                'http_code' => $response->getStatusCode(),
+                'response' => $response->getBody()->getContents(),
+            ]);
+            return false;
+        }
+
         return $response->getStatusCode() == 200;
     }
 
@@ -272,6 +371,15 @@ class ApiService
                 'email' => $email,
             ],
         ]);
+
+        if ($response->getStatusCode() != 200) {
+            Log::warning('Could not reject account job from API', [
+                'account-job-id' => $id,
+                'http_code' => $response->getStatusCode(),
+                'response' => $response->getBody()->getContents(),
+            ]);
+            return false;
+        }
 
         return $response->getStatusCode() == 200;
     }
@@ -286,6 +394,15 @@ class ApiService
             ],
         ]);
 
+        if ($response->getStatusCode() != 200) {
+            Log::warning('Could not update organisation in API', [
+                'organisation-id' => $id,
+                'http_code' => $response->getStatusCode(),
+                'response' => $response->getBody()->getContents(),
+            ]);
+            return false;
+        }
+
         return $response->getStatusCode() == 200;
     }
 
@@ -299,6 +416,14 @@ class ApiService
                 'agb_code' => $agb_code,
             ],
         ]);
+
+        if ($response->getStatusCode() != 200) {
+            Log::warning('Could not create organisation in API', [
+                'http_code' => $response->getStatusCode(),
+                'response' => $response->getBody()->getContents(),
+            ]);
+            return false;
+        }
 
         return $response->getStatusCode() == 200;
     }
@@ -317,6 +442,12 @@ class ApiService
         ]);
 
         if ($response->getStatusCode() != 200) {
+            Log::warning('Could not get account requests from API', [
+                'since' => $since,
+                'http_code' => $response->getStatusCode(),
+                'response' => $response->getBody()->getContents(),
+            ]);
+
             return [];
         }
 

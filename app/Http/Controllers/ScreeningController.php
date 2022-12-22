@@ -10,6 +10,8 @@ use App\Services\ApiService;
 use Auth;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Log;
+use MinVWS\Crypto\Laravel\Exceptions\CryptoException;
 use MinVWS\Crypto\Laravel\Factory;
 
 class ScreeningController extends BaseController
@@ -147,30 +149,32 @@ class ScreeningController extends BaseController
         foreach ($requests as $request) {
             $screening = Screening::where('request_id', $request->id)->first();
             if ($screening) {
+                Log::info("A screening for request-id {$request->id} already exists");
                 // Screening already exists
                 continue;
             }
 
             try {
                 $result = $crypto->decrypt($request->registration);
-                $result = json_decode($result, true);
-                if (!$result) {
-                    continue;
-                }
-
-                dump($result);
-
-                Screening::create([
-                    'name' => $result['name'],
-                    'email' => $result['email'],
-                    'organisation' => $result['organisations'][0]['practice_name'] ?? '',
-                    'status' => Screening::PENDING,
-                    'request_id' => $request->id,
-                    'request_data' => $result,
-                ]);
-            } catch (\Exception $e) {
+            } catch (CryptoException $e) {
+                Log::error("Cannot decrypt request-id {$request->id}: " . $e->getMessage());
                 continue;
             }
+
+            $result = json_decode($result, true);
+            if (!$result) {
+                Log::info("Cannot decode request-id {$request->id}");
+                continue;
+            }
+
+            Screening::create([
+                'name' => $result['name'],
+                'email' => $result['email'],
+                'organisation' => $result['organisations'][0]['practice_name'] ?? '',
+                'status' => Screening::PENDING,
+                'request_id' => $request->id,
+                'request_data' => $result,
+            ]);
         }
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use GuzzleHttp\Client;
+use Illuminate\Support\Facades\Log;
 
 class HpkCodeService
 {
@@ -21,10 +22,19 @@ class HpkCodeService
             'http_errors' => false,
         ]);
 
-        return json_decode(
+        if ($response->getStatusCode() !== 200) {
+            Log::warning('Could not fetch HPK codes', [
+                'http_code' => $response->getStatusCode(),
+                'response' => $response->getBody()->getContents(),
+            ]);
+        }
+
+        $codes = json_decode(
             $response->getBody()->getContents(),
             true,
             flags: JSON_THROW_ON_ERROR
-        )['hpk_codes'];
+        );
+
+        return $codes['hpk_codes'] ?? [];
     }
 }

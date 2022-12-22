@@ -10,6 +10,7 @@ use App\Models\HasPasswordField;
 use App\Role;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Log;
 use Minvws\HorseBattery\HorseBattery;
 use Ramsey\Uuid\Uuid;
 
@@ -95,6 +96,8 @@ class UserGeneratorService
 
             DB::commit();
         } catch (\Exception $e) {
+            Log::error('Error creating user: ' . $e->getMessage());
+
             DB::rollback();
             throw $e;
         }
