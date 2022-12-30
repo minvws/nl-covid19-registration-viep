@@ -34,9 +34,9 @@ class ScreeningController extends BaseController
         if ($request->get('state') === 'pending') {
             $builder = Screening::where('status', Screening::PENDING)->sortable();
         } elseif ($request->get('state') === 'first') {
-            $builder = Screening::where('status', Screening::PENDING)->sortable();
+            $builder = Screening::where('status', Screening::FIRST)->sortable();
         } elseif ($request->get('state') === 'second') {
-            $builder = Screening::where('status', Screening::PENDING)->sortable();
+            $builder = Screening::where('status', Screening::SECOND)->sortable();
         } elseif ($request->get('state') === 'approved') {
             $builder = Screening::where('status', Screening::APPROVED)->sortable();
         } elseif ($request->get('state') === 'rejected') {
@@ -141,8 +141,8 @@ class ScreeningController extends BaseController
     {
         $crypto = Factory::createCmsCryptoService(
             [],
-            decryptionCertPath: base_path() . '/yubi.pem',
-            decryptionKeyPath: base_path() . '/yubi.key'
+            decryptionCertPath: config('crypto.account_request.cert_path'),
+            decryptionKeyPath: config('crypto.account_request.key_path'),
         );
 
         $requests = $this->apiService->fetchAccountRequests();
