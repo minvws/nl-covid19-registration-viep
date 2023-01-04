@@ -1,5 +1,9 @@
 @extends('layouts.app')
 
+<script>
+    const response_data = {{ Js::from($screening->response_data ?? []) }};
+</script>
+
 @section('content')
     <article>
         <div>
@@ -8,34 +12,7 @@
             <br>
             <br>
 
-
-            <dl>
-              <div>
-                <dt>Status</dt>
-                <dd>{{$screening->status}}</dd>
-              </div>
-
-              <div>
-                <dt>Naam</dt>
-                <dd>{{$screening->name}}</dd>
-              </div>
-
-              <div>
-                <dt>Email</dt>
-                <dd>{{$screening->email}}</dd>
-              </div>
-
-                <div>
-                  <dt>Organisation</dt>
-                  <dd>{{$screening->organisation}}</dd>
-                </div>
-
-              <div>
-                <dt>Aanmelddatum</dt>
-                <dd>{{$screening->created_at->format('d-m-Y h:i:s')}}</dd>
-              </div>
-            </dl>
-
+            <x-screening-table-readonly :screening="$screening" />
 
             @if ($screening->status == \App\Models\Screening::REJECTED)
                 <form method="post" action="{{route('screening.update', ['id' => $screening->id])}}">

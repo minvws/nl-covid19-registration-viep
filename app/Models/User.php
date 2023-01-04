@@ -75,6 +75,8 @@ use Illuminate\Foundation\Auth\Access\Authorizable;
  * @method static \Illuminate\Database\Eloquent\Builder|User whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|User whereUuid($value)
  * @mixin \Eloquent
+ * @property string|null $agbcode
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereAgbcode($value)
  */
 class User extends AbstractUser implements
     AuthenticatableContract,

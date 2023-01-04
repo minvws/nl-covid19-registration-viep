@@ -33,6 +33,7 @@ use Illuminate\Support\Carbon;
  * @method static Builder|Credential wherePassword($value)
  * @method static Builder|Credential whereUpdatedAt($value)
  * @method static Builder|Credential whereUserId($value)
+ * @method static Builder|BrbaCredential whereTwofaUrl($value)
  */
 class BrbaCredential extends Model
 {

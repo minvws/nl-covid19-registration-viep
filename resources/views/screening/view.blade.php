@@ -8,6 +8,8 @@
 
             <hr>
 
+            <x-screening-table :screening="$screening" :readonly=true />
+
             <x-screening-history-table :screening="$screening" />
 
             <x-screening-raw-data :screening="$screening" />

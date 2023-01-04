@@ -14,7 +14,7 @@
         <td>{{$history->user->email }}</td>
         <td>{{$history->created_at }}</td>
           <td>{{$history->action }}</td>
-          <td>{{$history->remark }}</td>
+          <td>{!! nl2br($history->remark) !!}</td>
       </tr>
         @endforeach
     </tbody>

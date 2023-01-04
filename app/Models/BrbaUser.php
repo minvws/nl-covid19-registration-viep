@@ -82,6 +82,7 @@ use Illuminate\Foundation\Auth\Access\Authorizable;
  * @method static \Illuminate\Database\Eloquent\Builder|BrbaUser whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|BrbaUser whereUuid($value)
  * @mixin \Eloquent
+ * @method static \Illuminate\Database\Eloquent\Builder|BrbaUser whereAgbcode($value)
  */
 class BrbaUser extends AbstractUser implements
     AuthenticatableContract,

@@ -1,5 +1,9 @@
 @extends('layouts.app')
 
+<script>
+    const response_data = {{ Js::from($screening->response_data ?? []) }};
+</script>
+
 @section('content')
     <article>
         <div>

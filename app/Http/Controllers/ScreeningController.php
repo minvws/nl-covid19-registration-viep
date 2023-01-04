@@ -75,21 +75,15 @@ class ScreeningController extends BaseController
      */
     public function update(Request $request, int $id)
     {
+        /** @var Screening $screening */
         $screening = Screening::findOrFail($id);
 
-        $oldState = $screening->status;
-        $newState = $request->get('new_state', '');
+        if ($request->has('prop_update')) {
+            $this->updateProps($request, $screening);
+        }
 
-        if ($newState && $screening->isValidStateTransform($newState)) {
-            $screening->status = $newState;
-            $screening->save();
-
-            ScreeningHistory::create([
-                'screening_id' => $screening->id,
-                'user_id' => Auth::user()->id ?? null,
-                'action' => 'Transfered from ' . $oldState . ' to ' . $newState,
-                'remark' => $request->get('remark') ?? '',
-            ]);
+        if ($request->has('new_state')) {
+            $this->changeState($request, $screening);
         }
 
         return redirect()->route('screening.view', ['id' => $screening->id]);
@@ -174,6 +168,62 @@ class ScreeningController extends BaseController
                 'status' => Screening::PENDING,
                 'request_id' => $request->id,
                 'request_data' => $result,
+            ]);
+        }
+    }
+
+    protected function changeState(Request $request, Screening $screening): void
+    {
+        $oldState = $screening->status;
+        $newState = $request->get('new_state', '');
+
+        if (! $newState || ! $screening->isValidStateTransform($newState)) {
+            return;
+        }
+
+        $screening->status = $newState;
+        $screening->save();
+
+        ScreeningHistory::create([
+            'screening_id' => $screening->id,
+            'user_id' => Auth::user()->id ?? null,
+            'action' => 'Transfered from ' . $oldState . ' to ' . $newState,
+            'remark' => $request->get('remark') ?? '',
+        ]);
+    }
+
+    protected function updateProps(Request $request, Screening $screening): void
+    {
+        $props = $request->all();
+        unset($props['prop_update']);
+        unset($props['_token']);
+        $remark = $props['remark'] ?? '';
+        unset($props['remark']);
+
+        $diff = array_diff_assoc($props, $screening->response_data ?? []);
+        if (count($diff)) {
+            $propdiff = "";
+            foreach ($diff as $k => $v) {
+                $propdiff .= "$k: $v\n";
+            }
+
+            ScreeningHistory::create([
+                'screening_id' => $screening->id,
+                'user_id' => Auth::user()->id ?? null,
+                'action' => 'Prop change',
+                'remark' => $propdiff,
+            ]);
+        }
+
+        $screening->response_data = $props;
+        $screening->save();
+
+        if ($remark) {
+            ScreeningHistory::create([
+                'screening_id' => $screening->id,
+                'user_id' => Auth::user()->id ?? null,
+                'action' => 'Remark',
+                'remark' => $remark,
             ]);
         }
     }

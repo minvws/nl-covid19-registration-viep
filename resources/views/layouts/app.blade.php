@@ -11,6 +11,7 @@
     <link rel="preload" href="/huisstijl/fonts/RO-SansWebText-Bold.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ url('huisstijl/css/app.css') }}">
     <link rel="stylesheet" href="{{ url('huisstijl/css/pagination.css') }}">
+    <link rel="stylesheet" href="{{ url('css/app.css') }}">
     <link href="/huisstijl/img/favicon.ico" rel="shortcut icon">
     <script defer src="/js/form-help.min.js"></script>
     <script defer src="/js/navigation.min.js"></script>

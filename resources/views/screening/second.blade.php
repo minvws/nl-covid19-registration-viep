@@ -1,5 +1,9 @@
 @extends('layouts.app')
 
+<script>
+    const response_data = {{ Js::from($screening->response_data ?? []) }};
+</script>
+
 @section('content')
     <article>
         <div>
@@ -8,46 +12,26 @@
             <br>
             <br>
 
+            <x-screening-table :screening="$screening" />
 
-            <dl>
-              <div>
-                <dt>Naam</dt>
-                <dd>{{$screening->name}}</dd>
+            <div class="tiles column-2">
+              <div role="group">
+                  <form method="post" action="{{route('screening.update', ['id' => $screening->id])}}">
+                      @csrf
+                      <input type="hidden" name="new_state" value="{{\App\Models\Screening::APPROVED}}">
+                      <input type="submit" value="Approve screening">
+                  </form>
               </div>
 
-              <div>
-                <dt>Email</dt>
-                <dd>{{$screening->email}}</dd>
+              <div role="group">
+                  <form method="post" action="{{route('screening.update', ['id' => $screening->id])}}">
+                      @csrf
+                      <textarea name="remark" placeholder="Reason for rejection"></textarea>
+                      <input type="hidden" name="new_state" value="{{\App\Models\Screening::REJECTED}}">
+                      <input type="submit" value="Reject screening">
+                  </form>
               </div>
-
-                <div>
-                  <dt>Organisation</dt>
-                  <dd>{{$screening->organisation}}</dd>
-                </div>
-
-              <div>
-                <dt>Aanmelddatum</dt>
-                <dd>{{$screening->created_at->format('d-m-Y h:i:s')}}</dd>
-              </div>
-            </dl>
-
-            <code><pre>{{json_encode($screening->request_data, JSON_PRETTY_PRINT)}}</pre></code>
-
-
-            <form method="post" action="{{route('screening.update', ['id' => $screening->id])}}">
-                @csrf
-                <input type="hidden" name="new_state" value="{{\App\Models\Screening::APPROVED}}">
-                <input type="submit" value="Approve request">
-            </form>
-
-            <form method="post" action="{{route('screening.update', ['id' => $screening->id])}}">
-                @csrf
-                <textarea name="remark" placeholder="Reason for rejection"></textarea>
-                <input type="hidden" name="new_state" value="{{\App\Models\Screening::REJECTED}}">
-                <input type="submit" value="Reject request">
-            </form>
-
-            <hr>
+            </div>
 
             <x-screening-history-table :screening="$screening" />
 

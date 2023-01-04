@@ -9,6 +9,37 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Kyslik\ColumnSortable\Sortable;
 
+/**
+ * App\Models\Screening
+ *
+ * @property int $id
+ * @property string $name
+ * @property mixed|string $email
+ * @property string $organisation
+ * @property string $status
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property string|null $request_id
+ * @property array|null $request_data
+ * @property array|null $response_data
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\ScreeningHistory[] $history
+ * @property-read int|null $history_count
+ * @method static \Illuminate\Database\Eloquent\Builder|Screening newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Screening newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder|Screening query()
+ * @method static \Illuminate\Database\Eloquent\Builder|Screening sortable($defaultParameters = null)
+ * @method static \Illuminate\Database\Eloquent\Builder|Screening whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Screening whereEmail($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Screening whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Screening whereName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Screening whereOrganisation($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Screening whereRequestData($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Screening whereRequestId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Screening whereResponseData($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Screening whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|Screening whereUpdatedAt($value)
+ * @mixin \Eloquent
+ */
 class Screening extends Model
 {
     use Sortable;
@@ -47,6 +78,7 @@ class Screening extends Model
     protected $casts = [
         'email' => LowerCast::class,
         'request_data' => 'json',
+        'response_data' => 'json',
     ];
 
     protected array $stateTransitions = [

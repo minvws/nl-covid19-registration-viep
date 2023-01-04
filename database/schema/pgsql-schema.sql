@@ -275,3 +275,10 @@ alter table screening add request_data json;
 -- --------------------------------------------------------------------
 
 grant all  on sequence screening_id_seq to viep;
+-- Datum : 30-12-2022
+-- Wie : Joshua
+-- Waarom : Grant permissions to sequence history table
+
+-- --------------------------------------------------------------------
+
+grant all  on sequence screening_history_id_seq to viep;
