@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Exceptions\UserException;
+use App\Http\Requests\ViepUserAccountRequest;
 use App\Http\Requests\ViepUserAddressRequest;
 use App\Http\Requests\ViepUserRequest;
 use App\Http\Requests\ViepUserRolesRequest;
@@ -200,6 +201,41 @@ class ViepUserController extends BaseController
         $user->save();
 
         Session::flash('message', __('Modified user roles'));
+        Session::flash('class', 'confirmation');
+
+//        /** @var User $loggedInUser */
+//        $loggedInUser = Auth::user();
+//        $this->logService->log(new AccountChangeLogEvent(
+//            $loggedInUser,
+//            $user,
+//            [
+//                'user_id' => $user->id,
+//                'roles' => $user->roles,
+//                'table' => (new $this->userClass())->getTable(),
+//            ],
+//            [],
+//            GeneralLogEvent::AC_UPDATE,
+//            false,
+//            false,
+//            config('app.name')
+//        ));
+
+        return back()->withInput();
+    }
+
+    /**
+     * @throws ValidationException
+     */
+    public function account(ViepUserAccountRequest $request, string $id): RedirectResponse
+    {
+        $input = $request->all();
+
+        /** @var AbstractUser $user */
+        $user = User::findOrFail($id);
+        $user->name = $request->get('account')['name'] ?? 'Unknown user';
+        $user->save();
+
+        Session::flash('message', __('Modified user account'));
         Session::flash('class', 'confirmation');
 
 //        /** @var User $loggedInUser */
