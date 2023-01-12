@@ -9,7 +9,7 @@
       </tr>
     </thead>
     <tbody>
-    @foreach ($screening->history as $history)
+    @foreach ($screening->history->reverse() as $history)
       <tr>
         <td>{{$history->user->email }}</td>
         <td>{{$history->created_at }}</td>

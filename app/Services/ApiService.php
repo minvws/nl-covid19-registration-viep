@@ -88,6 +88,8 @@ class ApiService
                 'http_code' => $response->getStatusCode(),
                 'response' => $response->getBody()->getContents(),
             ]);
+
+            return [];
         }
 
         return json_decode($response->getBody()->getContents(), false, flags: JSON_THROW_ON_ERROR);
@@ -162,6 +164,8 @@ class ApiService
                 'http_code' => $response->getStatusCode(),
                 'response' => $response->getBody()->getContents(),
             ]);
+
+            return;
         }
 
         $data = json_decode($response->getBody()->getContents(), true, flags: JSON_THROW_ON_ERROR);

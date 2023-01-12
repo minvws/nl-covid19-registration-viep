@@ -160,6 +160,7 @@ class User extends AbstractUser implements
         Role::BRBA_PASSWORD_RESET,
         Role::BRBA_USER_MANAGEMENT,
         Role::VIEP_USER_MANAGEMENT,
+        Role::GENERAL_NOTIFICATIONS_MANAGEMENT,
         Role::SCREENING,
     ];
 

@@ -177,6 +177,7 @@ return [
         App\Providers\UserRequestServiceProvider::class,
         App\Providers\ApiServiceProvider::class,
         App\Providers\HpkCodeServiceProvider::class,
+        App\Providers\GeneralNotificationServiceProvider::class,
     ],
 
     /*

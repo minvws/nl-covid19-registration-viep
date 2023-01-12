@@ -107,30 +107,41 @@
         <dd>&nbsp;</dd>
     </div>
 
+
     <div>
-        <dt>KVK number</dt>
-        <dd>{{$org['kvk_info']['kvkNummer']}}</dd>
+        <dt>Number</dt>
+        <dd>{{$org['kvk_info']['_embedded']['hoofdvestiging']['kvkNummer'] ?? ''}}</dd>
     </div>
     <div>
-        <dt>KVK Type</dt>
-        <dd>{{$org['kvk_info']['type']}}</dd>
+        <dt>Type</dt>
+        <dd>{{$org['kvk_info']['_embedded']['eigenaar']['rechtsvorm'] ?? ''}}</dd>
     </div>
     <div>
-        <dt>KVK vestigingsnummer</dt>
-        <dd>{{$org['kvk_info']['vestigingsnummer']}}</dd>
+        <dt>Vestigingsnummer</dt>
+        <dd>{{$org['kvk_info']['_embedded']['hoofdvestiging']['vestigingsnummer'] ?? ''}}</dd>
     </div>
     <div>
-        <dt>KVK Handelsnaam</dt>
-        <dd>{{$org['kvk_info']['handelsnaam']}}</dd>
+        <dt>Handelsna(a)m(en)</dt>
+        <dd>
+            {{$org['kvk_info']['_embedded']['hoofdvestiging']['eersteHandelsnaam'] ?? ''}}<br>
+            @foreach ($org['kvk_info']['handelsnamen'] as $handelsnaam)
+                <br><i>{{$handelsnaam['naam'] ?? ''}}</i>
+            @endforeach
+        </dd>
     </div>
-    <div>
-        <dt>KVK Straatnaam</dt>
-        <dd>{{$org['kvk_info']['straatnaam']}}</dd>
-    </div>
-    <div>
-        <dt>KVK Plaats</dt>
-        <dd>{{$org['kvk_info']['plaats']}}</dd>
-    </div>
+
+    @foreach ($org['kvk_info']['_embedded']['hoofdvestiging']['adressen'] as $address)
+
+        <div>
+           <dt>Type</dt><dd>{{$address['type'] ?? ''}}</dd>
+           <dt>Straatnaam</dt><dd>{{$address['volledigAdres'] ?? ''}}</dd>
+           <dt>Huisnummer / toevoeging</dt><dd>{{$address['huisnummer'] ?? ''}} {{$address['toevoegingAdres'] ?? ''}}</dd>
+           <dt>Postcode</dt><dd>{{$address['postcode'] ?? ''}}</dd>
+           <dt>Plaats</dt><dd>{{$address['plaats'] ?? ''}}</dd>
+           <dt>Land</dt><dd>{{$address['land'] ?? ''}}</dd>
+           <dt></dt><dd></dd>
+        </div>
+    @endforeach
 
 </dl>
 </section>

@@ -17,6 +17,8 @@
     <script defer src="/js/navigation.min.js"></script>
     <script src="{{ url('js/app.js') }}"></script>
     <script defer src="/js/filters.min.js"></script>
+
+    @yield('head')
 </head>
 <body>
 <header class="no-print">
@@ -50,7 +52,11 @@
                     @endrole
 
                     @role([\App\Role::SCREENING])
-                    <x-nav-item :route="'screening.overview'">{{__('Screening')}} </x-nav-item>
+                    <x-nav-item :route="'screening.overview'">{{__('BRBA Screenings')}} </x-nav-item>
+                    @endrole
+
+                    @role([\App\Role::GENERAL_NOTIFICATIONS_MANAGEMENT])
+                    <x-nav-item :route="'general-notifications.overview'">{{__('General Notifications')}} </x-nav-item>
                     @endrole
 
                 </ul>
@@ -65,6 +71,8 @@
 
 </header>
 <main id="main-content" tabindex="-1">
+
+    <x-general-notifications />
 
     @if(Session::has('message'))
         <p class="{{ Session::get('class', 'confirmation') }} no-print">

@@ -40,17 +40,6 @@
 
             <button type="submit" id="create_batch_button">{{__('Download PDF batch')}}</button>
         </form>
-
-        <script>
-            const toggleButton = document.querySelector("#toggle_all");
-            toggleButton.addEventListener("click", function () {
-                var inputs = document.querySelectorAll("tbody input[type='checkbox']")
-                for (var i=0; i < inputs.length; i++) {
-                    inputs[i].checked = toggleButton.checked;
-                }
-            });
-        </script>
-
     </div>
 </article>
 @endsection

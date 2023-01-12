@@ -1,13 +1,15 @@
 @extends('layouts.app')
 
-<script>
-    const response_data = {{ Js::from($screening->response_data ?? []) }};
+@section('head')
+<script nonce="{{ csp_nonce() }}">
+    const field_checks = {{ Js::from($screening->field_checks ?? []) }};
 </script>
+@endsection
 
 @section('content')
     <article>
         <div>
-            <p class="explanation">This screening is pending first screening. You can move it to first screening or reject it directly.</p>
+            <p class="explanation">This screening is new. You can move it to first screening or reject it directly.</p>
             <br>
             <br>
             <br>

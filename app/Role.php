@@ -26,6 +26,9 @@ final class Role
     // Users that can upload check HPK codes
     public const HPK_CODE_MANAGEMENT = "HPK_CODE_MANAGEMENT";
 
+    // Users that can manage General Notifications
+    public const GENERAL_NOTIFICATIONS_MANAGEMENT = "GENERAL_NOTIFICATIONS_MANAGEMENT";
+
     // Users that can do screening
     public const SCREENING = "SCREENING";
 
@@ -44,6 +47,7 @@ final class Role
         Role::BRBA_PASSWORD_RESET,
         Role::VIEP_USER_MANAGEMENT,
         Role::HPK_CODE_MANAGEMENT,
+        Role::GENERAL_NOTIFICATIONS_MANAGEMENT,
         Role::SCREENING,
         Role::AUDITOR,
     ];

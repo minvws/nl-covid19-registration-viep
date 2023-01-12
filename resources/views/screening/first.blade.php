@@ -1,8 +1,10 @@
 @extends('layouts.app')
 
-<script>
-    const response_data = {{ Js::from($screening->response_data ?? []); }};
+@section('head')
+<script nonce="{{ csp_nonce() }}">
+    const field_checks = {{ Js::from($screening->field_checks ?? []) }};
 </script>
+@endsection
 
 @section('content')
 
@@ -15,23 +17,25 @@
 
             <x-screening-table :screening="$screening" />
 
+            <x-screening-todo :screening="$screening" />
+
 
             <div class="tiles column-2">
+                <div role="group">
+                    <form method="post" action="{{route('screening.update', ['id' => $screening->id])}}">
+                        @csrf
+                        <textarea name="remark" placeholder="Reason for rejection"></textarea>
+                        <input type="hidden" name="new_state" value="{{\App\Models\Screening::REJECTED}}">
+                        <input type="submit" value="Reject request">
+                        <br>
+                    </form>
+                </div>
               <div role="group">
                   <form method="post" action="{{route('screening.update', ['id' => $screening->id])}}">
                       @csrf
                       <input type="hidden" name="new_state" value="{{\App\Models\Screening::SECOND}}">
                       <input type="submit" value="Accept request for second screening">
-                  </form>
-
-              </div>
-
-              <div role="group">
-                  <form method="post" action="{{route('screening.update', ['id' => $screening->id])}}">
-                      @csrf
-                      <textarea name="remark" placeholder="Reason for rejection"></textarea>
-                      <input type="hidden" name="new_state" value="{{\App\Models\Screening::REJECTED}}">
-                      <input type="submit" value="Reject request">
+                      <br>
                   </form>
               </div>
             </div>

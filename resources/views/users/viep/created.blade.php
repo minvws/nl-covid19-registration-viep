@@ -35,12 +35,6 @@
 
         <div class="actions">
             <button id="executePrint" class="no-print">&#128438; {{__('Print Document')}}</button>
-            <script>
-                const printButton = document.querySelector("#executePrint");
-                printButton.addEventListener("click", function () {
-                    window.print();
-                });
-            </script>
 
             <div class="no-print">
                 <a class="button" href="{{ route("pdf.viep.download", ['uuid' => $user->uuid])}}">
@@ -48,6 +42,7 @@
                 </a>
             </div>
         </div>
+      </div>
     </article>
 
 @endsection

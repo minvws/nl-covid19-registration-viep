@@ -31,10 +31,6 @@
           <th>IP Address</th>
           <td>
               {{$screening->request_data['metadata']['ip'] ?? ''}}<br>
-              <br>
-
-              @php $ipInfo = @geoip($screening->request_data['metadata']['ip']); @endphp
-              GeoIP: {{ $ipInfo->city ?? '' }}, {{ $ipInfo->state ?? '' }}, {{ $ipInfo->country ?? '' }}
           </td>
       </tr>
     <tr>
@@ -103,14 +99,28 @@
                      <th>KVK info</th>
                      <td>
                          <table>
-                             <tr><td>Number</td><td>{{$org['kvk_info']['kvkNummer']}}</td></tr>
-                             <tr><td>Type</td><td>{{$org['kvk_info']['type']}}</td></tr>
-                             <tr><td>Vestigingsnummer</td><td>{{$org['kvk_info']['vestigingsnummer']}}</td></tr>
-                             <tr><td>Handelsnaam</td><td>{{$org['kvk_info']['handelsnaam']}}</td></tr>
-                             <tr><td>Straatnaam</td><td>{{$org['kvk_info']['straatnaam']}}</td></tr>
-                             <tr><td>Plaats</td><td>{{$org['kvk_info']['plaats']}}</td></tr>
-                             <tr><td></td><td></td></tr>
+                             <tr><td>Number</td><td>{{$org['kvk_info']['_embedded']['hoofdvestiging']['kvkNummer'] ?? ''}}</td></tr>
+                             <tr><td>Type</td><td>{{$org['kvk_info']['_embedded']['eigenaar']['rechtsvorm'] ?? ''}}</td></tr>
+                             <tr><td>Vestigingsnummer</td><td>{{$org['kvk_info']['_embedded']['hoofdvestiging']['vestigingsnummer'] ?? ''}}</td></tr>
+                             <tr><td>Handelsna(a)m(en)</td><td>
+                                     {{$org['kvk_info']['_embedded']['hoofdvestiging']['eersteHandelsnaam'] ?? ''}}<br>
+                                         @foreach ($org['kvk_info']['handelsnamen'] as $handelsnaam)
+                                             <br><i>{{$handelsnaam['naam'] ?? ''}}</i>
+                                         @endforeach
+                                 </td>
+                             </tr>
+                             @foreach ($org['kvk_info']['_embedded']['hoofdvestiging']['adressen'] as $address)
+                                <tr><th colspan=2>Adress</th></tr>
+                                 <tr><td>Type</td><td>{{$address['type'] ?? ''}}</td></tr>
+                                <tr><td>Straatnaam</td><td>{{$address['volledigAdres'] ?? ''}}</td></tr>
+                                <tr><td>Huisnummer / toevoeging</td><td>{{$address['huisnummer'] ?? ''}} {{$address['toevoegingAdres'] ?? ''}}</td></tr>
+                                <tr><td>Postcode</td><td>{{$address['postcode'] ?? ''}}</td></tr>
+                                <tr><td>Plaats</td><td>{{$address['plaats'] ?? ''}}</td></tr>
+                                <tr><td>Land</td><td>{{$address['land'] ?? ''}}</td></tr>
+                                <tr><td></td><td></td></tr>
+                              @endforeach
                          </table>
+
                      </td>
                  </tr>
                <tr>

@@ -282,3 +282,84 @@ grant all  on sequence screening_id_seq to viep;
 -- --------------------------------------------------------------------
 
 grant all  on sequence screening_history_id_seq to viep;
+-- Datum : 05-01-2023
+-- Wie : Joshua
+-- Waarom : Added response data
+
+-- --------------------------------------------------------------------
+
+alter table screening add response_data json;
+-- Datum : 11-01-2023
+-- Wie : Joshua
+-- Waarom : Changed the 'pending' status to 'new'
+
+-- --------------------------------------------------------------------
+
+alter table screening
+    drop constraint screening_status_check;
+
+-- After removing the status check, we can rename any pending statuses to new
+update screening set status='new' where status like 'pending';
+
+alter table screening
+    add constraint screening_status_check
+        check ((status)::text = ANY
+               (ARRAY [('new'::character varying)::text, ('first'::character varying)::text, ('second'::character varying)::text, ('approved'::character varying)::text, ('rejected'::character varying)::text]));
+-- Datum : 11-01-2023
+-- Wie : Mario
+-- Waarom : Added general notifications tables
+
+-- --------------------------------------------------------------------
+CREATE SEQUENCE public.general_notifications_id_seq
+  START WITH 1
+  INCREMENT BY 1
+  NO MINVALUE
+  NO MAXVALUE
+  CACHE 1;
+
+CREATE TABLE general_notifications
+(
+  id bigint NOT NULL DEFAULT nextval('public.general_notifications_id_seq'::regclass),
+  title character varying(255) not null,
+  description text,
+  internal_note text,
+  category character varying(255),
+  notification_class character varying(255),
+  start_date timestamp(0) without time zone,
+  end_date timestamp(0) without time zone,
+  needs_confirmation boolean default false,
+  is_enabled boolean default false,
+  created_by bigint not null,
+  created_at timestamp(0) without time zone,
+  updated_at timestamp(0) without time zone,
+  deleted_at timestamp(0) without time zone
+);
+ALTER TABLE public.general_notifications OWNER TO viep_dba;
+
+ALTER SEQUENCE public.general_notifications_id_seq OWNER TO viep_dba;
+
+ALTER TABLE ONLY public.general_notifications
+  ADD CONSTRAINT general_notifications_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY public.general_notifications
+  ADD CONSTRAINT general_notifications_general_id_foreign FOREIGN KEY (created_by) REFERENCES public.users(id);
+
+GRANT SELECT,INSERT,REFERENCES,DELETE,UPDATE ON TABLE public.general_notifications TO viep;
+
+GRANT ALL ON SEQUENCE public.general_notifications_id_seq TO public;
+
+CREATE TABLE general_notification_user
+(
+  general_notification_id bigint not null,
+  user_id bigint not null
+);
+
+ALTER TABLE general_notification_user OWNER TO viep_dba;
+
+ALTER TABLE ONLY public.general_notification_user
+  ADD CONSTRAINT general_notification_user_general_notification_id_foreign FOREIGN KEY (general_notification_id) REFERENCES public.general_notifications(id);
+
+ALTER TABLE ONLY public.general_notification_user
+  ADD CONSTRAINT general_notification_user_user_id_foreign FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+GRANT SELECT,INSERT,REFERENCES,DELETE,UPDATE ON TABLE public.general_notification_user TO viep;

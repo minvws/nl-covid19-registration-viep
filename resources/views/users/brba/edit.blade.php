@@ -86,19 +86,8 @@
                                 <option value="{{$org->agb_code}}" @if ($org->agb_code == (old('agbcode') ?? $user->agbcode ?? '')) selected @endif>{{$org->label}} ({{ $org->agb_code }})</option>
                             @endforeach
                         </select>
-                        <input id="agbcode" name="agbcode" placeholder="" type="hidden" value="{{ old('agbcode') ?? $user->agbcode ?? '' }}">
+                        <input id="agbcode" class="js_agbcode_select" name="agbcode" placeholder="" type="hidden" value="{{ old('agbcode') ?? $user->agbcode ?? '' }}">
                     </div>
-
-                    <script>
-                        (function () {
-                            let root = document.getElementById('org');
-                            root.addEventListener('change', e => {
-                                let target = document.getElementById('agbcode');
-                                target.value = e.target.value;
-                            });
-                        })();
-                    </script>
-
                 </fieldset>
                 <button type="submit">{{__('Update account data')}}</button>
             </form>

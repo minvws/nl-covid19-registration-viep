@@ -38,6 +38,14 @@
 </div>
 @endif
 
+@if (in_array(\App\Role::GENERAL_NOTIFICATIONS_MANAGEMENT, $attributes->get('availableRoles')))
+<div>
+    <input @if ($disabled) disabled @endif type="checkbox" id="hpk_role" value="{{\App\Role::GENERAL_NOTIFICATIONS_MANAGEMENT}}" name="roles[]" @if (isset($user) && $user->hasRole(\App\Role::GENERAL_NOTIFICATIONS_MANAGEMENT)) checked @endif />
+    <label for="hpk_role">{{__('Has role: General Notifications management')}} @if (\App\Role::isSupportingRole(\App\Role::GENERAL_NOTIFICATIONS_MANAGEMENT))<small>({{__("supporting")}})</small>@endif</label>
+    <span class="nota-bene">{{__('This user can manage General Notifications')}}</span>
+</div>
+@endif
+
 @if (in_array(\App\Role::SCREENING, $attributes->get('availableRoles')))
 <div>
     <input @if ($disabled) disabled @endif type="checkbox" id="screening_role" value="{{\App\Role::SCREENING}}" name="roles[]" @if (isset($user) && $user->hasRole(\App\Role::SCREENING)) checked @endif />

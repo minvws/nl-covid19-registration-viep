@@ -21,7 +21,8 @@ use Kyslik\ColumnSortable\Sortable;
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property string|null $request_id
  * @property array|null $request_data
- * @property array|null $response_data
+ * @property array|null $field_checks
+ * @property array|null $todo_checks
  * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\ScreeningHistory[] $history
  * @property-read int|null $history_count
  * @method static \Illuminate\Database\Eloquent\Builder|Screening newModelQuery()
@@ -44,7 +45,7 @@ class Screening extends Model
 {
     use Sortable;
 
-    public const PENDING = "pending";
+    public const NEW = "new";
     public const FIRST = "first";
     public const SECOND = "second";
     public const APPROVED = "approved";
@@ -78,15 +79,31 @@ class Screening extends Model
     protected $casts = [
         'email' => LowerCast::class,
         'request_data' => 'json',
-        'response_data' => 'json',
+        'field_checks' => 'json',
+        'todo_checks' => 'json',
     ];
 
     protected array $stateTransitions = [
-        Screening::PENDING => [Screening::FIRST, Screening::REJECTED],
+        Screening::NEW => [Screening::FIRST, Screening::REJECTED],
         Screening::FIRST => [Screening::SECOND, Screening::REJECTED],
-        Screening::SECOND => [Screening::APPROVED, Screening::REJECTED],
-        Screening::REJECTED => [Screening::PENDING],
+        Screening::SECOND => [Screening::APPROVED, Screening::REJECTED, Screening::FIRST ],
+        Screening::REJECTED => [Screening::NEW],
     ];
+
+    public function allChecksPassed(): bool
+    {
+        if ($this->field_checks === null) {
+            return false;
+        }
+
+        foreach ($this->field_checks as $value) {
+            if ($value != 'not_checked' && $value != 'accept') {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     public function history(): ScreeningHistory|HasMany
     {

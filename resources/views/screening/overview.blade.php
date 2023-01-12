@@ -1,8 +1,10 @@
 @extends('layouts.app')
 
-<script>
-    const response_data = {{ Js::from($screening->response_data ?? []) }};
+@section('head')
+<script nonce="{{ csp_nonce() }}">
+    const field_checks = {{ Js::from($screening->field_checks ?? []) }};
 </script>
+@endsection
 
 @section('content')
     <article>
@@ -10,7 +12,7 @@
             <h1>{{__('Screening Overview')}}</h1>
             <br>
 
-            <a class="button" href="{{route('screening.overview')}}?state=pending">New ({{$counts['pending']}})</a>
+            <a class="button" href="{{route('screening.overview')}}?state=new">New ({{$counts['new']}})</a>
             <a class="button" href="{{route('screening.overview')}}?state=first">First ({{$counts['first']}})</a>
             <a class="button" href="{{route('screening.overview')}}?state=second">Second ({{$counts['second']}})</a>
             <a class="button" href="{{route('screening.overview')}}?state=rejected">Rejected ({{$counts['rejected']}})</a>

@@ -42,4 +42,6 @@ Route::middleware(['auth:web', 'password', 'active'])->group(function () {
     Route::get('/', function () {
         return view('home');
     })->name('home');
+
+    include "web/general-notifications.php";
 });

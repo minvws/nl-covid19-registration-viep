@@ -7,10 +7,10 @@ namespace App\Http\Controllers;
 use App\Models\Screening;
 use App\Models\ScreeningHistory;
 use App\Services\ApiService;
-use Auth;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Log;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use MinVWS\Crypto\Laravel\Exceptions\CryptoException;
 use MinVWS\Crypto\Laravel\Factory;
 
@@ -31,8 +31,8 @@ class ScreeningController extends BaseController
     {
         $this->syncScreenings();
 
-        if ($request->get('state') === 'pending') {
-            $builder = Screening::where('status', Screening::PENDING)->sortable();
+        if ($request->get('state') === 'new') {
+            $builder = Screening::where('status', Screening::NEW)->sortable();
         } elseif ($request->get('state') === 'first') {
             $builder = Screening::where('status', Screening::FIRST)->sortable();
         } elseif ($request->get('state') === 'second') {
@@ -55,7 +55,7 @@ class ScreeningController extends BaseController
         $screenings = $builder->paginate((int)$pagelength);
 
         $counts = [];
-        $counts['pending'] = Screening::where('status', Screening::PENDING)->count();
+        $counts['new'] = Screening::where('status', Screening::NEW)->count();
         $counts['first'] = Screening::where('status', Screening::FIRST)->count();
         $counts['second'] = Screening::where('status', Screening::SECOND)->count();
         $counts['rejected'] = Screening::where('status', Screening::REJECTED)->count();
@@ -78,10 +78,12 @@ class ScreeningController extends BaseController
         /** @var Screening $screening */
         $screening = Screening::findOrFail($id);
 
-        if ($request->has('prop_update')) {
-            $this->updateProps($request, $screening);
+        if ($request->has('check_update')) {
+            $this->updateFieldChecks($request, $screening);
         }
-
+        if ($request->has('todo_update')) {
+            $this->updateTodoChecks($request, $screening);
+        }
         if ($request->has('new_state')) {
             $this->changeState($request, $screening);
         }
@@ -100,8 +102,8 @@ class ScreeningController extends BaseController
 
         switch ($screen->status) {
             default:
-            case Screening::PENDING:
-                $view = 'screening.pending';
+            case Screening::NEW:
+                $view = 'screening.new';
                 break;
             case Screening::FIRST:
                 $view = 'screening.first';
@@ -165,7 +167,7 @@ class ScreeningController extends BaseController
                 'name' => $result['name'],
                 'email' => $result['email'],
                 'organisation' => $result['organisations'][0]['practice_name'] ?? '',
-                'status' => Screening::PENDING,
+                'status' => Screening::NEW,
                 'request_id' => $request->id,
                 'request_data' => $result,
             ]);
@@ -178,6 +180,16 @@ class ScreeningController extends BaseController
         $newState = $request->get('new_state', '');
 
         if (! $newState || ! $screening->isValidStateTransform($newState)) {
+            $request->session()->flash('error', 'You cannot move the screening to this state');
+            return;
+        }
+
+        if ($newState === Screening::APPROVED && !$screening->allChecksPassed()) {
+            $request->session()->flash(
+                'error',
+                'Make sure you have checked all the boxes and set ' .
+                'all fields to either "Approved" or "Not Checked" before approving.'
+            );
             return;
         }
 
@@ -192,30 +204,77 @@ class ScreeningController extends BaseController
         ]);
     }
 
-    protected function updateProps(Request $request, Screening $screening): void
+    protected function updateTodoChecks(Request $request, Screening $screening): void
     {
-        $props = $request->all();
-        unset($props['prop_update']);
-        unset($props['_token']);
-        $remark = $props['remark'] ?? '';
-        unset($props['remark']);
+        $checks = $request->all();
+        unset($checks['todo_update']);
+        unset($checks['_token']);
 
-        $diff = array_diff_assoc($props, $screening->response_data ?? []);
+        $oldChecks = $screening->todo_checks ?? [];
+        $diff = array_diff_assoc($checks, $oldChecks);
         if (count($diff)) {
-            $propdiff = "";
+            $checkDiff = "";
             foreach ($diff as $k => $v) {
-                $propdiff .= "$k: $v\n";
+                // Values that were set, and now set to nothing, will be shown as 'empty'
+                if ($v == '' && isset($oldChecks[$k]) && $oldChecks[$k] != '') {
+                    $v = 'empty';
+                }
+
+                // No need to log empty values that were not set before
+                if ($v == '' && !isset($oldChecks[$k])) {
+                    continue;
+                }
+
+                $checkDiff .= "$k: $v\n";
             }
 
             ScreeningHistory::create([
                 'screening_id' => $screening->id,
                 'user_id' => Auth::user()->id ?? null,
-                'action' => 'Prop change',
-                'remark' => $propdiff,
+                'action' => 'Todo change',
+                'remark' => $checkDiff,
             ]);
         }
 
-        $screening->response_data = $props;
+        $screening->todo_checks = $checks;
+        $screening->save();
+    }
+
+    protected function updateFieldChecks(Request $request, Screening $screening): void
+    {
+        $checks = $request->all();
+        unset($checks['check_update']);
+        unset($checks['_token']);
+        $remark = $checks['remark'] ?? '';
+        unset($checks['remark']);
+
+        $oldChecks = $screening->field_checks ?? [];
+        $diff = array_diff_assoc($checks, $oldChecks);
+        if (count($diff)) {
+            $checkDiff = "";
+            foreach ($diff as $k => $v) {
+                // Values that were set, and now set to nothing, will be shown as 'empty'
+                if ($v == '' && isset($oldChecks[$k]) && $oldChecks[$k] != '') {
+                    $v = 'empty';
+                }
+
+                // No need to log empty values that were not set before
+                if ($v == '' && !isset($oldChecks[$k])) {
+                    continue;
+                }
+
+                $checkDiff .= "$k: $v\n";
+            }
+
+            ScreeningHistory::create([
+                'screening_id' => $screening->id,
+                'user_id' => Auth::user()->id ?? null,
+                'action' => 'Check change',
+                'remark' => $checkDiff,
+            ]);
+        }
+
+        $screening->field_checks = $checks;
         $screening->save();
 
         if ($remark) {
