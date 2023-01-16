@@ -22,7 +22,7 @@
 
             <div class="tiles column-2">
                 <div role="group">
-                    <form method="post" action="{{route('screening.update', ['id' => $screening->id])}}">
+                    <form class="js_state_change" method="post" action="{{route('screening.update', ['id' => $screening->id])}}">
                         @csrf
                         <textarea name="remark" placeholder="Reason for rejection"></textarea>
                         <input type="hidden" name="new_state" value="{{\App\Models\Screening::REJECTED}}">
@@ -31,7 +31,7 @@
                     </form>
                 </div>
               <div role="group">
-                  <form method="post" action="{{route('screening.update', ['id' => $screening->id])}}">
+                  <form method="post" class="js_state_change" action="{{route('screening.update', ['id' => $screening->id])}}">
                       @csrf
                       <input type="hidden" name="new_state" value="{{\App\Models\Screening::SECOND}}">
                       <input type="submit" value="Accept request for second screening">

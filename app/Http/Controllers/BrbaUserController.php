@@ -11,6 +11,7 @@ use App\Http\Requests\BrbaUserUpdateRequest;
 use App\Models\BrbaUser;
 use App\Services\ApiService;
 use App\Services\SftpUploadService;
+use App\Services\UserGeneratorService;
 use App\Services\UserService;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -18,6 +19,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Session;
 
 class BrbaUserController extends BaseController
@@ -78,7 +80,7 @@ class BrbaUserController extends BaseController
     public function store(BrbaUserRequest $request)
     {
         try {
-            list($user, $plainTextPassword) = $this->userService->createUser(
+            [$user, $plainTextPassword] = $this->userService->createUser(
                 $request,
                 $request->request->getBoolean('upload_amp')
             );
@@ -296,6 +298,107 @@ class BrbaUserController extends BaseController
 //        ));
 
         return back()->withInput();
+    }
+
+    /**
+     * @param Request $request
+     *
+     * @return Application|Factory|View|\Illuminate\Http\RedirectResponse
+     * @throws \GuzzleHttp\Exception\GuzzleException
+     * @throws \JsonException
+     */
+    public function importCsv(Request $request, UserGeneratorService $userGeneratorService)
+    {
+        if ($request->hasFile('file')) {
+            /** @var resource $csvFile */
+            $csvFile = fopen($request->file->getRealPath(), 'r');
+
+            $csvUsers = [];
+            $validationErrors  = [];
+            $lineNumber = 0;
+            while (($csvUser = fgetcsv($csvFile, 0, ';')) !== false) {
+                // Set the correct keys
+                $keyMap = ['email', 'name', 'location', 'street', 'housenr', 'zipcode', 'city', 'country', 'phone'];
+                $csvUser = array_combine($keyMap, $csvUser);
+                $csvUser['address'] = [
+                    'location' => $csvUser['location'] ?? '',
+                    'street' => $csvUser['street'] ?? '',
+                    'housenr' => $csvUser['housenr'] ?? '',
+                    'zipcode' => $csvUser['zipcode'] ?? '',
+                    'city' => $csvUser['city'] ?? '',
+                    'country' => $csvUser['country'] ?? '',
+                    'phone' => $csvUser['phone'] ?? '',
+                ];
+
+                $csvUserErrors = \Validator::make(
+                    $csvUser,
+                    (new BrbaUserRequest())->rules() + (new BrbaUserAddressRequest())->rules(),
+                    (new BrbaUserRequest())->messages() + (new BrbaUserAddressRequest())->messages(),
+                    (new BrbaUserRequest())->attributes() + (new BrbaUserAddressRequest())->attributes()
+                )->errors();
+
+                if ($csvUserErrors->any()) {
+                    $validationErrors[$lineNumber] = $csvUserErrors->all();
+                } else {
+                    // Push user to array to save later
+                    $csvUsers[] = $csvUser;
+                }
+
+                $lineNumber++;
+            }
+            fclose($csvFile);
+
+            if (!$validationErrors) {
+                /** @var Collection $succeeded */
+                $succeeded = collect([]);
+                /** @var Collection $failed */
+                $failed = collect([]);
+
+                foreach ($csvUsers as $csvUser) {
+                    try {
+                        $result = $userGeneratorService->createNewUser(
+                            BrbaUser::class,
+                            $csvUser['email'],
+                            $csvUser['name'],
+                            $csvUser['address'],
+                            [],
+                            false
+                        );
+                    } catch (\GuzzleHttp\Exception\GuzzleException) {
+                        $result = false;
+                    }
+
+                    if ($result) {
+                        $succeeded->push($csvUser);
+                    } else {
+                        $failed->push($csvUser);
+                    }
+                }
+
+                if ($succeeded->count()) {
+                    Session::flash('message', __('New BRBA user(s) created'));
+                }
+                if ($failed->count()) {
+                    Session::flash('message', __('Error creating BRBA user(s)'));
+                    Session::flash('class', 'error');
+                }
+                if ($succeeded->count() && $failed->count()) {
+                    Session::flash(
+                        'message',
+                        __('Succeeded: :succeededCount BRBA user(s). Failed: :failedCount BRBA user(s).', [
+                            'succeededCount' => $succeeded->count(),
+                            'failedCount'    => $failed->count(),
+                        ])
+                    );
+                    Session::flash('class', 'warning');
+                }
+
+                return back();
+            } else {
+                return back()->withErrors($validationErrors, 'importValidation');
+            }
+        }
+        return view('users.brba.import-csv');
     }
 
     public function addSearchFilter(Builder $builder, string $filter): Builder

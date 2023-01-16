@@ -40,6 +40,8 @@ Route::middleware(['auth:web', 'password', 'active'])->group(function () {
                 ->name('users.brba.deactivate');
             Route::post('/users/brba/entry/{id}/activate', [BrbaUserController::class, 'activate'])
                 ->name('users.brba.activate');
+            Route::match(['get', 'post'], '/users/brba/importCsv', [BrbaUserController::class, 'importCsv'])
+                ->name('users.brba.import_csv');
 
             Route::get('/users/brba/pdf', [BrbaPdfController::class, 'overview'])->name('pdf.brba.overview');
             Route::post('/users/brba/pdf/batch', [BrbaPdfController::class, 'batchDownload'])

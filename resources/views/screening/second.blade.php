@@ -27,7 +27,7 @@
 
             <div class="tiles column-3">
               <div role="group">
-                  <form method="post" action="{{route('screening.update', ['id' => $screening->id])}}">
+                  <form method="post" class="js_state_change" action="{{route('screening.update', ['id' => $screening->id])}}">
                       @csrf
                       <textarea name="remark" placeholder="Reason for rejection"></textarea>
                       <input type="hidden" name="new_state" value="{{\App\Models\Screening::REJECTED}}">
@@ -36,7 +36,7 @@
                   </form>
               </div>
                 <div role="group">
-                    <form method="post" action="{{route('screening.update', ['id' => $screening->id])}}">
+                    <form method="post" class="js_state_change" action="{{route('screening.update', ['id' => $screening->id])}}">
                         @csrf
                         <textarea name="remark" placeholder="Reason for return"></textarea>
                         <input type="hidden" name="new_state" value="{{\App\Models\Screening::FIRST}}">
@@ -45,7 +45,7 @@
                     </form>
                 </div>
                 <div role="group">
-                    <form method="post" action="{{route('screening.update', ['id' => $screening->id])}}">
+                    <form method="post" class="js_state_change" action="{{route('screening.update', ['id' => $screening->id])}}">
                         @csrf
                         <input type="hidden" name="new_state" value="{{\App\Models\Screening::APPROVED}}">
                         <input type="submit" value="Approve screening">

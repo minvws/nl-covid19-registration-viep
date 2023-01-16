@@ -80,6 +80,7 @@ class ScreeningController extends BaseController
 
         if ($request->has('check_update')) {
             $this->updateFieldChecks($request, $screening);
+            $this->updateFields($request, $screening);
         }
         if ($request->has('todo_update')) {
             $this->updateTodoChecks($request, $screening);
@@ -206,84 +207,227 @@ class ScreeningController extends BaseController
 
     protected function updateTodoChecks(Request $request, Screening $screening): void
     {
-        $checks = $request->all();
-        unset($checks['todo_update']);
-        unset($checks['_token']);
+        $todos = $request->all()['todos'] ?? [];
+        $oldTodos = $screening->todo_checks ?? [];
 
-        $oldChecks = $screening->todo_checks ?? [];
-        $diff = array_diff_assoc($checks, $oldChecks);
-        if (count($diff)) {
-            $checkDiff = "";
-            foreach ($diff as $k => $v) {
-                // Values that were set, and now set to nothing, will be shown as 'empty'
-                if ($v == '' && isset($oldChecks[$k]) && $oldChecks[$k] != '') {
-                    $v = 'empty';
-                }
-
-                // No need to log empty values that were not set before
-                if ($v == '' && !isset($oldChecks[$k])) {
-                    continue;
-                }
-
-                $checkDiff .= "$k: $v\n";
-            }
-
+        $values = $this->checkDiffToString($todos, $oldTodos);
+        if ($values) {
             ScreeningHistory::create([
                 'screening_id' => $screening->id,
                 'user_id' => Auth::user()->id ?? null,
                 'action' => 'Todo change',
-                'remark' => $checkDiff,
+                'remark' => $values,
             ]);
         }
 
-        $screening->todo_checks = $checks;
+        $screening->todo_checks = $todos;
         $screening->save();
     }
 
     protected function updateFieldChecks(Request $request, Screening $screening): void
     {
-        $checks = $request->all();
-        unset($checks['check_update']);
-        unset($checks['_token']);
-        $remark = $checks['remark'] ?? '';
-        unset($checks['remark']);
-
+        $checks = $request->all()['checks'] ?? [];
         $oldChecks = $screening->field_checks ?? [];
-        $diff = array_diff_assoc($checks, $oldChecks);
-        if (count($diff)) {
-            $checkDiff = "";
-            foreach ($diff as $k => $v) {
-                // Values that were set, and now set to nothing, will be shown as 'empty'
-                if ($v == '' && isset($oldChecks[$k]) && $oldChecks[$k] != '') {
-                    $v = 'empty';
-                }
 
-                // No need to log empty values that were not set before
-                if ($v == '' && !isset($oldChecks[$k])) {
-                    continue;
-                }
-
-                $checkDiff .= "$k: $v\n";
-            }
-
+        $values = $this->checkDiffToString($checks, $oldChecks);
+        if ($values) {
             ScreeningHistory::create([
                 'screening_id' => $screening->id,
                 'user_id' => Auth::user()->id ?? null,
                 'action' => 'Check change',
-                'remark' => $checkDiff,
+                'remark' => $values,
             ]);
         }
 
         $screening->field_checks = $checks;
         $screening->save();
 
-        if ($remark) {
+        if (!empty($request->get('remark'))) {
             ScreeningHistory::create([
                 'screening_id' => $screening->id,
                 'user_id' => Auth::user()->id ?? null,
                 'action' => 'Remark',
-                'remark' => $remark,
+                'remark' => $request->get('remark'),
             ]);
         }
+    }
+
+    protected function updateFields(Request $request, Screening $screening): void
+    {
+        // We check and update each field manually
+
+        $fields = $request->all()['fields'] ?? [];
+
+        $changes = "";
+        $requestData = $screening->request_data ?? [];
+
+        if ($fields['name'] != $screening->name) {
+            $changes .= "Name changed from {$screening->name} to {$fields['name']}\n";
+            $screening->name = $fields['name'];
+            $requestData['name'] = $fields['name'];
+        }
+
+        if ($fields['email'] != $screening->email) {
+            $changes .= "Email changed from {$screening->email} to {$fields['email']}\n";
+            $screening->email = $fields['email'];
+            $requestData['email'] = $fields['email'];
+        }
+
+        if ($fields['req_phone'] != $requestData['phone']) {
+            $changes .= "Phone changed from {$requestData['phone']} to {$fields['req_phone']}\n";
+            $requestData['phone'] = $fields['req_phone'];
+        }
+
+        if ($fields['req_delivery_name'] != $requestData['delivery_name']) {
+            $changes .= sprintf(
+                "Delivery name changed from %s to %s\n",
+                $requestData['delivery_name'],
+                $fields['req_delivery_name']
+            );
+
+            $requestData['delivery_name'] = $fields['req_delivery_name'];
+        }
+
+        if ($fields['req_delivery_zipcode'] != $requestData['delivery_zipcode']) {
+            $changes .= sprintf(
+                "Delivery zipcode changed from %s to %s\n",
+                $requestData['delivery_zipcode'],
+                $fields['req_delivery_zipcode']
+            );
+
+            $requestData['delivery_zipcode'] = $fields['req_delivery_zipcode'];
+        }
+
+        if ($fields['req_delivery_house_number'] != $requestData['delivery_house_number']) {
+            $changes .= sprintf(
+                "Delivery house number changed from %s to %s\n",
+                $requestData['delivery_house_number'],
+                $fields['req_delivery_house_number']
+            );
+
+            $requestData['delivery_house_number'] = $fields['req_delivery_house_number'];
+        }
+
+        foreach (array_keys($fields['org']) as $idx) {
+            $org = $screening->request_data['organisations'][$idx] ?? [];
+
+            if ($fields['org'][$idx]['practice_name'] != $org['practice_name']) {
+                $changes .= sprintf(
+                    "Organisation name changed from %s to %s\n",
+                    $org['practice_name'],
+                    $fields['org'][$idx]['practice_name']
+                );
+
+                // Store the name of the first organisation directly in the screening
+                if ($idx == 0) {
+                    $screening->organisation = $fields['org'][$idx]['practice_name'];
+                }
+                $requestData['organisations'][$idx]['practice_name'] = $fields['org'][$idx]['practice_name'];
+            }
+
+            if ($fields['org'][$idx]['practice_phone'] != $org['practice_phone']) {
+                $changes .= sprintf(
+                    "Organisation phone changed from %s to %s\n",
+                    $org['practice_phone'],
+                    $fields['org'][$idx]['practice_phone']
+                );
+
+                $requestData['organisations'][$idx]['practice_phone'] = $fields['org'][$idx]['practice_phone'];
+            }
+
+            if ($fields['org'][$idx]['zipcode'] != $org['zipcode']) {
+                $changes .= sprintf(
+                    "Organisation zipcode changed from %s to %s\n",
+                    $org['zipcode'],
+                    $fields['org'][$idx]['zipcode']
+                );
+
+                $requestData['organisations'][$idx]['zipcode'] = $fields['org'][$idx]['zipcode'];
+            }
+
+            if ($fields['org'][$idx]['house_number'] != $org['house_number']) {
+                $changes .= sprintf(
+                    "Organisation house_number changed from %s to %s\n",
+                    $org['house_number'],
+                    $fields['org'][$idx]['house_number']
+                );
+
+                $requestData['organisations'][$idx]['house_number'] = $fields['org'][$idx]['house_number'];
+            }
+
+            if ($fields['org'][$idx]['commerce_number'] != $org['commerce_number']) {
+                $changes .= sprintf(
+                    "Organisation commerce_number changed from %s to %s\n",
+                    $org['commerce_number'],
+                    $fields['org'][$idx]['commerce_number']
+                );
+
+                $requestData['organisations'][$idx]['commerce_number'] = $fields['org'][$idx]['commerce_number'];
+            }
+        }
+
+        if ($changes) {
+            $screening->request_data = $requestData;
+            $screening->save();
+
+            ScreeningHistory::create([
+                'screening_id' => $screening->id,
+                'user_id' => Auth::user()->id ?? null,
+                'action' => 'Field changes',
+                'remark' => $changes,
+            ]);
+        }
+    }
+
+    protected function recursiveArrayDiffAssoc(array $array1, array $array2): array
+    {
+        foreach ($array1 as $key => $value) {
+            if (is_array($value)) {
+                if (!isset($array2[$key])) {
+                    $difference[$key] = $value;
+                } elseif (!is_array($array2[$key])) {
+                    $difference[$key] = $value;
+                } else {
+                    $new_diff = $this->recursiveArrayDiffAssoc($value, $array2[$key]);
+                    if ($new_diff) {
+                        $difference[$key] = $new_diff;
+                    }
+                }
+            } elseif (!isset($array2[$key]) || $array2[$key] != $value) {
+                $difference[$key] = $value;
+            }
+        }
+
+        return !isset($difference) ? [] : $difference;
+    }
+
+    protected function checkDiffToString(array $checks, array $oldChecks): string
+    {
+        $diff = $this->recursiveArrayDiffAssoc($checks, $oldChecks);
+        if (! count($diff)) {
+            return "";
+        }
+
+        $ret = "";
+        foreach ($diff as $k => $v) {
+            if (is_array($v)) {
+                $ret .= $this->checkDiffToString($v, $oldChecks[$k] ?? []);
+                continue;
+            }
+
+            // Values that were set, and now set to nothing, will be shown as 'empty'
+            if ($v == '' && isset($oldChecks[$k]) && $oldChecks[$k] != '') {
+                $v = 'empty';
+            }
+
+            // No need to log empty values that were not set before
+            if ($v == '' && !isset($oldChecks[$k])) {
+                continue;
+            }
+
+            $ret .= "$k: $v\n";
+        }
+
+        return $ret;
     }
 }

@@ -1,4 +1,4 @@
-<form method="post" action="{{route('screening.update', ['id' => $screening->id])}}">
+<form method="post" id="screening-table-form" action="{{route('screening.update', ['id' => $screening->id])}}">
     @csrf
 
 <table id="screening-table">
@@ -7,11 +7,11 @@
     </thead>
     <tr>
         <th>Naam</th>
-        <td>{{$screening->name}}</td>
+        <td><input type="text" name="fields[name]" value="{{$screening->name}}"></td>
 
         <td nowrap>
             <label>
-                <select name="physician_name">
+                <select name="checks[physician_name]">
                     <option value=""></option>
                     <option value="accept">Accepted</option>
                     <option value="not_checked">Not Checked</option>
@@ -21,10 +21,10 @@
     </tr>
     <tr>
         <th>Email</th>
-        <td>{{$screening->email}}</td>
+        <td><input type="email" name="fields[email]" value="{{$screening->email}}"></td>
         <td>
             <label>
-                <select name="physician_email">
+                <select name="checks[physician_email]">
                     <option value=""></option>
                     <option value="accept">Accepted</option>
                     <option value="not_checked">Not Checked</option>
@@ -34,10 +34,10 @@
     </tr>
     <tr>
         <th>Telefoon</th>
-        <td>{{$screening->request_data['phone'] ?? ''}}</td>
+        <td><input type="text" name="fields[req_phone]" value="{{$screening->request_data['phone'] ?? ''}}"></td>
         <td>
             <label>
-                <select name="physician_phone">
+                <select name="checks[physician_phone]">
                     <option value=""></option>
                     <option value="accept">Accepted</option>
                     <option value="not_checked">Not Checked</option>
@@ -50,7 +50,7 @@
         <td>{{$screening->organisation}}</td>
         <td>
             <label>
-                <select name="physician_org">
+                <select name="checks[physician_org]">
                     <option value=""></option>
                     <option value="accept">Accepted</option>
                     <option value="not_checked">Not Checked</option>
@@ -63,7 +63,7 @@
           <td>{{$screening->created_at->format('d-m-Y h:i:s')}}</td>
           <td>
               <label>
-                  <select name="physician_date">
+                  <select name="checks[physician_date]">
                       <option value=""></option>
                       <option value="accept">Accepted</option>
                       <option value="not_checked">Not Checked</option>
@@ -83,7 +83,7 @@
           </td>
           <td>
               <label>
-                  <select name="meta_ip">
+                  <select name="checks[meta_ip]">
                       <option value=""></option>
                       <option value="accept">Accepted</option>
                       <option value="not_checked">Not Checked</option>
@@ -96,7 +96,7 @@
           <td>{{$screening->request_data['metadata']['useragent'] ?? ''}}</td>
           <td>
               <label>
-                  <select name="meta_ua">
+                  <select name="checks[meta_ua]">
                       <option value=""></option>
                       <option value="accept">Accepted</option>
                       <option value="not_checked">Not Checked</option>
@@ -111,10 +111,10 @@
 
     <tr>
           <th>Naam</th>
-          <td>{{$screening->request_data['delivery_name'] ?? ''}}</td>
+          <td><input type="text" name="fields[req_delivery_name]" value="{{$screening->request_data['delivery_name'] ?? ''}}"></td>
           <td>
               <label>
-                  <select name="delivery_name">
+                  <select name="checks[delivery_name]">
                       <option value=""></option>
                       <option value="accept">Accepted</option>
                       <option value="not_checked">Not Checked</option>
@@ -124,10 +124,10 @@
       </tr>
     <tr>
           <th>Zipcode</th>
-          <td>{{$screening->request_data['delivery_zipcode'] ?? ''}}</td>
+          <td><input type="text" name="fields[req_delivery_zipcode]" value="{{$screening->request_data['delivery_zipcode'] ?? ''}}"></td>
           <td>
               <label>
-                  <select name="delivery_zipcode">
+                  <select name="checks[delivery_zipcode]">
                       <option value=""></option>
                       <option value="accept">Accepted</option>
                       <option value="not_checked">Not Checked</option>
@@ -137,10 +137,10 @@
       </tr>
     <tr>
           <th>Huis nummer</th>
-          <td>{{$screening->request_data['delivery_house_number'] ?? ''}}</td>
+          <td><input type="text" name="fields[req_delivery_house_number]" value="{{$screening->request_data['delivery_house_number'] ?? ''}}"></td>
           <td>
               <label>
-                  <select name="delivery_housenr">
+                  <select name="checks[delivery_housenr]">
                       <option value=""></option>
                       <option value="accept">Accepted</option>
                       <option value="not_checked">Not Checked</option>
@@ -153,7 +153,7 @@
           <td>{{$screening->request_data['delivery_bag_result']['omschrijving'] ?? ''}}</td>
           <td>
               <label>
-                  <select name="delivery_bag">
+                  <select name="checks[delivery_bag]">
                       <option value=""></option>
                       <option value="accept">Accepted</option>
                       <option value="not_checked">Not Checked</option>
@@ -170,10 +170,10 @@
 
                <tr>
                      <th>Naam</th>
-                     <td>{{$org['practice_name']}}</td>
+                     <td><input type="text" name="fields[org][{{$idx}}][practice_name]" value="{{$org['practice_name']}}"></td>
                      <td>
                          <label>
-                             <select name="org_{{$idx}}_name">
+                             <select name="checks[org][{{$idx}}][name]">
                                  <option value=""></option>
                                  <option value="accept">Accepted</option>
                                  <option value="not_checked">Not Checked</option>
@@ -184,10 +184,10 @@
 
                <tr>
                      <th>Phone number</th>
-                     <td>{{$org['practice_phone']}}</td>
+                   <td><input type="text" name="fields[org][{{$idx}}][practice_phone]" value="{{$org['practice_phone']}}"></td>
                      <td>
                          <label>
-                             <select name="org_{{$idx}}_phone">
+                             <select name="checks[org][{{$idx}}][phone]">
                                  <option value=""></option>
                                  <option value="accept">Accepted</option>
                                  <option value="not_checked">Not Checked</option>
@@ -198,10 +198,10 @@
 
                <tr>
                      <th>Commerce number</th>
-                     <td>{{$org['commerce_number']}}</td>
+                   <td><input type="text" name="fields[org][{{$idx}}][commerce_number]" value="{{$org['commerce_number']}}"></td>
                      <td>
                          <label>
-                             <select name="org_{{$idx}}_commercenr">
+                             <select name="checks[org][{{$idx}}][commerce_nr]">
                                  <option value=""></option>
                                  <option value="accept">Accepted</option>
                                  <option value="not_checked">Not Checked</option>
@@ -212,10 +212,10 @@
 
                <tr>
                      <th>Zipcode</th>
-                     <td>{{$org['zipcode']}}</td>
+                     <td><input type="text" name="fields[org][{{$idx}}][zipcode]" value="{{$org['zipcode']}}"></td>
                      <td>
                          <label>
-                             <select name="org_{{$idx}}_zipcode">
+                             <select name="checks[org][{{$idx}}][zipcode]">
                                  <option value=""></option>
                                  <option value="accept">Accepted</option>
                                  <option value="not_checked">Not Checked</option>
@@ -226,10 +226,10 @@
 
                <tr>
                      <th>House number</th>
-                     <td>{{$org['house_number']}}</td>
+                     <td><input type="text" name="fields[org][{{$idx}}][house_number]" value="{{$org['house_number']}}"></td>
                      <td>
                          <label>
-                             <select name="org_{{$idx}}_housenr">
+                             <select name="checks[org][{{$idx}}][housenr]">
                                  <option value=""></option>
                                  <option value="accept">Accepted</option>
                                  <option value="not_checked">Not Checked</option>
@@ -243,7 +243,7 @@
                      <td>{{$org['bag_info']['omschrijving']}}</td>
                      <td>
                          <label>
-                             <select name="org_{{$idx}}_bag">
+                             <select name="checks[org][{{$idx}}][bag]">
                                  <option value=""></option>
                                  <option value="accept">Accepted</option>
                                  <option value="not_checked">Not Checked</option>
@@ -281,7 +281,7 @@
                      </td>
                      <td>
                          <label>
-                             <select name="org_{{$idx}}_kvk">
+                             <select name="checks[org][{{$idx}}][kvk]">
                                  <option value=""></option>
                                  <option value="accept">Accepted</option>
                                  <option value="not_checked">Not Checked</option>
@@ -294,5 +294,6 @@
            </table>
 
     <textarea name="remark" placeholder="Additional information"></textarea>
+    <input type="hidden" name="check_update" value="check_update">
     <button class="button" name="check_update" type="submit">Save</button>
 </form>

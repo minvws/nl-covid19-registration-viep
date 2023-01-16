@@ -7,6 +7,7 @@
         <h1>{{__('BRBA Users')}}</h1>
         <div class="actions">
             <a class="button" href="{{ route("users.brba.create")}}">{{__('Create new user')}}</a>
+            <a class="button secondary" href="{{ route("users.brba.import_csv")}}">{{__('Import CSV')}}</a>
         </div>
         <br>
 

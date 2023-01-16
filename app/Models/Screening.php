@@ -96,13 +96,16 @@ class Screening extends Model
             return false;
         }
 
-        foreach ($this->field_checks as $value) {
-            if ($value != 'not_checked' && $value != 'accept') {
-                return false;
-            }
-        }
+        $fields = $this->field_checks;
 
-        return true;
+        $passed = true;
+        array_walk_recursive($fields, function ($value) use (&$passed) {
+            if ($value != 'not_checked' && $value != 'accept') {
+                $passed = false;
+            }
+        });
+
+        return $passed;
     }
 
     public function history(): ScreeningHistory|HasMany

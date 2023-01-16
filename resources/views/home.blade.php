@@ -54,9 +54,6 @@
                         @role([\App\Role::HPK_CODE_MANAGEMENT])
                         <li><a href="{{ route('vaccineBatches.overview') }}">{{__('HKP Codes')}}</a></li>
                         @endrole
-                        @role([\App\Role::SCREENING])
-                        <li><a href="{{ route('screening.overview') }}">{{__('Screening')}}</a></li>
-                        @endrole
                         @role([\App\Role::GENERAL_NOTIFICATIONS_MANAGEMENT])
                         <li><a href="{{ route('general-notifications.overview') }}">{{__('General Notifications')}}</a></li>
                         @endrole
