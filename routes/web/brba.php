@@ -46,9 +46,10 @@ Route::middleware(['auth:web', 'password', 'active'])->group(function () {
             Route::get('/users/brba/pdf', [BrbaPdfController::class, 'overview'])->name('pdf.brba.overview');
             Route::post('/users/brba/pdf/batch', [BrbaPdfController::class, 'batchDownload'])
                     ->name('pdf.brba.batch_download');
-            Route::get('/users/brba/pdf/{uuid}/download', [BrbaPdfController::class, 'download'])->name(
-                'pdf.brba.download'
-            );
+            Route::get('/users/brba/pdf/u/{uuid}/download', [BrbaPdfController::class, 'download'])
+                ->name('pdf.brba.download');
+            Route::get('/users/brba/pdf/e/{email}/download', [BrbaPdfController::class, 'downloadEmail'])
+                ->name('pdf.brba.download_email');
         });
 
         Route::middleware(['role:admin', 'role:brba_user_management'])->group(function () {

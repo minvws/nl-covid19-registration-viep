@@ -53,7 +53,7 @@
                     <div>
                         <label for="internal_note">{{  __('Internal note') }}</label>
                         <div>
-                            <textarea id="internal_note" name="internal_note" rows="4" required>{{ old('internal_note', $notification?->internal_note) }}</textarea>
+                            <textarea id="internal_note" name="internal_note" rows="4">{{ old('internal_note', $notification?->internal_note) }}</textarea>
                             <x-input-error for="internal_note" id="internal_note_error" />
                         </div>
                     </div>

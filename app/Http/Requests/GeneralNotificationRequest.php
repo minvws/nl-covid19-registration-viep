@@ -27,6 +27,10 @@ class GeneralNotificationRequest extends FormRequest
                 'required',
                 'string',
             ],
+            'internal_note' => [
+                'nullable',
+                'string',
+            ],
             'category' => [
                 'required',
                 'string',
