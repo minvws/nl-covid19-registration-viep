@@ -124,7 +124,7 @@
         <dt>Handelsna(a)m(en)</dt>
         <dd>
             {{$org['kvk_info']['_embedded']['hoofdvestiging']['eersteHandelsnaam'] ?? ''}}<br>
-            @foreach ($org['kvk_info']['handelsnamen'] as $handelsnaam)
+            @foreach (($org['kvk_info']['handelsnamen'] ?? []) as $handelsnaam)
                 <br><i>{{$handelsnaam['naam'] ?? ''}}</i>
             @endforeach
         </dd>

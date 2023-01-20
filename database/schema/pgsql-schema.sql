@@ -363,3 +363,10 @@ ALTER TABLE ONLY public.general_notification_user
   ADD CONSTRAINT general_notification_user_user_id_foreign FOREIGN KEY (user_id) REFERENCES public.users(id);
 
 GRANT SELECT,INSERT,REFERENCES,DELETE,UPDATE ON TABLE public.general_notification_user TO viep;
+
+-- Datum : 19-01-2023
+-- Wie : Mario
+-- Waarom : UUID needed for synchronisation from Viep to H4
+
+-- --------------------------------------------------------------------
+ALTER TABLE general_notifications add column uuid UUID;

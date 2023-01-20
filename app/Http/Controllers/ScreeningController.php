@@ -131,6 +131,7 @@ class ScreeningController extends BaseController
             ->select('screening.*')
             ->whereRaw('LOWER(screening.email) LIKE ? ', [ $wildcardFilter ])
             ->orWhereRaw('LOWER(screening.name) LIKE ? ', [ $wildcardFilter ])
+            ->orWhereRaw('LOWER(screening.status) LIKE ? ', [ $wildcardFilter ])
         ;
     }
 
@@ -146,7 +147,7 @@ class ScreeningController extends BaseController
         foreach ($requests as $request) {
             $screening = Screening::where('request_id', $request->id)->first();
             if ($screening) {
-                Log::info("A screening for request-id {$request->id} already exists");
+                // Log::info("A screening for request-id {$request->id} already exists");
                 // Screening already exists
                 continue;
             }

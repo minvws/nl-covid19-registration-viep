@@ -55,7 +55,7 @@ class Screening extends Model
     protected $table = 'screening';
 
     /** @var string[] */
-    public $sortable = ['email', 'name'];
+    public $sortable = ['email', 'name', 'status', 'organisation', 'created_at', 'updated_at'];
 
     /**
      * The attributes that are mass assignable.

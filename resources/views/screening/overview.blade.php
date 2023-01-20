@@ -38,10 +38,10 @@
                       <tr>
                         <th scope="col" nowrap> @sortablelink('name', __('Name')) </th>
                         <th scope="col" nowrap> @sortablelink('email', __('E-mail')) </th>
-                        <th scope="col">{{__('Created at')}}</th>
-                        <th scope="col">{{__('Last update at')}}</th>
-                        <th scope="col">{{__('Organisation')}}</th>
-                        <th scope="col">{{__('Status')}}</th>
+                        <th scope="col" nowrap> @sortablelink('created_at', __('Created at')) </th>
+                        <th scope="col" nowrap> @sortablelink('updated_at', __('Last updated at')) </th>
+                        <th scope="col" nowrap> @sortablelink('organisation', __('Organisation')) </th>
+                        <th scope="col" nowrap> @sortablelink('status', __('Status')) </th>
                         <th scope="col">{{__('Details')}}</th>
                       </tr>
                     </thead>

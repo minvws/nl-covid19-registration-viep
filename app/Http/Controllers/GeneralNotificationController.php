@@ -9,6 +9,7 @@ use App\Http\Requests\GeneralNotificationRequest;
 use App\Http\Requests\MarkNotificationsResolved;
 use App\Models\GeneralNotification;
 use App\Models\User;
+use App\Services\ApiService;
 use App\Services\GeneralNotificationService;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -22,10 +23,12 @@ use Illuminate\Support\Facades\Auth;
 class GeneralNotificationController
 {
     protected GeneralNotificationService $generalNotificationService;
+    protected ApiService $apiService;
 
-    public function __construct(GeneralNotificationService $generalNotificationService)
+    public function __construct(GeneralNotificationService $generalNotificationService, ApiService $apiService)
     {
         $this->generalNotificationService = $generalNotificationService;
+        $this->apiService = $apiService;
     }
 
     /**
@@ -62,7 +65,8 @@ class GeneralNotificationController
 
     public function store(GeneralNotificationRequest $request): RedirectResponse
     {
-        GeneralNotification::create($request->validated());
+        $generalNotification = GeneralNotification::create($request->validated());
+        $this->apiService->createGeneralNotification($generalNotification);
 
         return redirect()
             ->route('general-notifications.overview')
@@ -82,6 +86,9 @@ class GeneralNotificationController
     public function update(GeneralNotificationRequest $request, GeneralNotification $notification): RedirectResponse
     {
         $notification->update($request->validated());
+        if ($notification = $notification->fresh()) {
+            $this->apiService->updateGeneralNotification($notification);
+        }
 
         return redirect()
             ->route('general-notifications.overview')
@@ -91,6 +98,9 @@ class GeneralNotificationController
     public function patch(GeneralNotificationPatchRequest $request, GeneralNotification $notification): RedirectResponse
     {
         $notification->update($request->validated());
+        if ($notification = $notification->fresh()) {
+            $this->apiService->updateGeneralNotification($notification);
+        }
 
         return redirect()
             ->route('general-notifications.overview')
@@ -99,6 +109,7 @@ class GeneralNotificationController
 
     public function destroy(GeneralNotification $notification): RedirectResponse
     {
+        $this->apiService->deleteGeneralNotification($notification);
         $notification->delete();
 
         return redirect()

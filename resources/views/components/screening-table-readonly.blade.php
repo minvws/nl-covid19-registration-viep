@@ -104,7 +104,7 @@
                              <tr><td>Vestigingsnummer</td><td>{{$org['kvk_info']['_embedded']['hoofdvestiging']['vestigingsnummer'] ?? ''}}</td></tr>
                              <tr><td>Handelsna(a)m(en)</td><td>
                                      {{$org['kvk_info']['_embedded']['hoofdvestiging']['eersteHandelsnaam'] ?? ''}}<br>
-                                         @foreach ($org['kvk_info']['handelsnamen'] as $handelsnaam)
+                                         @foreach (($org['kvk_info']['handelsnamen'] ?? []) as $handelsnaam)
                                              <br><i>{{$handelsnaam['naam'] ?? ''}}</i>
                                          @endforeach
                                  </td>

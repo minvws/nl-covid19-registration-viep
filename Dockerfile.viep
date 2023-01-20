@@ -40,4 +40,4 @@ RUN usermod -G staff www-data
 COPY --from=postgres:12-alpine /usr/local/bin/psql /usr/local/bin/psql
 
 # Allow PHP Composer to be run from inside the Docker container
-COPY --from=composer /usr/bin/composer /usr/bin/composer
+RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer

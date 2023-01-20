@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\BrbaUser;
+use App\Models\GeneralNotification;
 use App\Role;
 use Cache;
 use GuzzleHttp\Client;
@@ -424,6 +425,81 @@ class ApiService
 
         if ($response->getStatusCode() != 200) {
             Log::warning('Could not create organisation in API', [
+                'http_code' => $response->getStatusCode(),
+                'response' => $response->getBody()->getContents(),
+            ]);
+            return false;
+        }
+
+        return $response->getStatusCode() == 200;
+    }
+
+    public function createGeneralNotification(GeneralNotification $generalNotification): bool
+    {
+        $response = $this->client->post("/general-notification", [
+            'http_errors' => false,
+            'json' => [
+                'uuid' => $generalNotification->uuid,
+                'title' => $generalNotification->title,
+                'description' => $generalNotification->description,
+                'category' => $generalNotification->category,
+                'notification_class' => $generalNotification->notification_class,
+                'start_date' => $generalNotification->start_date,
+                'end_date' => $generalNotification->end_date,
+                'needs_confirmation' => $generalNotification->needs_confirmation,
+                'is_enabled' => $generalNotification->is_enabled,
+            ],
+        ]);
+
+        if ($response->getStatusCode() != 200) {
+            Log::warning('Could not create general notification in API', [
+                'general-notification-uuid' => $generalNotification->uuid,
+                'http_code' => $response->getStatusCode(),
+                'response' => $response->getBody()->getContents(),
+            ]);
+            return false;
+        }
+
+        return $response->getStatusCode() == 200;
+    }
+
+    public function updateGeneralNotification(GeneralNotification $generalNotification): bool
+    {
+        $response = $this->client->post("/general-notification/{$generalNotification->uuid}", [
+            'http_errors' => false,
+            'json' => [
+                'title' => $generalNotification->title,
+                'description' => $generalNotification->description,
+                'category' => $generalNotification->category,
+                'notification_class' => $generalNotification->notification_class,
+                'start_date' => $generalNotification->start_date,
+                'end_date' => $generalNotification->end_date,
+                'needs_confirmation' => $generalNotification->needs_confirmation,
+                'is_enabled' => $generalNotification->is_enabled,
+            ],
+        ]);
+
+        if ($response->getStatusCode() != 200) {
+            Log::warning('Could not update general notification in API', [
+                'general-notification-uuid' => $generalNotification->uuid,
+                'http_code' => $response->getStatusCode(),
+                'response' => $response->getBody()->getContents(),
+            ]);
+            return false;
+        }
+
+        return $response->getStatusCode() == 200;
+    }
+
+    public function deleteGeneralNotification(GeneralNotification $generalNotification): bool
+    {
+        $response = $this->client->delete("/general-notification/{$generalNotification->uuid}", [
+            'http_errors' => false,
+        ]);
+
+        if ($response->getStatusCode() != 200) {
+            Log::warning('Could not delete general notification in API', [
+                'general-notification-uuid' => $generalNotification->uuid,
                 'http_code' => $response->getStatusCode(),
                 'response' => $response->getBody()->getContents(),
             ]);

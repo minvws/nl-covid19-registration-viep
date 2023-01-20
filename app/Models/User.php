@@ -13,6 +13,8 @@ use Illuminate\Auth\Passwords\CanResetPassword;
 use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\Access\Authorizable;
 
@@ -46,8 +48,10 @@ use Illuminate\Foundation\Auth\Access\Authorizable;
  * @property-read \Illuminate\Database\Eloquent\Collection|User[] $createdUsers
  * @property-read int|null $created_users_count
  * @property-read int|null $notifications_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|GeneralNotification[] $generalNotifications
  * @property-read \Illuminate\Database\Eloquent\Collection|User[] $users
  * @property-read int|null $users_count
+ * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder|User newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|User newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|User query()
@@ -90,6 +94,7 @@ class User extends AbstractUser implements
     use CanResetPassword;
     use MustVerifyEmail;
     use HasUuidField;
+    use HasFactory;
 
     /**
       * The QR prefix for QR codes generated for users of this class
@@ -167,5 +172,10 @@ class User extends AbstractUser implements
     public function credentials(): HasOne
     {
         return $this->hasOne(Credential::class, 'user_id');
+    }
+
+    public function generalNotifications(): BelongsToMany
+    {
+        return $this->belongsToMany(GeneralNotification::class);
     }
 }
