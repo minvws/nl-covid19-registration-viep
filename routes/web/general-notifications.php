@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\GeneralNotificationController;
 use App\Role;
 
-Route::middleware(['role:' . Role::ADMIN, 'role:' . Role::GENERAL_NOTIFICATIONS_MANAGEMENT])->group(function () {
+Route::middleware('role:' . Role::GENERAL_NOTIFICATIONS_MANAGEMENT)->group(function () {
     Route::match(['get', 'post'], 'general-notifications/overview', [GeneralNotificationController::class, 'overview'])
         ->name('general-notifications.overview');
 

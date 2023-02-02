@@ -262,11 +262,10 @@ class ApiService
     /**
      * @param array $vaccineBatch
      *
-     * @return array
+     * @return bool
      * @throws \GuzzleHttp\Exception\GuzzleException
-     * @throws \JsonException
      */
-    public function createVaccineBatch(array $vaccineBatch): array
+    public function createVaccineBatch(array $vaccineBatch): bool
     {
         $response = $this->client->post('/vaccine-batches', [
             'http_errors' => false,
@@ -274,13 +273,16 @@ class ApiService
         ]);
 
         if ($response->getStatusCode() !== 200) {
+            $jsonErrors = json_decode($response->getBody()->getContents());
             Log::warning('Could not create vaccine batch in API', [
                 'http_code' => $response->getStatusCode(),
-                'response' => $response->getBody()->getContents(),
+                'response' => $jsonErrors,
             ]);
+
+            return false;
         }
 
-        return json_decode($response->getBody()->getContents(), true, flags: JSON_THROW_ON_ERROR);
+        return true;
     }
 
     public function fetchAccountJobs(): array

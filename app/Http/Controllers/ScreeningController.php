@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\Screening;
-use App\Models\ScreeningHistory;
 use App\Services\ApiService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -198,8 +197,7 @@ class ScreeningController extends BaseController
         $screening->status = $newState;
         $screening->save();
 
-        ScreeningHistory::create([
-            'screening_id' => $screening->id,
+        $screening->histories()->create([
             'user_id' => Auth::user()->id ?? null,
             'action' => 'Transfered from ' . $oldState . ' to ' . $newState,
             'remark' => $request->get('remark') ?? '',
@@ -213,8 +211,7 @@ class ScreeningController extends BaseController
 
         $values = $this->checkDiffToString($todos, $oldTodos);
         if ($values) {
-            ScreeningHistory::create([
-                'screening_id' => $screening->id,
+            $screening->histories()->create([
                 'user_id' => Auth::user()->id ?? null,
                 'action' => 'Todo change',
                 'remark' => $values,
@@ -232,8 +229,7 @@ class ScreeningController extends BaseController
 
         $values = $this->checkDiffToString($checks, $oldChecks);
         if ($values) {
-            ScreeningHistory::create([
-                'screening_id' => $screening->id,
+            $screening->histories()->create([
                 'user_id' => Auth::user()->id ?? null,
                 'action' => 'Check change',
                 'remark' => $values,
@@ -244,8 +240,7 @@ class ScreeningController extends BaseController
         $screening->save();
 
         if (!empty($request->get('remark'))) {
-            ScreeningHistory::create([
-                'screening_id' => $screening->id,
+            $screening->histories()->create([
                 'user_id' => Auth::user()->id ?? null,
                 'action' => 'Remark',
                 'remark' => $request->get('remark'),
@@ -371,8 +366,7 @@ class ScreeningController extends BaseController
             $screening->request_data = $requestData;
             $screening->save();
 
-            ScreeningHistory::create([
-                'screening_id' => $screening->id,
+            $screening->histories()->create([
                 'user_id' => Auth::user()->id ?? null,
                 'action' => 'Field changes',
                 'remark' => $changes,

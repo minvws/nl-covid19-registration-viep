@@ -75,7 +75,7 @@
                                 @endforeach
                             </tbody>
                         </table>
-                        <button type="submit">{{__('Synchronize')}}</button>
+                        <button id="synchronize" type="submit" disabled>{{__('Synchronize')}}</button>
                     </form>
                 </div>
 

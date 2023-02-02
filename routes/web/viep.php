@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 use App\Http\Controllers\ViepPdfController;
 use App\Http\Controllers\ViepUserController;
+use App\Role;
 
-Route::middleware(['role:admin', 'role:viep_user_management'])->group(function () {
+Route::middleware('role:' . Role::VIEP_USER_MANAGEMENT)->group(function () {
     Route::match(['get', 'post'], '/users/viep', [ViepUserController::class, 'overview'])
         ->name('users.viep.overview');
 
@@ -13,7 +14,7 @@ Route::middleware(['role:admin', 'role:viep_user_management'])->group(function (
 });
 
 Route::middleware(['needs_writeaccess'])->group(function () {
-    Route::middleware(['role:admin', 'role:viep_user_management'])->group(function () {
+    Route::middleware('role:' . Role::VIEP_USER_MANAGEMENT)->group(function () {
         Route::get('/users/viep/create', [ViepUserController::class, 'create'])
             ->name('users.viep.create');
         Route::post('/users/viep/create', [ViepUserController::class, 'store'])

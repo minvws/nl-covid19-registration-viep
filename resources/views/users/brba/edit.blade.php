@@ -89,7 +89,9 @@
                         <input id="agbcode" class="js_agbcode_select" name="agbcode" placeholder="" type="hidden" value="{{ old('agbcode') ?? $user->agbcode ?? '' }}">
                     </div>
                 </fieldset>
-                <button type="submit">{{__('Update account data')}}</button>
+                <x-historable-button fieldsetPrefix="update-" remarkPlaceholder="{{__('Please enter reason for :action. E.G. Ticket #', ['action' => 'updating User account data'])}}">
+                    {{__('Update account data')}}
+                </x-historable-button>
             </form>
 
             <form method=POST action={{ route("users.brba.roles", ['id' => $user->id])}} class="horizontal-view">
@@ -100,7 +102,9 @@
 
                     <x-roles :disabled=false :availableRoles="$availableRoles" :user=$user/>
                 </fieldset>
-                <button type="submit">{{__('Save roles')}}</button>
+                <x-historable-button fieldsetPrefix="roles-" remarkPlaceholder="{{__('Please enter reason for :action. E.G. Ticket #', ['action' => 'updating User roles'])}}">
+                    {{__('Save roles')}}
+                </x-historable-button>
             </form>
 
             @if(Route::has("users.brba.address"))
@@ -159,7 +163,9 @@
                         </div>
 
                     </fieldset>
-                    <button type="submit">{{__('Update delivery data')}}</button>
+                    <x-historable-button fieldsetPrefix="update-address-" remarkPlaceholder="{{__('Please enter reason for :action. E.G. Ticket #', ['action' => 'updating User address'])}}">
+                        {{__('Update delivery data')}}
+                    </x-historable-button>
                 </form>
             @endif
 
@@ -170,10 +176,11 @@
                         @csrf
                         <fieldset>
                             <legend>{{__('Deactivate')}}</legend>
-                            <div>
-                                <button type="submit">{{__('Deactivate user')}}</button>
-                            </div>
                         </fieldset>
+
+                        <x-historable-button fieldsetPrefix="deactivate-" remarkPlaceholder="{{__('Please enter reason for :action. E.G. Ticket #', ['action' => 'deactivating User'])}}">
+                            {{__('Deactivate user')}}
+                        </x-historable-button>
                     </form>
                 @else
                     <form method=POST
@@ -181,10 +188,11 @@
                         @csrf
                         <fieldset>
                             <legend>{{__('Activate')}}</legend>
-                            <div>
-                                <button type="submit">{{__('Activate user')}}</button>
-                            </div>
                         </fieldset>
+
+                        <x-historable-button fieldsetPrefix="activate-" remarkPlaceholder="{{__('Please enter reason for :action. E.G. Ticket #', ['action' => 'activating User'])}}">
+                            {{__('Activate user')}}
+                        </x-historable-button>
                     </form>
                 @endif
             @endif
@@ -195,6 +203,15 @@
                 @if ($user->hasRole(\App\Role::ADMIN) && empty($user->address['street']) && $user->active && !$user->isUzi)
                     <p class="warning" role="group"
                        aria-label="waarschuwing">{{__('The delivery information is empty. Please fill this before resetting a password, which needs to be send by physical mail to the user.')}}</p>
+                @endif
+
+                @if (!$user->downloaded_at)
+                    <p class="warning" role="group" aria-label="waarschuwing">
+                        {{__('User PDF has not yet been downloaded')}}
+                        <a class="button" href="{{ route("pdf.brba.download", ['uuid' => $user->uuid])}}">
+                            <span class="ro-icon ro-icon-download"></span> {{__('Download PDF')}}
+                        </a>
+                    </p>
                 @endif
 
                 @csrf
@@ -223,8 +240,12 @@
                     </fieldset>
                 @endif
 
-                <button type="submit">{{__('Reset login data')}}</button>
+                <x-historable-button fieldsetPrefix="reset-" remarkPlaceholder="{{__('Please enter reason for :action. E.G. Ticket #', ['action' => 'resetting User'])}}">
+                    {{__('Reset login data')}}
+                </x-historable-button>
             </form>
+
+            <x-history-table :historable="$user" />
 
         </div>
     </article>

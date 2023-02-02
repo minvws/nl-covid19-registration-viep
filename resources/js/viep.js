@@ -8,6 +8,26 @@ export const initPrintButton = () => {
   }
 };
 
+export const initHistorableButtons = () => {
+  const historableButtons = Array.from(document.getElementsByClassName('historable-button'));
+
+  historableButtons.forEach(historableButton => {
+    historableButton.addEventListener('click', e => {
+      const clickedButton = e.target;
+      if(clickedButton.dataset.fieldsetId){
+        const fieldset = document.getElementById(clickedButton.dataset.fieldsetId);
+
+        if(fieldset && fieldset.classList.contains('hidden')){
+          // Show the historable fieldset container to be filled
+          fieldset.classList.remove('hidden');
+          // Dont submit form, give user the chance to fill in the history fields, and submit again
+          e.preventDefault();
+        }
+      }
+    });
+  });
+};
+
 export const initAgbSelect = () => {
   let root = Array.from(document.getElementsByClassName('js_agbcode_select'));
 

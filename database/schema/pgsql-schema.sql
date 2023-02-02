@@ -370,3 +370,30 @@ GRANT SELECT,INSERT,REFERENCES,DELETE,UPDATE ON TABLE public.general_notificatio
 
 -- --------------------------------------------------------------------
 ALTER TABLE general_notifications add column uuid UUID;
+
+-- Datum : 25-01-2023
+-- Wie : Mario
+-- Waarom : Polymorphic history table
+
+-- --------------------------------------------------------------------
+drop table screening_history;
+
+create table histories
+(
+  id              serial
+    primary key,
+  user_id         bigint       not null
+    constraint histories_user_id_foreign
+      references users,
+  historable_type text,
+  historable_id   bigint,
+  remark          text,
+  action          varchar(255) not null,
+  created_at      timestamp(0),
+  updated_at      timestamp(0)
+);
+
+alter table histories owner to viep_dba;
+
+grant all on histories to viep;
+grant all on sequence histories_id_seq to viep;

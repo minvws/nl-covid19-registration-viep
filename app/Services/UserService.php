@@ -67,16 +67,18 @@ class UserService
         return $plainTextPassword ?? '';
     }
 
-    public function updateAddress(string $email, array $address): void
+    public function updateAddress(string $email, array $address): BrbaUser
     {
         /** @var BrbaUser $user */
         $user = BrbaUser::whereEmail($email)->firstOrFail();
 
         $user->address = $address;
         $user->save();
+
+        return $user;
     }
 
-    public function updateRoles(string $email, array $roles): void
+    public function updateRoles(string $email, array $roles): BrbaUser
     {
         /** @var BrbaUser $user */
         $user = BrbaUser::whereEmail($email)->firstOrFail();
@@ -86,9 +88,11 @@ class UserService
 
         // Send new roles to API
         $this->apiService->updateBrbaUser($user);
+
+        return $user;
     }
 
-    public function updateAccount(string $email, string $name, string $agbcode): void
+    public function updateAccount(string $email, string $name, string $agbcode): BrbaUser
     {
         /** @var BrbaUser $user */
         $user = BrbaUser::whereEmail($email)->firstOrFail();
@@ -99,6 +103,8 @@ class UserService
 
         // Send new roles to API
         $this->apiService->updateBrbaUser($user);
+
+        return $user;
     }
 
     public function createUser(BrbaUserRequest $request, bool $sendToAmp): array

@@ -50,14 +50,33 @@ class VaccineBatchController extends BaseController
         }
 
         /** @var Collection $hpkCodes */
-        $hpkCodes = $hpkCodes->map(function ($hpkCode) use ($vaccineBatches) {
+        $hpkCodes = $hpkCodes->map(function ($hpkCode) use (&$vaccineBatches) {
             $hpkCode = (object)$hpkCode;
+            $hpkCode->is_synchronised = false;
 
-            $vaccineBatch = $vaccineBatches->where('lot_number', $hpkCode->lot_number)
-                ->where('hpk_code', $hpkCode->hpk_code)->first();
-            $hpkCode->is_synchronised = $vaccineBatch ? true : false;
+            $vaccineBatches->where('lot_number', $hpkCode->lot_number)
+                ->where('hpk_code', $hpkCode->hpk_code)
+                ->first(function ($vaccineBatch, $key) use ($vaccineBatches, $hpkCode) {
+                    $vaccineBatch['is_synchronised'] = true;
+                    $vaccineBatches->put($key, $vaccineBatch);
+
+                    $hpkCode->is_synchronised = true;
+
+                    return $vaccineBatch;
+                });
 
             return $hpkCode;
+        });
+
+        $vaccineBatches->where('is_synchronised', false)->map(function ($vaccineBatch) use ($hpkCodes) {
+            // Vaccine batches present in Frontend DB but not in HPKCode.nl
+            $vaccineBatch = (object)$vaccineBatch;
+
+            // Mark them as synchronised because these are manually created vaccineBatches
+            $vaccineBatch->is_synchronised = true;
+
+            // Add them to the overview
+            $hpkCodes->push($vaccineBatch);
         });
 
         /** @var string|null $filter */

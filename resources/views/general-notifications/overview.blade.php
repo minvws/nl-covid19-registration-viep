@@ -81,12 +81,16 @@
                                 <td>{{ $notification->start_date?->format('d-m-Y H:i') ?? 'Altijd' }}</td>
                                 <td>{{ $notification->end_date?->format('d-m-Y H:i') ?? 'Altijd' }}</td>
                                 <td>
+                                    @if($notification->is_enabled)
                                     <form method="POST" action="{{ route('general-notifications.patch', $notification->id) }}">
                                         @method('PATCH')
                                         @csrf
                                         <input type="hidden" name="is_enabled" value="0">
                                         <x-button class="ro-icon ro-icon-on-off action-button">{{ __('Deactivate') }}</x-button>
                                     </form>
+                                    @else
+                                        {{ __('Deactivated') }}
+                                    @endif
                                 </td>
                                 <td>
                                     <a href="{{ route('general-notifications.edit', $notification->id) }}">

@@ -39,7 +39,6 @@ class UserGeneratorService
     /**
      * Creates a new user with the given parameters. Password is automatically generated. Will generate PDF/CSV files
      *
-     * @return array{AbstractUser, string}
      * @throws UserException
      * @throws \PragmaRX\Google2FA\Exceptions\IncompatibleWithGoogleAuthenticatorException
      * @throws \PragmaRX\Google2FA\Exceptions\InvalidCharactersException
@@ -54,7 +53,6 @@ class UserGeneratorService
         array $roles = [ Role::ADMIN ],
         bool $sendToAmp = true
     ): array {
-        /** @var $class AbstractUser */
         if ($class::whereEmail($email)->exists()) {
             throw UserException::alreadyExists();
         }

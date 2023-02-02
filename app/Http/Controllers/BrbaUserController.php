@@ -98,6 +98,12 @@ class BrbaUserController extends BaseController
         }
         Session::flash('class', 'confirmation');
 
+        $user->histories()->create([
+            'user_id' => auth()->user()->id ?? null,
+            'action' => 'BRBA user created',
+            'remark' => $request->get('remark'),
+        ]);
+
         return view('users.brba.created')
             ->with('user', $user)
             ->with('password', $plainTextPassword);
@@ -126,7 +132,13 @@ class BrbaUserController extends BaseController
 
     public function address(BrbaUserAddressRequest $request, string $id): RedirectResponse
     {
-        $this->userService->updateAddress($id, $request->get('address'));
+        $user = $this->userService->updateAddress($id, $request->get('address'));
+
+        $user->histories()->create([
+            'user_id' => auth()->user()->id ?? null,
+            'action' => 'BRBA user address updated',
+            'remark' => $request->get('remark'),
+        ]);
 
 //        /** @var User $loggedInUser */
 //        $loggedInUser = Auth::user();
@@ -150,11 +162,17 @@ class BrbaUserController extends BaseController
         return back()->withInput();
     }
 
-    public function activate(string $id): RedirectResponse
+    public function activate(Request $request, string $id): RedirectResponse
     {
         $user = BrbaUser::findOrFail($id);
 
         $this->userService->activateUser($user->email);
+
+        $user->histories()->create([
+            'user_id' => auth()->user()->id ?? null,
+            'action' => 'BRBA user activated',
+            'remark' => $request->get('remark'),
+        ]);
 
 //        /** @var User $loggedInUser */
 //        $loggedInUser = Auth::user();
@@ -182,11 +200,17 @@ class BrbaUserController extends BaseController
     /**
      * @return RedirectResponse
      */
-    public function deactivate(string $id): RedirectResponse
+    public function deactivate(Request $request, string $id): RedirectResponse
     {
         $user = BrbaUser::findOrFail($id);
 
         $this->userService->deactivateUser($user->email);
+
+        $user->histories()->create([
+            'user_id' => auth()->user()->id ?? null,
+            'action' => 'BRBA user deactivated',
+            'remark' => $request->get('remark'),
+        ]);
 
         Session::flash('message', __('User deactivated'));
         Session::flash('class', 'confirmation');
@@ -211,7 +235,15 @@ class BrbaUserController extends BaseController
         );
 
         // Reload user from DB, as 2fa might have changed
-        $user = BrbaUser::find($user->id);
+        $user = $user->fresh();
+
+        if ($user) {
+            $user->histories()->create([
+                'user_id' => auth()->user()->id ?? null,
+                'action' => 'BRBA user reset',
+                'remark' => $request->get('remark'),
+            ]);
+        }
 
         if ($request->request->getBoolean('upload_amp', false)) {
             Session::flash('message', __('Login credentials have been reset and have been uploaded to AMP'));
@@ -248,6 +280,12 @@ class BrbaUserController extends BaseController
 
         $this->userService->updateRoles($user->email, $request->get('roles'));
 
+        $user->histories()->create([
+            'user_id' => auth()->user()->id ?? null,
+            'action' => 'BRBA user roles updated',
+            'remark' => $request->get('remark'),
+        ]);
+
         Session::flash('message', __('Modified user'));
         Session::flash('class', 'confirmation');
 
@@ -276,6 +314,12 @@ class BrbaUserController extends BaseController
         $user = BrbaUser::findOrFail($id);
 
         $this->userService->updateAccount($user->email, $request->get('name'), $request->get('agbcode'));
+
+        $user->histories()->create([
+            'user_id' => auth()->user()->id ?? null,
+            'action' => 'BRBA user updated',
+            'remark' => $request->get('remark'),
+        ]);
 
         Session::flash('message', __('Modified user'));
         Session::flash('class', 'confirmation');
@@ -356,7 +400,7 @@ class BrbaUserController extends BaseController
 
                 foreach ($csvUsers as $csvUser) {
                     try {
-                        $result = $userGeneratorService->createNewUser(
+                        [$user] = $userGeneratorService->createNewUser(
                             BrbaUser::class,
                             $csvUser['email'],
                             $csvUser['name'],
@@ -364,11 +408,18 @@ class BrbaUserController extends BaseController
                             [],
                             false
                         );
+
+                        $user->histories()->create([
+                            'user_id' => auth()->user()->id ?? null,
+                            'action' => 'BRBA user created (CSV import)',
+                            'remark' => $request->get('remark')
+                        ]);
+                        $userCreated = true;
                     } catch (\GuzzleHttp\Exception\GuzzleException) {
-                        $result = false;
+                        $userCreated = false;
                     }
 
-                    if ($result) {
+                    if ($userCreated) {
                         $succeeded->push($csvUser);
                     } else {
                         $failed->push($csvUser);

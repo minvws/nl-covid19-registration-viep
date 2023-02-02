@@ -8,6 +8,8 @@ support the operation and administration of the healthcare provider facing appli
 developed at RDO. RDO is the organization responsible for developing software to support
 government (agencies) in mitigating (the effects of) the Covid-19 pandemic.
 
+### [Design and Build considerations](docs/Design.Build.Considerations/index.md)
+
 ## Install
 
 After creating a local git checkout of this repository, getting this project up

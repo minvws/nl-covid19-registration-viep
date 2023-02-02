@@ -10,7 +10,7 @@
 
             <x-screening-table :screening="$screening" :readonly=true />
 
-            <x-screening-history-table :screening="$screening" />
+            <x-history-table :historable="$screening" />
 
             <x-screening-raw-data :screening="$screening" />
 

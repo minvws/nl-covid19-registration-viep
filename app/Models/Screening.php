@@ -6,7 +6,7 @@ namespace App\Models;
 
 use App\Models\Casts\LowerCast;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Kyslik\ColumnSortable\Sortable;
 
 /**
@@ -108,9 +108,12 @@ class Screening extends Model
         return $passed;
     }
 
-    public function history(): ScreeningHistory|HasMany
+    /**
+     * @return History|MorphMany
+     */
+    public function histories(): History|MorphMany
     {
-        return $this->hasMany(ScreeningHistory::class, 'screening_id');
+        return $this->morphMany(History::class, 'historable');
     }
 
     /** Returns true if this screening can move to the given state */

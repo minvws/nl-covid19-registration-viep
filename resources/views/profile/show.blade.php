@@ -14,7 +14,7 @@
             <h1>{{ __('Activate account') }}</h1>
 
             <p>{{ __('Choose a new strong password to activate you account.') }}</p>
-            <p>{{ __('Tip: a good password is long, easy to remember & type, but hard to guess. For example: unless someone who knows you well could guess it, &#34;quantum danger banana bread puppy&#34; is a good password.') }}</p>
+            <p>{!! __('Tip: a good password is long, easy to remember & type, but hard to guess. For example: unless someone who knows you well could guess it, &#34;quantum danger banana bread puppy&#34; is a good password.') !!}</p>
             @endif
 
             <p>{{ __('Your password must adhere to the following rules:') }}</p>

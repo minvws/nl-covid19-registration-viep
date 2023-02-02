@@ -44,6 +44,9 @@ class GeneralNotificationController
             $builder = $this->addSearchFilters($builder, $filters);
         }
 
+        // Sort
+        $builder->orderByDesc('is_enabled')->orderByDesc('end_date');
+
         $pagelength = $request->get('pagelength', 50);
         $generalNotifications = $builder->paginate((int)$pagelength);
 

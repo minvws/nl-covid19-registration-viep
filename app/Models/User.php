@@ -16,6 +16,7 @@ use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\Access\Authorizable;
 
 /**
@@ -177,5 +178,13 @@ class User extends AbstractUser implements
     public function generalNotifications(): BelongsToMany
     {
         return $this->belongsToMany(GeneralNotification::class);
+    }
+
+    /**
+     * @return History|MorphMany
+     */
+    public function histories(): History|MorphMany
+    {
+        return $this->morphMany(History::class, 'historable');
     }
 }

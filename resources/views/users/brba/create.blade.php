@@ -99,7 +99,9 @@
             </fieldset>
             @endif
 
-            <button type="submit">{{__('Send')}}</button>
+            <x-historable-button fieldsetPrefix="create-" remarkPlaceholder="{{__('Please enter reason for :action. E.G. Ticket #', ['action' => 'creating User'])}}">
+                {{__('Send')}}
+            </x-historable-button>
         </form>
     </div>
 </article>

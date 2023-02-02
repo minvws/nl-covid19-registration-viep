@@ -10,7 +10,7 @@ use App\Http\Controllers\VaccineBatchController;
 use App\Role;
 
 Route::middleware(['auth:web', 'password', 'active'])->group(function () {
-    Route::middleware(['role:admin', 'role:brba_user_management'])->group(function () {
+    Route::middleware('role:' . Role::BRBA_USER_MANAGEMENT)->group(function () {
         Route::match(['get', 'post'], '/users/brba', [BrbaUserController::class, 'overview'])
             ->name('users.brba.overview');
 
@@ -18,7 +18,7 @@ Route::middleware(['auth:web', 'password', 'active'])->group(function () {
     });
 
     Route::middleware(['needs_writeaccess'])->group(function () {
-        Route::middleware(['role:admin', 'role:brba_user_management'])->group(function () {
+        Route::middleware('role:' . Role::BRBA_USER_MANAGEMENT)->group(function () {
             Route::get('/users/brba/create', [BrbaUserController::class, 'create'])
                 ->name('users.brba.create');
             Route::post('/users/brba/create', [BrbaUserController::class, 'store'])
@@ -52,7 +52,7 @@ Route::middleware(['auth:web', 'password', 'active'])->group(function () {
                 ->name('pdf.brba.download_email');
         });
 
-        Route::middleware(['role:admin', 'role:brba_user_management'])->group(function () {
+        Route::middleware('role:' . Role::BRBA_USER_MANAGEMENT)->group(function () {
             Route::get('/brba/organisation', [BrbaOrganisationController::class, 'overview'])
                 ->name('brba.organisation.overview');
             Route::get('/brba/organisation/create', [BrbaOrganisationController::class, 'new'])
@@ -66,7 +66,7 @@ Route::middleware(['auth:web', 'password', 'active'])->group(function () {
                 ->name('brba.organisation.update');
         });
 
-        Route::middleware(['role:' . Role::ADMIN, 'role:' . Role::BRBA_PASSWORD_RESET])->group(function () {
+        Route::middleware('role:' . Role::BRBA_PASSWORD_RESET)->group(function () {
             Route::get('/brba/accountjob', [BrbaAccountJobController::class, 'overview'])
                 ->name('brba.accountjob.overview');
             Route::post('/brba/accountjob/{id}/accept', [BrbaAccountJobController::class, 'accept'])
@@ -75,7 +75,7 @@ Route::middleware(['auth:web', 'password', 'active'])->group(function () {
                 ->name('brba.accountjob.reject');
         });
 
-        Route::middleware(['role:' . Role::ADMIN, 'role:' . Role::HPK_CODE_MANAGEMENT])->group(function () {
+        Route::middleware('role:' . Role::HPK_CODE_MANAGEMENT)->group(function () {
             Route::match(['get', 'post'], '/vaccineBatches', [VaccineBatchController::class, 'overview'])
                 ->name('vaccineBatches.overview');
             Route::match(['post'], '/vaccineBatches/create', [VaccineBatchController::class, 'create'])

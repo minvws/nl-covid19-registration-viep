@@ -22,7 +22,9 @@
             @csrf
             <label for="file">{{__('File')}}</label>
             <input name="file" id="fileSelect" required type="file" accept=".csv" />
-            <button class="button">{{__('Import')}}</button>
+            <x-historable-button fieldsetPrefix="import-" remarkPlaceholder="{{__('Please enter reason for :action. E.G. Ticket #', ['action' => 'importing Users'])}}">
+                {{__('Import')}}
+            </x-historable-button>
         </form>
 
         <div class="explanation" role="group" aria-label="{{__('Explanation')}}">
