@@ -98,11 +98,9 @@ class ApiService
 
     public function deactivate(BrbaUser $user): void
     {
-        $response = $this->client->post('/user/deactivate', [
+        $response = $this->client->post('/user/' . urlencode($user->email) . '/deactivate', [
             'http_errors' => false,
-            'json' => [
-                'user_email' => $user->email,
-            ],
+            'json' => [],
         ]);
 
         if ($response->getStatusCode() !== 200) {
@@ -116,11 +114,9 @@ class ApiService
 
     public function activate(BrbaUser $user): void
     {
-        $response = $this->client->post('/user/activate', [
+        $response = $this->client->post('/user/' . urlencode($user->email) . '/activate', [
             'http_errors' => false,
-            'json' => [
-                'user_email' => $user->email,
-            ],
+            'json' => [],
         ]);
 
         if ($response->getStatusCode() !== 200) {
@@ -134,10 +130,9 @@ class ApiService
 
     public function reset(BrbaUser $user, ?string $password): void
     {
-        $response = $this->client->post('/user/reset', [
+        $response = $this->client->post('/user/' . urlencode($user->email) . '/reset', [
             'http_errors' => false,
             'json' => [
-                'user_email' => $user->email,
                 'password' => $password,
                 'two_factor_secret' => decrypt($user->two_factor_secret ?? ''),
             ],

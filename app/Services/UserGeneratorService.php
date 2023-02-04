@@ -128,13 +128,11 @@ class UserGeneratorService
             $user->uuid = (string)Uuid::uuid4();
         }
 
-        if ($reset2fa) {
-            $user->forceFill([
-                'two_factor_secret' => encrypt($this->google2fa->generateSecretKey()),
-                'two_factor_recovery_codes' => encrypt(json_encode(Collection::times(8, function () {
-                    return RecoveryCode::generate();
-                })->all())),
-            ]);
+        if ($reset2fa || $user->two_factor_secret === null) {
+            $user->two_factor_secret = encrypt($this->google2fa->generateSecretKey());
+            $user->two_factor_recovery_codes = encrypt(json_encode(Collection::times(8, function () {
+                return RecoveryCode::generate();
+            })->all()));
             $user->save();
         }
 
@@ -147,6 +145,7 @@ class UserGeneratorService
                     'password_updated_at' => null,
                 ]);
                 $user->save();
+                $user->fresh();
             }
 
             $this->setCredentialsPassword($user, $password);

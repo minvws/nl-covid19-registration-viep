@@ -1,4 +1,4 @@
-<fieldset id="{{ $fieldsetPrefix }}remark-fieldset" class="hidden">
+<fieldset id="{{ $fieldsetPrefix }}remark-fieldset">
     <div>
         <label for="{{ $fieldsetPrefix }}remark">{{__('Remark')}}</label>
         <textarea id="{{ $fieldsetPrefix }}remark" name="remark" placeholder="{{ $remarkPlaceholder ?? __('Please enter a reason. e.g. Ticket #') }}"></textarea>
