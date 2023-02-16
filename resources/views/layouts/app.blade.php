@@ -44,7 +44,7 @@
                     @endrole
 
                     @role([\App\Role::BRBA_PASSWORD_RESET])
-                    <x-nav-item :route="'brba.accountjob.overview'">{{__('BRBA Reset')}} </x-nav-item>
+                    <x-nav-item :route="'brba.accountjob.overview'">{{__('BRBA Reset')}} &nbsp;<span class="message-counter" aria-label="Nieuwe reset requests"><x-account-request-count/></span></x-nav-item>
                     @endrole
 
                     @role([\App\Role::HPK_CODE_MANAGEMENT])
@@ -52,7 +52,7 @@
                     @endrole
 
                     @role([\App\Role::SCREENING])
-                    <x-nav-item :route="'screening.overview'">{{__('BRBA Screenings')}} </x-nav-item>
+                    <x-nav-item :route="'screening.overview'">{{__('BRBA Screenings')}} &nbsp;<span class="message-counter" aria-label="Nieuwe screenings"><x-screening-count/></span></x-nav-item>
                     @endrole
 
                     @role([\App\Role::GENERAL_NOTIFICATIONS_MANAGEMENT])
@@ -68,6 +68,12 @@
             @endif
         </div>
     </section>
+
+    @if (App::get(\App\Services\Api\ApiServiceInterface::class)->isAvailable() === false)
+    <div class="error" role="group" aria-label="foutmelding">
+      <span>Connectie met de API is mislukt. Probeer het later opnieuw.</span>
+    </div>
+    @endif
 
 </header>
 <main id="main-content" tabindex="-1">

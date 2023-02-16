@@ -16,12 +16,14 @@ class AdminUserCreateRequest extends FormRequest
         return [
             'name' => [
                 'required',
-                'string'
+                'string',
+                'max:255',
             ],
             'email' => [
                 'required',
                 'email',
-                'unique:users'
+                'unique:users',
+                'max:255',
             ],
             'roles' => [
                 'required',
@@ -29,6 +31,14 @@ class AdminUserCreateRequest extends FormRequest
                 'supporting_roles:' . join(',', Role::getSupportingRoles()),
             ],
             'roles.*' => Rule::in(User::$availableRoles),
+
+            'location' => ['nullable', 'string', 'max:255'],
+            'street' => ['nullable', 'string', 'max:255'],
+            'housenr' => ['nullable', 'string', 'max:255'],
+            'zipcode' => ['nullable', 'string', 'max:255'],
+            'city' => ['nullable', 'string', 'max:255'],
+            'country' => ['nullable', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:30'],
         ];
     }
 

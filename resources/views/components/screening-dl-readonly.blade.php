@@ -107,41 +107,38 @@
         <dd>&nbsp;</dd>
     </div>
 
-
-    <div>
-        <dt>Number</dt>
-        <dd>{{$org['kvk_info']['_embedded']['hoofdvestiging']['kvkNummer'] ?? ''}}</dd>
-    </div>
-    <div>
-        <dt>Type</dt>
-        <dd>{{$org['kvk_info']['_embedded']['eigenaar']['rechtsvorm'] ?? ''}}</dd>
-    </div>
-    <div>
-        <dt>Vestigingsnummer</dt>
-        <dd>{{$org['kvk_info']['_embedded']['hoofdvestiging']['vestigingsnummer'] ?? ''}}</dd>
-    </div>
-    <div>
-        <dt>Handelsna(a)m(en)</dt>
-        <dd>
-            {{$org['kvk_info']['_embedded']['hoofdvestiging']['eersteHandelsnaam'] ?? ''}}<br>
-            @foreach (($org['kvk_info']['handelsnamen'] ?? []) as $handelsnaam)
-                <br><i>{{$handelsnaam['naam'] ?? ''}}</i>
-            @endforeach
-        </dd>
-    </div>
-
-    @foreach ($org['kvk_info']['_embedded']['hoofdvestiging']['adressen'] as $address)
-
+    @if($org['kvk_info'])
         <div>
-           <dt>Type</dt><dd>{{$address['type'] ?? ''}}</dd>
-           <dt>Straatnaam</dt><dd>{{$address['volledigAdres'] ?? ''}}</dd>
-           <dt>Huisnummer / toevoeging</dt><dd>{{$address['huisnummer'] ?? ''}} {{$address['toevoegingAdres'] ?? ''}}</dd>
-           <dt>Postcode</dt><dd>{{$address['postcode'] ?? ''}}</dd>
-           <dt>Plaats</dt><dd>{{$address['plaats'] ?? ''}}</dd>
-           <dt>Land</dt><dd>{{$address['land'] ?? ''}}</dd>
-           <dt></dt><dd></dd>
+            <dt>Number</dt>
+            <dd>{{$org['kvk_info']['_embedded']['hoofdvestiging']['kvkNummer'] ?? ''}}</dd>
         </div>
-    @endforeach
+        <div>
+            <dt>Type</dt>
+            <dd>{{$org['kvk_info']['_embedded']['eigenaar']['rechtsvorm'] ?? ''}}</dd>
+        </div>
+        <div>
+            <dt>Vestigingsnummer</dt>
+            <dd>{{$org['kvk_info']['_embedded']['hoofdvestiging']['vestigingsnummer'] ?? ''}}</dd>
+        </div>
+        <div>
+            <dt>Handelsna(a)m(en)</dt>
+            <dd>
+                {{$org['kvk_info']['_embedded']['hoofdvestiging']['eersteHandelsnaam'] ?? ''}}<br>
+                @foreach (($org['kvk_info']['handelsnamen'] ?? []) as $handelsnaam)
+                    <br><i>{{$handelsnaam['naam'] ?? ''}}</i>
+                @endforeach
+            </dd>
+        </div>
+
+        @foreach ($org['kvk_info']['branches']['vestigingen'] as $vestiging)
+            <div>
+                <dt>@if($vestiging['indHoofdvestiging'] == "Ja") Hoofdvestiging @else Vestiging @endif</dt><dd></dd>
+                <dt>Vestigingsnummer</dt><dd>{{$vestiging['vestigingsnummer'] ?? ''}}</dd>
+                <dt>Handelsnaam</dt><dd>{{$vestiging['eersteHandelsnaam'] ?? ''}}</dd>
+                <dt>Adres</dt><dd>{{$vestiging['volledigAdres'] ?? ''}}</dd>
+            </div>
+        @endforeach
+    @endif
 
 </dl>
 </section>

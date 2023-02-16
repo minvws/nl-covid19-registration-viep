@@ -17,8 +17,20 @@
             @endforeach
         @endif
 
+        @if ($errors->fileUpload->any())
+            <div class="error">
+                <ul>
+                    @foreach ($errors->fileUpload->messages() as $errorMessages)
+                        @foreach ($errorMessages as $errorMessage)
+                            <li>{{ $errorMessage }}</li>
+                        @endforeach
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <h1>{{__('Import CSV')}}</h1>
-        <form action="" method="POST" enctype="multipart/form-data">
+        <form action="{{ route("users.brba.store_csv") }}" method="POST" enctype="multipart/form-data">
             @csrf
             <label for="file">{{__('File')}}</label>
             <input name="file" id="fileSelect" required type="file" accept=".csv" />

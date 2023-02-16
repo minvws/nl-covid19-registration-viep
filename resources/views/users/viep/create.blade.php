@@ -7,6 +7,7 @@
         <h1>{{__('Create new VIEP user')}}</h1>
         <form action="{{ route("users.viep.store") }}" method="post" class="horizontal-view">
             @csrf
+
             <fieldset>
                 <legend>{{__('User details')}}</legend>
 

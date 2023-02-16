@@ -11,13 +11,13 @@ class ViepUserAddressRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'address.location' => ['required', 'string'],
-            'address.street' => ['required', 'string'],
-            'address.housenr' => ['required', 'string'],
-            'address.zipcode' => ['required', 'string'],
-            'address.city' => ['required', 'string'],
-            'address.country' => ['required', 'string'],
-            'address.phone' => ['required', 'string'],
+            'address.location' => ['required', 'string', 'max:255'],
+            'address.street' => ['required', 'string', 'max:255'],
+            'address.housenr' => ['required', 'string', 'max:255'],
+            'address.zipcode' => ['required', 'string', 'max:255'],
+            'address.city' => ['required', 'string', 'max:255'],
+            'address.country' => ['required', 'string', 'max:255'],
+            'address.phone' => ['required', 'string', 'max:30'],
 
         ];
     }

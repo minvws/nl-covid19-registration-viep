@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Listeners\CreateMigrationsTableAfterSchemaLoadedListener;
+use App\Listeners\StoreFailedLoginActivity;
 use App\Listeners\StoreLastLogin;
+use App\Listeners\StoreLoginActivity;
+use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
@@ -23,8 +26,12 @@ class EventServiceProvider extends ServiceProvider
         Registered::class => [
             SendEmailVerificationNotification::class,
         ],
+        Failed::class => [
+            StoreFailedLoginActivity::class,
+        ],
         Login::class => [
             StoreLastLogin::class,
+            StoreLoginActivity::class,
         ],
         SchemaLoaded::class => [
             CreateMigrationsTableAfterSchemaLoadedListener::class

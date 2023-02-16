@@ -7,9 +7,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\GeneralNotificationPatchRequest;
 use App\Http\Requests\GeneralNotificationRequest;
 use App\Http\Requests\MarkNotificationsResolved;
+use App\LogEvents\GeneralNotificationEvent;
 use App\Models\GeneralNotification;
 use App\Models\User;
-use App\Services\ApiService;
+use App\Services\Api\ApiServiceInterface;
 use App\Services\GeneralNotificationService;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -19,16 +20,23 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use MinVWS\Logging\Laravel\Events\Logging\GeneralLogEvent;
+use MinVWS\Logging\Laravel\LogService;
 
 class GeneralNotificationController
 {
     protected GeneralNotificationService $generalNotificationService;
-    protected ApiService $apiService;
+    protected ApiServiceInterface $apiService;
+    protected LogService $logService;
 
-    public function __construct(GeneralNotificationService $generalNotificationService, ApiService $apiService)
-    {
+    public function __construct(
+        GeneralNotificationService $generalNotificationService,
+        ApiServiceInterface $apiService,
+        LogService $logService
+    ) {
         $this->generalNotificationService = $generalNotificationService;
         $this->apiService = $apiService;
+        $this->logService = $logService;
     }
 
     /**
@@ -71,6 +79,22 @@ class GeneralNotificationController
         $generalNotification = GeneralNotification::create($request->validated());
         $this->apiService->createGeneralNotification($generalNotification);
 
+        /** @var User $loggedInUser */
+        $loggedInUser = Auth::user();
+        $this->logService->log(new GeneralNotificationEvent(
+            actor: $loggedInUser,
+            target: null,
+            data: [
+                'created' => true,
+                'general_notification_id' => $generalNotification->id,
+            ],
+            piiData: [],
+            actionCode: GeneralLogEvent::AC_CREATE,
+            allowedAdminView: false,
+            failed: false,
+            source: config('app.name')
+        ));
+
         return redirect()
             ->route('general-notifications.overview')
             ->with('success', __('Notification created.'));
@@ -93,6 +117,22 @@ class GeneralNotificationController
             $this->apiService->updateGeneralNotification($notification);
         }
 
+        /** @var User $loggedInUser */
+        $loggedInUser = Auth::user();
+        $this->logService->log(new GeneralNotificationEvent(
+            actor: $loggedInUser,
+            target: null,
+            data: [
+                'updated' => true,
+                'general_notification_id' => $notification?->id,
+            ],
+            piiData: [],
+            actionCode: GeneralLogEvent::AC_UPDATE,
+            allowedAdminView: false,
+            failed: false,
+            source: config('app.name')
+        ));
+
         return redirect()
             ->route('general-notifications.overview')
             ->with('success', __('Notification updated.'));
@@ -105,6 +145,22 @@ class GeneralNotificationController
             $this->apiService->updateGeneralNotification($notification);
         }
 
+        /** @var User $loggedInUser */
+        $loggedInUser = Auth::user();
+        $this->logService->log(new GeneralNotificationEvent(
+            actor: $loggedInUser,
+            target: null,
+            data: [
+                'updated' => true,
+                'general_notification_id' => $notification?->id,
+            ],
+            piiData: [],
+            actionCode: GeneralLogEvent::AC_UPDATE,
+            allowedAdminView: false,
+            failed: false,
+            source: config('app.name')
+        ));
+
         return redirect()
             ->route('general-notifications.overview')
             ->with('success', __('Notification updated'));
@@ -112,8 +168,27 @@ class GeneralNotificationController
 
     public function destroy(GeneralNotification $notification): RedirectResponse
     {
+        $oldNotification = $notification;
+
         $this->apiService->deleteGeneralNotification($notification);
         $notification->delete();
+
+        /** @var User $loggedInUser */
+        $loggedInUser = Auth::user();
+        $this->logService->log(new GeneralNotificationEvent(
+            actor: $loggedInUser,
+            target: null,
+            data: [
+                'deleted' => true,
+                'general_notification_id' => $oldNotification->id,
+            ],
+            piiData: [],
+            actionCode: GeneralLogEvent::AC_DELETE,
+            allowedAdminView: false,
+            failed: false,
+            source: config('app.name')
+        ));
+
 
         return redirect()
             ->route('general-notifications.overview')

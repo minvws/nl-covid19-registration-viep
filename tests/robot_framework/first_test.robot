@@ -7,6 +7,7 @@ Library     OTP
 Library     PostgreSQLDB
 Library     Process
 Library     String
+Library     RPA.PDF
 
 Force Tags      CI
 Suite Setup     VIEP Suite Setup
@@ -21,7 +22,7 @@ Suite Teardown  VIEP Suite Teardown
 ...     screening=screening_role
 ...     auditor=auditor_role
 
-${base_url}   localhost:8001
+${base_url}   localhost:8000
 
 * Test Cases *
 Create a notification
@@ -41,17 +42,23 @@ Create a notification
 # Deactivate a notification (still needs to be made visible)
 Deactivate a notification
   [Tags]  notifications
-  Click  css=.ro-icon-on-off
-  debug
+  Click  css=.ro-icon-on-off  
   Get Text   //body  *=  Gedeactiveerd  Error: notificatie niet zichtbaar op de pagina
 
 # Edit a notification
 
 Delete a notification
-    [Tags]  notifications
+    [Tags]  notifications 
     Click  css=.ro-icon-close
-    debug
     Get Text   //body  *=  Geen notificaties gevonden  Error: er zijn ingeschakelde notificaties gevonden
+
+Download and verify pdf after creating brba user
+    [Tags]  nuri
+    When Register BRBA User With Role  norole  user created
+    Then I download and verify the pdf
+    
+
+
 
 | * Test Case *                                     |                              | * role *         |  * html_message *
 | Register viep user with norole                    | Register VIEP User With Role | norole           |  You can not create a user without roles
@@ -73,7 +80,6 @@ Sync HPK code
   ${hpkcode_text}      Get Text      body
   ${hkpcode_count}     Get Count             ${hpkcode_text}  product_name
   Go To                ${base_url}/vaccineBatches
-  debug
   ${vaccinebatches_count}  Get Text  \#vaccine-batches-overview>div.pagination>p>span:nth-child(3)
   Should Be True  ${hkpcode_count}==${vaccinebatches_count}  hpkcode count on hpkcode.nl is ${hkpcode_count}, vaccinebatches_count is ${vaccinebatches_count}, they should be equal
   
@@ -89,7 +95,7 @@ Import HPK csv
 * Keywords *
 VIEP Suite Setup
     Create VIEP Admin User
-    # Connect To Database
+    Connect To Database
     Login With Admin
 
 Create VIEP Admin User
@@ -106,7 +112,7 @@ Create VIEP Admin User
     Set Suite Variable   ${otp_code}  ${otp_code[0]}
 
 Login With Admin
-    New Browser     chromium    headless=${headless}     args=["--ignore-certificate-errors"]
+    New Browser     firefox    headless=${headless}     args=["--ignore-certificate-errors"]
     New Page    ${base_url}
     Fill Text   id=email        admin@email.com
     Fill Text   id=password     admin
@@ -133,7 +139,6 @@ Connect To Database
     # Connect To Postgresql   ci_db_test  postgres  postgres  ${DB_HOST_LINE.split("=")[1]}  dbport=${DB_PORT_LINE.split("=")[1]}
     Connect To Postgresql   viep_db  postgres  postgres  ${DB_HOST_LINE.split("=")[1]}  dbport=${DB_PORT_LINE.split("=")[1]}
 
-
 Register VIEP User With Role
     [Arguments]  ${role}  ${html_message}=Nieuwe gebruiker aangemaakt  ${user_email}=default@example.com
     Go To  ${base_url}/users/viep/create
@@ -158,7 +163,8 @@ Register BRBA User With Role
     [Arguments]  ${role}  ${html_message}=Nieuwe gebruiker aangemaakt  ${user_email}=default@example.com
     Go To  ${base_url}/users/brba/create
         IF  "${user_email}"=="default@example.com"  
-      ${user_email}   Set Variable  ${role}@example.com
+      ${random_number}    Generate random string    4    0123456789  
+      ${user_email}   Set Variable  ${role}${random_number}@example.com
     END  
     Fill text  id=name      ${role}
     Fill text  id=email     ${user_email}
@@ -171,6 +177,30 @@ Register BRBA User With Role
     IF  "${role}"!="norole"
         Click      id=${role_ids["${role}"]}
     END
+    Fill text  id=create-remark  some comment
     Click      "Verzenden" 
-    debug
-    Get Text   //body  *=  ${html_message}  Geen correcte melding gevonden na aanmaken van nieuwe gebruiker met rol: ${role}
+    Get Text   //body  *=    ${html_message}  Geen correcte melding gevonden na aanmaken van nieuwe gebruiker met rol: ${role}
+    Get Text   //body  *=    Name
+    Get Text   //body  *=    Email
+    Get Text   //body  *=    Initial password
+    Get Text   //body  *=    QR Code
+    Get Text   //body  *=    2 factor herstelcodes
+    Get Text   //body  *=    Print Document
+    Get Text   //body  *=    Download PDF
+
+I download and verify the pdf    
+    ${pdf_location}     Set Variable    ${OUTPUT DIR}/bewijs.pdf
+    ${dl_promise}       Promise To Wait For Download    ${pdf_location}
+    Click               .ro-icon-download
+    ${file_obj}         Wait For        ${dl_promise}
+    ${message}          Evaluate        "\\033[31mFailed to download the pdf!\\033[0m"
+    File Should Exist   ${pdf_location}     ${message}, no .pdf found on location: ${pdf_location}
+    ${pdf_string}       Get Text From PDF   ${pdf_location}
+    ${pdf_string}       Evaluate   " ".join($pdf_string.values())
+    Should Contain      ${pdf_string}       Pagina 3/3
+    Should Contain      ${pdf_string}       Nederland
+    Should Contain      ${pdf_string}       Scan deze QR-code in een authenticator app
+    Should Contain      ${pdf_string}       Email
+    Should Contain      ${pdf_string}       Wachtwoord
+    ${MATCHES}   Get Regexp Matches      ${pdf_string}       4251-[A-Za-z0-9]+                                
+    Should Not Be Empty  ${MATCHES[0]}     No amp code found in print document!

@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\Access\Authorizable;
+use MinVWS\Logging\Laravel\Contracts\LoggableUser;
 
 /**
  * App\Models\User
@@ -41,6 +42,7 @@ use Illuminate\Foundation\Auth\Access\Authorizable;
  * @property string|null $uuid
  * @property array|null $address
  * @property BrbaCredential|null $credentials
+ * @property string|null $agbcode
  * @property string|null $ampcode
  * @property string|null $admin_created_by
  * @property string|null $authorized_until
@@ -52,6 +54,9 @@ use Illuminate\Foundation\Auth\Access\Authorizable;
  * @property-read \Illuminate\Database\Eloquent\Collection|GeneralNotification[] $generalNotifications
  * @property-read \Illuminate\Database\Eloquent\Collection|User[] $users
  * @property-read int|null $users_count
+ * @property-read int|null $general_notifications_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\History[] $histories
+ * @property-read int|null $histories_count
  * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder|User newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|User newQuery()
@@ -60,6 +65,7 @@ use Illuminate\Foundation\Auth\Access\Authorizable;
  * @method static \Illuminate\Database\Eloquent\Builder|User whereActive($value)
  * @method static \Illuminate\Database\Eloquent\Builder|User whereAddress($value)
  * @method static \Illuminate\Database\Eloquent\Builder|User whereAdminCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|User whereAgbcode($value)
  * @method static \Illuminate\Database\Eloquent\Builder|User whereAmpcode($value)
  * @method static \Illuminate\Database\Eloquent\Builder|User whereAuthorizedUntil($value)
  * @method static \Illuminate\Database\Eloquent\Builder|User whereCreatedAt($value)
@@ -80,15 +86,14 @@ use Illuminate\Foundation\Auth\Access\Authorizable;
  * @method static \Illuminate\Database\Eloquent\Builder|User whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|User whereUuid($value)
  * @mixin \Eloquent
- * @property string|null $agbcode
- * @method static \Illuminate\Database\Eloquent\Builder|User whereAgbcode($value)
  */
 class User extends AbstractUser implements
     AuthenticatableContract,
     AuthorizableContract,
     CanResetPasswordContract,
     HasAmpCode,
-    HasPasswordField
+    HasPasswordField,
+    LoggableUser
 {
     use Authenticatable;
     use Authorizable;

@@ -38,6 +38,7 @@ use Kyslik\ColumnSortable\Sortable;
  * @property-read string $readable_notification_class
  * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\User[] $users
  * @property-read int|null $users_count
+ * @property-read \App\Models\User $createdBy
  * @method static Builder|GeneralNotification current(?\Illuminate\Support\Carbon $carbon = null)
  * @method static Builder|GeneralNotification disabled()
  * @method static Builder|GeneralNotification enabled()
@@ -60,6 +61,10 @@ use Kyslik\ColumnSortable\Sortable;
  * @method static Builder|GeneralNotification whereTitle($value)
  * @method static Builder|GeneralNotification whereUpdatedAt($value)
  * @method static Builder|GeneralNotification whereDeletedAt($value)
+ * @method static Builder|GeneralNotification sortable($defaultParameters = null)
+ * @method static \Illuminate\Database\Query\Builder|GeneralNotification onlyTrashed()
+ * @method static \Illuminate\Database\Query\Builder|GeneralNotification withTrashed()
+ * @method static \Illuminate\Database\Query\Builder|GeneralNotification withoutTrashed()
  * @mixin \Eloquent
  */
 class GeneralNotification extends Model

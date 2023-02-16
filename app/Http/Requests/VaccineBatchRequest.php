@@ -11,11 +11,11 @@ class VaccineBatchRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'hpk_code' => ['required', 'string'],
-            'product_name' => ['required', 'string'],
-            'lot_number' => ['required', 'string'],
-            'entry_date' => ['required', 'string'],
-            'expiration_date' => ['required', 'string'],
+            'hpk_code' => ['required', 'string', 'max:255'],
+            'product_name' => ['required', 'string', 'max:255'],
+            'lot_number' => ['required', 'string', 'max:255'],
+            'entry_date' => ['required', 'string', 'max:255'],
+            'expiration_date' => ['required', 'string', 'max:255'],
         ];
     }
 

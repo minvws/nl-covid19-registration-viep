@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Services\ApiService;
+use App\Services\Api\ApiService;
 use Illuminate\Console\Command;
 
 class ResetApiCache extends Command

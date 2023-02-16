@@ -11,7 +11,7 @@ class ViepUserAccountRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'account.name' => ['required', 'string'],
+            'account.name' => ['required', 'string', 'max:255'],
         ];
     }
 }

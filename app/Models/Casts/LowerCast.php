@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @author jthijssen@noxlogic.nl
  *
- * @template-implements CastsAttributes<string, string>
+ * @psalm-suppress MissingTemplateParam
  */
 class LowerCast implements CastsAttributes
 {

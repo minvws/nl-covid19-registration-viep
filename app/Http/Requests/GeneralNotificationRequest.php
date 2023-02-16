@@ -22,6 +22,7 @@ class GeneralNotificationRequest extends FormRequest
             'title' => [
                 'required',
                 'string',
+                'max:255'
             ],
             'description' => [
                 'required',

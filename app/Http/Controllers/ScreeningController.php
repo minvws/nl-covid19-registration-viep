@@ -4,22 +4,28 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\LogEvents\ScreeningFlowEvent;
 use App\Models\Screening;
-use App\Services\ApiService;
+use App\Models\User;
+use App\Services\Api\ApiServiceInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use MinVWS\Crypto\Laravel\Exceptions\CryptoException;
 use MinVWS\Crypto\Laravel\Factory;
+use MinVWS\Logging\Laravel\Events\Logging\GeneralLogEvent;
+use MinVWS\Logging\Laravel\LogService;
 
 class ScreeningController extends BaseController
 {
-    protected ApiService $apiService;
+    protected ApiServiceInterface $apiService;
+    protected LogService $logService;
 
-    public function __construct(ApiService $apiService)
+    public function __construct(ApiServiceInterface $apiService, LogService $logService)
     {
         $this->apiService = $apiService;
+        $this->logService = $logService;
     }
 
     /**
@@ -69,13 +75,13 @@ class ScreeningController extends BaseController
 
     /**
      * @param Request $request
-     * @param int $id
+     * @param string $id
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function update(Request $request, int $id)
+    public function update(Request $request, string $id)
     {
         /** @var Screening $screening */
-        $screening = Screening::findOrFail($id);
+        $screening = Screening::findOrFail((int)$id);
 
         if ($request->has('check_update')) {
             $this->updateFieldChecks($request, $screening);
@@ -93,12 +99,12 @@ class ScreeningController extends BaseController
 
     /**
      * @param Request $request
-     * @param int $id
+     * @param string $id
      * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
      */
-    public function view(Request $request, int $id)
+    public function view(Request $request, string $id)
     {
-        $screen = Screening::findOrFail($id);
+        $screen = Screening::findOrFail((int)$id);
 
         switch ($screen->status) {
             default:
@@ -182,6 +188,24 @@ class ScreeningController extends BaseController
 
         if (! $newState || ! $screening->isValidStateTransform($newState)) {
             $request->session()->flash('error', 'You cannot move the screening to this state');
+
+            /** @var User $loggedInUser */
+            $loggedInUser = Auth::user();
+            $this->logService->log(new ScreeningFlowEvent(
+                actor: $loggedInUser,
+                target: null,
+                data: [
+                    'screening_id' => $screening->id,
+                    'old_state' => $oldState,
+                    'new_state' => $newState,
+                ],
+                piiData: [],
+                actionCode: GeneralLogEvent::AC_UPDATE,
+                allowedAdminView: false,
+                failed: true,
+                source: config('app.name')
+            ));
+
             return;
         }
 
@@ -194,8 +218,31 @@ class ScreeningController extends BaseController
             return;
         }
 
+        if ($newState === Screening::APPROVED || $newState === Screening::REJECTED) {
+            $screening->removeKvkInfo();
+        } else {
+            $screening->addKvkInfo();
+        }
+
         $screening->status = $newState;
         $screening->save();
+
+        /** @var User $loggedInUser */
+        $loggedInUser = Auth::user();
+        $this->logService->log(new ScreeningFlowEvent(
+            actor: $loggedInUser,
+            target: null,
+            data: [
+                'screening_id' => $screening->id,
+                'old_state' => $oldState,
+                'new_state' => $newState,
+            ],
+            piiData: [],
+            actionCode: GeneralLogEvent::AC_UPDATE,
+            allowedAdminView: false,
+            failed: false,
+            source: config('app.name')
+        ));
 
         $screening->histories()->create([
             'user_id' => Auth::user()->id ?? null,

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Requests\OrganisationEditRequest;
-use App\Services\ApiService;
+use App\Models\User;
+use App\Services\Api\ApiServiceInterface;
+use Auth;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
@@ -13,15 +15,21 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Session;
+use MinVWS\Logging\Laravel\Events\Logging\GeneralLogEvent;
+use MinVWS\Logging\Laravel\Events\Logging\OrganisationChangeLogEvent;
+use MinVWS\Logging\Laravel\Events\Logging\OrganisationCreatedLogEvent;
+use MinVWS\Logging\Laravel\LogService;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class BrbaOrganisationController extends BaseController
 {
-    protected ApiService $apiService;
+    protected ApiServiceInterface $apiService;
+    protected LogService $logService;
 
-    public function __construct(ApiService $apiService)
+    public function __construct(ApiServiceInterface $apiService, LogService $logService)
     {
         $this->apiService = $apiService;
+        $this->logService = $logService;
     }
 
     /**
@@ -80,13 +88,34 @@ class BrbaOrganisationController extends BaseController
      */
     public function create(OrganisationEditRequest $request)
     {
+        $result = true;
+
         if ($this->apiService->createOrganisation($request->get('agb_code'), $request->get('name'))) {
             Session::flash('message', 'Created organisation');
             Session::flash('class', 'confirmation');
         } else {
             Session::flash('message', 'An error occurred while creating organisation');
             Session::flash('class', 'error');
+
+            $result = false;
         }
+
+        /** @var User $loggedInUser */
+        $loggedInUser = Auth::user();
+        $this->logService->log(new OrganisationCreatedLogEvent(
+            actor: $loggedInUser,
+            target: null,
+            data: [],
+            piiData: [
+                'name' => $request->get('name'),
+                'agb_code' => $request->get('agb_code'),
+            ],
+            actionCode: GeneralLogEvent::AC_CREATE,
+            allowedAdminView: false,
+            failed: !$result,
+            source: config('app.name')
+        ));
+
 
         return redirect()->route('brba.organisation.overview');
     }
@@ -97,13 +126,34 @@ class BrbaOrganisationController extends BaseController
      */
     public function update(OrganisationEditRequest $request, string $id)
     {
+        $result = true;
         if ($this->apiService->updateOrganisation($id, $request->get('agb_code'), $request->get('name'))) {
             Session::flash('message', 'Updated organisation');
             Session::flash('class', 'confirmation');
         } else {
             Session::flash('message', 'An error occurred while updating organisation');
             Session::flash('class', 'error');
+
+            $result = false;
         }
+
+        /** @var User $loggedInUser */
+        $loggedInUser = Auth::user();
+        $this->logService->log(new OrganisationChangeLogEvent(
+            actor: $loggedInUser,
+            target: null,
+            data: [
+                'organisation_id' => $id,
+            ],
+            piiData: [
+                'name' => $request->get('name'),
+                'agb_code' => $request->get('agb_code'),
+            ],
+            actionCode: GeneralLogEvent::AC_UPDATE,
+            allowedAdminView: false,
+            failed: !$result,
+            source: config('app.name')
+        ));
 
         return redirect()->route('brba.organisation.overview');
     }

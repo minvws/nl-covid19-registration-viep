@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Requests\VaccineBatchRequest;
-use App\Services\ApiService;
+use App\Models\History;
+use App\Services\Api\ApiServiceInterface;
 use App\Services\HpkCodeService;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -16,11 +17,11 @@ use Illuminate\Support\Facades\Session;
 
 class VaccineBatchController extends BaseController
 {
-    protected ApiService $apiService;
+    protected ApiServiceInterface $apiService;
     protected HpkCodeService $hpkCodeService;
 
     public function __construct(
-        ApiService $apiService,
+        ApiServiceInterface $apiService,
         HpkCodeService $hpkCodeService,
     ) {
         $this->apiService = $apiService;
@@ -88,9 +89,12 @@ class VaccineBatchController extends BaseController
         $pagelength = $request->get('pagelength', 50);
         $hpkCodes = $hpkCodes->sortBy('is_synchronised')->paginate((int)$pagelength);
 
+        $histories = History::where('historable_type', 'App\Models\VaccineBatch')->get();
+
         return view('vaccine-batches.overview')
             ->with([
                 'hpkCodes' => $hpkCodes,
+                'histories' => $histories,
                 'apiError' => $apiError ?? false,
                 'hpkCodeApiError' => $hpkCodeApiError ?? false,
             ]);
@@ -120,6 +124,16 @@ class VaccineBatchController extends BaseController
                 $result = $this->apiService->createVaccineBatch($hpkCode);
                 if ($result) {
                     $succeeded->push($hpkCode);
+
+                    $history = History::create([
+                        'user_id' => auth()->user()->id ?? null,
+                        'action' => 'Vaccine batch ('
+                            . data_get($postedHpkCode, 'lot_number') . ','
+                            . data_get($postedHpkCode, 'hpk_code') . ') synchronized',
+                        'remark' => $request->get('remark')
+                    ]);
+                    $history->historable_type = 'App\Models\VaccineBatch';
+                    $history->save();
                 } else {
                     $failed->push($hpkCode);
                 }
@@ -224,6 +238,16 @@ class VaccineBatchController extends BaseController
 
                     if ($result) {
                         $succeeded->push($vaccineBatch);
+
+                        $history = History::create([
+                            'user_id' => auth()->user()->id ?? null,
+                            'action' => 'Vaccine batch ('
+                                . data_get($vaccineBatch, 'hpk_code') . ','
+                                . data_get($vaccineBatch, 'lot_number') . ') created (CSV import)',
+                            'remark' => $request->get('remark')
+                        ]);
+                        $history->historable_type = 'App\Models\VaccineBatch';
+                        $history->save();
                     } else {
                         $failed->push($vaccineBatch);
                     }

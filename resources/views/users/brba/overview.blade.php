@@ -32,6 +32,7 @@
                     <th scope="col" nowrap> @sortablelink('name', __('Name')) </th>
                     <th scope="col" nowrap> @sortablelink('email', __('E-mail')) </th>
                     <th scope="col">{{__('AGB code')}}</th>
+                    <th scope="col">{{__('Organisation')}}</th>
                     <th scope="col">{{__('Roles')}}</th>
                     <th scope="col">{{__('Action')}}</th>
                   </tr>
@@ -49,6 +50,7 @@
                     </td>
                     <td>{{ $user->email }}</td>
                     <td>{{ $user->agbcode }}</td>
+                    <td>{{ optional($user->organisation)->label }}</td>
                     <td>
                         @foreach ($user->roles as $role)
                             <span>{{ $role }}</span>

@@ -13,11 +13,13 @@ class BrbaUserUpdateRequest extends FormRequest
         return [
             'name' => [
                 'required',
-                'string'
+                'string',
+                'max:255'
             ],
             'agbcode' => [
                 'nullable',
-                'string'
+                'string',
+                'max:255'
             ],
         ];
     }

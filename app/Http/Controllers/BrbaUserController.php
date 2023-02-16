@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\UserException;
 use App\Http\Requests\BrbaUserAddressRequest;
 use App\Http\Requests\BrbaUserRequest;
 use App\Http\Requests\BrbaUserRolesRequest;
 use App\Http\Requests\BrbaUserUpdateRequest;
 use App\Models\BrbaUser;
-use App\Services\ApiService;
+use App\Models\User;
+use App\Services\Api\ApiServiceInterface;
 use App\Services\SftpUploadService;
 use App\Services\UserGeneratorService;
 use App\Services\UserService;
+use Auth;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
@@ -21,21 +24,29 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Session;
+use MinVWS\Logging\Laravel\Events\Logging\AccountChangeLogEvent;
+use MinVWS\Logging\Laravel\Events\Logging\ActivateAccountLogEvent;
+use MinVWS\Logging\Laravel\Events\Logging\GeneralLogEvent;
+use MinVWS\Logging\Laravel\Events\Logging\ResetCredentialsLogEvent;
+use MinVWS\Logging\Laravel\LogService;
 
 class BrbaUserController extends BaseController
 {
     protected SftpUploadService $sftpUploadService;
-    protected ApiService $apiService;
+    protected ApiServiceInterface $apiService;
     protected UserService $userService;
+    protected LogService $logService;
 
     public function __construct(
         SftpUploadService $sftpUploadService,
-        ApiService $apiService,
-        UserService $userService
+        ApiServiceInterface $apiService,
+        UserService $userService,
+        LogService $logService
     ) {
         $this->sftpUploadService = $sftpUploadService;
         $this->apiService = $apiService;
         $this->userService = $userService;
+        $this->logService = $logService;
     }
 
     /**
@@ -132,7 +143,10 @@ class BrbaUserController extends BaseController
 
     public function address(BrbaUserAddressRequest $request, string $id): RedirectResponse
     {
-        $user = $this->userService->updateAddress($id, $request->get('address'));
+        /** @var BrbaUser $user */
+        $user = BrbaUser::findOrFail($id);
+
+        $this->userService->updateAddress($user->email, $request->get('address'));
 
         $user->histories()->create([
             'user_id' => auth()->user()->id ?? null,
@@ -140,21 +154,22 @@ class BrbaUserController extends BaseController
             'remark' => $request->get('remark'),
         ]);
 
-//        /** @var User $loggedInUser */
-//        $loggedInUser = Auth::user();
-//        $this->logService->log(new AccountChangeLogEvent(
-//            $loggedInUser,
-//            $user,
-//            [
-//                'user_id' => $user->id,
-//                'address_changed' => 1,
-//            ],
-//            [],
-//            GeneralLogEvent::AC_UPDATE,
-//            false,
-//            false,
-//            config('app.name')
-//        ));
+        /** @var User $loggedInUser */
+        $loggedInUser = Auth::user();
+        $this->logService->log(new AccountChangeLogEvent(
+            actor: $loggedInUser,
+            target: $user,
+            data: [
+                'type' => 'brba',
+                'user_id' => $user->id,
+            ],
+            piiData: [],
+            actionCode: GeneralLogEvent::AC_UPDATE,
+            allowedAdminView: false,
+            failed: false,
+            source: config('app.name'),
+            eventCode: AccountChangeLogEvent::EVENTCODE_ADDRESS
+        ));
 
         Session::flash('message', __('Location modified'));
         Session::flash('class', 'confirmation');
@@ -164,6 +179,7 @@ class BrbaUserController extends BaseController
 
     public function activate(Request $request, string $id): RedirectResponse
     {
+        /** @var User $user */
         $user = BrbaUser::findOrFail($id);
 
         $this->userService->activateUser($user->email);
@@ -174,22 +190,22 @@ class BrbaUserController extends BaseController
             'remark' => $request->get('remark'),
         ]);
 
-//        /** @var User $loggedInUser */
-//        $loggedInUser = Auth::user();
-//        $this->logService->log(new ActivateAccountLogEvent(
-//            $loggedInUser,
-//            $user,
-//            [
-//                'user_id' => $user->id,
-//                'active' => 1,
-//                'table' => (new $this->userClass())->getTable(),
-//            ],
-//            [],
-//            GeneralLogEvent::AC_UPDATE,
-//            false,
-//            false,
-//            config('app.name')
-//        ));
+        /** @var User $loggedInUser */
+        $loggedInUser = Auth::user();
+        $this->logService->log(new ActivateAccountLogEvent(
+            actor: $loggedInUser,
+            target: $user,
+            data: [
+                'user_id' => $user->id,
+                'active' => 1,
+                'type' => 'brba',
+            ],
+            piiData: [],
+            actionCode: GeneralLogEvent::AC_UPDATE,
+            allowedAdminView: false,
+            failed: false,
+            source: config('app.name')
+        ));
 
         Session::flash('message', __('User activated'));
         Session::flash('class', 'confirmation');
@@ -202,6 +218,7 @@ class BrbaUserController extends BaseController
      */
     public function deactivate(Request $request, string $id): RedirectResponse
     {
+        /** @var User $user */
         $user = BrbaUser::findOrFail($id);
 
         $this->userService->deactivateUser($user->email);
@@ -211,6 +228,23 @@ class BrbaUserController extends BaseController
             'action' => 'BRBA user deactivated',
             'remark' => $request->get('remark'),
         ]);
+
+        /** @var User $loggedInUser */
+        $loggedInUser = Auth::user();
+        $this->logService->log(new ActivateAccountLogEvent(
+            actor: $loggedInUser,
+            target: $user,
+            data: [
+                'user_id' => $user->id,
+                'active' => 0,
+                'type' => 'brba',
+            ],
+            piiData: [],
+            actionCode: GeneralLogEvent::AC_UPDATE,
+            allowedAdminView: false,
+            failed: false,
+            source: config('app.name')
+        ));
 
         Session::flash('message', __('User deactivated'));
         Session::flash('class', 'confirmation');
@@ -236,7 +270,6 @@ class BrbaUserController extends BaseController
 
         // Reload user from DB, as 2fa might have changed
         $user = $user->fresh();
-
         if ($user) {
             $user->histories()->create([
                 'user_id' => auth()->user()->id ?? null,
@@ -245,6 +278,8 @@ class BrbaUserController extends BaseController
             ]);
         }
 
+        /** @var User $user */
+
         if ($request->request->getBoolean('upload_amp', false)) {
             Session::flash('message', __('Login credentials have been reset and have been uploaded to AMP'));
         } else {
@@ -252,21 +287,24 @@ class BrbaUserController extends BaseController
         }
         Session::flash('class', 'confirmation');
 
-//        /** @var User $loggedInUser */
-//        $loggedInUser = Auth::user();
-//        $this->logService->log(new ResetCredentialsLogEvent(
-//            $loggedInUser,
-//            $user,
-//            [
-//                'user_id' => $user->id,
-//                'table' => (new $this->userClass())->getTable()
-//            ],
-//            [],
-//            GeneralLogEvent::AC_UPDATE,
-//            false,
-//            false,
-//            config('app.name')
-//        ));
+        /** @var User $loggedInUser */
+        $loggedInUser = Auth::user();
+        $this->logService->log(new ResetCredentialsLogEvent(
+            actor: $loggedInUser,
+            target: $user,
+            data: [
+                'user_id' => $user->id,
+                'type' => 'brba',
+                'password_reset' => $request->request->getBoolean('change_pwd', false),
+                '2fa_reset' => $request->request->getBoolean('change_2fa', false),
+                'upload_to_amp' => $request->request->getBoolean('upload_amp', false)
+            ],
+            piiData: [],
+            actionCode: GeneralLogEvent::AC_UPDATE,
+            allowedAdminView: false,
+            failed: false,
+            source: config('app.name')
+        ));
 
         return view('users.brba.created')
             ->with('user', $user)
@@ -276,6 +314,7 @@ class BrbaUserController extends BaseController
 
     public function roles(BrbaUserRolesRequest $request, string $id): RedirectResponse
     {
+        /** @var User $user */
         $user = BrbaUser::findOrFail($id);
 
         $this->userService->updateRoles($user->email, $request->get('roles'));
@@ -289,28 +328,30 @@ class BrbaUserController extends BaseController
         Session::flash('message', __('Modified user'));
         Session::flash('class', 'confirmation');
 
-//        /** @var User $loggedInUser */
-//        $loggedInUser = Auth::user();
-//        $this->logService->log(new AccountChangeLogEvent(
-//            $loggedInUser,
-//            $user,
-//            [
-//                'user_id' => $user->id,
-//                'roles' => $user->roles,
-//                'table' => (new $this->userClass())->getTable(),
-//            ],
-//            [],
-//            GeneralLogEvent::AC_UPDATE,
-//            false,
-//            false,
-//            config('app.name')
-//        ));
+        /** @var User $loggedInUser */
+        $loggedInUser = Auth::user();
+        $this->logService->log(new AccountChangeLogEvent(
+            actor: $loggedInUser,
+            target: $user,
+            data: [
+                'user_id' => $user->id,
+                'roles' => $user->roles,
+                'type' => 'brba',
+            ],
+            piiData: [],
+            actionCode: GeneralLogEvent::AC_UPDATE,
+            allowedAdminView: false,
+            failed: false,
+            source: config('app.name'),
+            eventCode: AccountChangeLogEvent::EVENTCODE_ROLES
+        ));
 
         return back()->withInput();
     }
 
     public function account(BrbaUserUpdateRequest $request, string $id): RedirectResponse
     {
+        /** @var User $user */
         $user = BrbaUser::findOrFail($id);
 
         $this->userService->updateAccount($user->email, $request->get('name'), $request->get('agbcode'));
@@ -324,132 +365,149 @@ class BrbaUserController extends BaseController
         Session::flash('message', __('Modified user'));
         Session::flash('class', 'confirmation');
 
-//        /** @var User $loggedInUser */
-//        $loggedInUser = Auth::user();
-//        $this->logService->log(new AccountChangeLogEvent(
-//            $loggedInUser,
-//            $user,
-//            [
-//                'user_id' => $user->id,
-//                'roles' => $user->roles,
-//                'table' => (new $this->userClass())->getTable(),
-//            ],
-//            [],
-//            GeneralLogEvent::AC_UPDATE,
-//            false,
-//            false,
-//            config('app.name')
-//        ));
+        /** @var User $loggedInUser */
+        $loggedInUser = Auth::user();
+        $this->logService->log(new AccountChangeLogEvent(
+            actor: $loggedInUser,
+            target: $user,
+            data: [
+                'user_id' => $user->id,
+                'roles' => $user->roles,
+                'type' => 'brba',
+            ],
+            piiData: [
+                'name' => $user->name,
+                'agb_code' => $user->agbcode,
+            ],
+            actionCode: GeneralLogEvent::AC_UPDATE,
+            allowedAdminView: false,
+            failed: false,
+            source: config('app.name'),
+            eventCode: AccountChangeLogEvent::EVENTCODE_USERDATA
+        ));
 
         return back()->withInput();
     }
 
     /**
-     * @param Request $request
-     *
-     * @return Application|Factory|View|\Illuminate\Http\RedirectResponse
-     * @throws \GuzzleHttp\Exception\GuzzleException
-     * @throws \JsonException
+     * @return Application|Factory|View
      */
-    public function importCsv(Request $request, UserGeneratorService $userGeneratorService)
+    public function importCsv()
     {
-        if ($request->hasFile('file')) {
-            /** @var resource $csvFile */
-            $csvFile = fopen($request->file->getRealPath(), 'r');
+        return view('users.brba.import-csv');
+    }
 
-            $csvUsers = [];
-            $validationErrors  = [];
-            $lineNumber = 0;
-            while (($csvUser = fgetcsv($csvFile, 0, ';')) !== false) {
-                // Set the correct keys
-                $keyMap = ['email', 'name', 'location', 'street', 'housenr', 'zipcode', 'city', 'country', 'phone'];
-                $csvUser = array_combine($keyMap, $csvUser);
-                $csvUser['address'] = [
-                    'location' => $csvUser['location'] ?? '',
-                    'street' => $csvUser['street'] ?? '',
-                    'housenr' => $csvUser['housenr'] ?? '',
-                    'zipcode' => $csvUser['zipcode'] ?? '',
-                    'city' => $csvUser['city'] ?? '',
-                    'country' => $csvUser['country'] ?? '',
-                    'phone' => $csvUser['phone'] ?? '',
-                ];
+    /**
+     * @param Request              $request
+     * @param UserGeneratorService $userGeneratorService
+     *
+     * @return RedirectResponse
+     * @throws \PragmaRX\Google2FA\Exceptions\IncompatibleWithGoogleAuthenticatorException
+     * @throws \PragmaRX\Google2FA\Exceptions\InvalidCharactersException
+     * @throws \PragmaRX\Google2FA\Exceptions\SecretKeyTooShortException
+     * @throws \Throwable
+     */
+    public function storeCsv(Request $request, UserGeneratorService $userGeneratorService)
+    {
+        if (!$request->hasFile('file')) {
+            return back()->withErrors([__('File upload unsuccessful')], 'fileUpload');
+        }
+        /** @var resource $csvFile */
+        $csvFile = fopen($request->file->getRealPath(), 'r');
 
-                $csvUserErrors = \Validator::make(
-                    $csvUser,
-                    (new BrbaUserRequest())->rules() + (new BrbaUserAddressRequest())->rules(),
-                    (new BrbaUserRequest())->messages() + (new BrbaUserAddressRequest())->messages(),
-                    (new BrbaUserRequest())->attributes() + (new BrbaUserAddressRequest())->attributes()
-                )->errors();
+        $csvUsers = [];
+        $validationErrors  = [];
+        $lineNumber = 0;
+        while (($csvUser = fgetcsv($csvFile, 0, ';')) !== false) {
+            // Set the correct keys
+            $keyMap = ['email', 'name', 'location', 'street', 'housenr', 'zipcode', 'city', 'country', 'phone'];
+            $csvUser = array_combine($keyMap, $csvUser);
+            $csvUser['address'] = [
+                'location' => $csvUser['location'] ?? '',
+                'street' => $csvUser['street'] ?? '',
+                'housenr' => $csvUser['housenr'] ?? '',
+                'zipcode' => $csvUser['zipcode'] ?? '',
+                'city' => $csvUser['city'] ?? '',
+                'country' => $csvUser['country'] ?? '',
+                'phone' => $csvUser['phone'] ?? '',
+            ];
 
-                if ($csvUserErrors->any()) {
-                    $validationErrors[$lineNumber] = $csvUserErrors->all();
-                } else {
-                    // Push user to array to save later
-                    $csvUsers[] = $csvUser;
-                }
+            $csvUserErrors = \Validator::make(
+                $csvUser,
+                (new BrbaUserRequest())->rules() + (new BrbaUserAddressRequest())->rules(),
+                (new BrbaUserRequest())->messages() + (new BrbaUserAddressRequest())->messages(),
+                (new BrbaUserRequest())->attributes() + (new BrbaUserAddressRequest())->attributes()
+            )->errors();
 
-                $lineNumber++;
-            }
-            fclose($csvFile);
-
-            if (!$validationErrors) {
-                /** @var Collection $succeeded */
-                $succeeded = collect([]);
-                /** @var Collection $failed */
-                $failed = collect([]);
-
-                foreach ($csvUsers as $csvUser) {
-                    try {
-                        [$user] = $userGeneratorService->createNewUser(
-                            BrbaUser::class,
-                            $csvUser['email'],
-                            $csvUser['name'],
-                            $csvUser['address'],
-                            [],
-                            false
-                        );
-
-                        $user->histories()->create([
-                            'user_id' => auth()->user()->id ?? null,
-                            'action' => 'BRBA user created (CSV import)',
-                            'remark' => $request->get('remark')
-                        ]);
-                        $userCreated = true;
-                    } catch (\GuzzleHttp\Exception\GuzzleException) {
-                        $userCreated = false;
-                    }
-
-                    if ($userCreated) {
-                        $succeeded->push($csvUser);
-                    } else {
-                        $failed->push($csvUser);
-                    }
-                }
-
-                if ($succeeded->count()) {
-                    Session::flash('message', __('New BRBA user(s) created'));
-                }
-                if ($failed->count()) {
-                    Session::flash('message', __('Error creating BRBA user(s)'));
-                    Session::flash('class', 'error');
-                }
-                if ($succeeded->count() && $failed->count()) {
-                    Session::flash(
-                        'message',
-                        __('Succeeded: :succeededCount BRBA user(s). Failed: :failedCount BRBA user(s).', [
-                            'succeededCount' => $succeeded->count(),
-                            'failedCount'    => $failed->count(),
-                        ])
-                    );
-                    Session::flash('class', 'warning');
-                }
-
-                return back();
+            if ($csvUserErrors->any()) {
+                $validationErrors[$lineNumber] = $csvUserErrors->all();
             } else {
-                return back()->withErrors($validationErrors, 'importValidation');
+                // Push user to array to save later
+                $csvUsers[] = $csvUser;
+            }
+
+            $lineNumber++;
+        }
+        fclose($csvFile);
+
+        if ($validationErrors) {
+            return back()->withErrors($validationErrors, 'importValidation');
+        }
+
+        /** @var Collection $succeeded */
+        $succeeded = collect([]);
+        /** @var Collection $failed */
+        $failed = collect([]);
+
+        foreach ($csvUsers as $csvUser) {
+            try {
+                [$user] = $userGeneratorService->createNewUser(
+                    BrbaUser::class,
+                    $csvUser['email'],
+                    $csvUser['name'],
+                    $csvUser['address'],
+                    [],
+                    false
+                );
+
+                $user->histories()->create([
+                    'user_id' => auth()->user()->id ?? null,
+                    'action' => 'BRBA user created (CSV import)',
+                    'remark' => $request->get('remark')
+                ]);
+                $userCreated = true;
+            } catch (\GuzzleHttp\Exception\GuzzleException) {
+                $userCreated = false;
+            } catch (UserException $e) {
+                $userCreated = false;
+            }
+
+            if ($userCreated) {
+                $succeeded->push($csvUser);
+            } else {
+                $failed->push($csvUser);
             }
         }
-        return view('users.brba.import-csv');
+
+        if ($succeeded->count()) {
+            Session::flash('message', __('New BRBA user(s) created'));
+        }
+        if ($failed->count()) {
+            Session::flash('message', __('Error creating BRBA user(s)'));
+            Session::flash('class', 'error');
+        }
+        if ($succeeded->count() && $failed->count()) {
+            Session::flash(
+                'message',
+                __('Succeeded: :succeededCount BRBA user(s). Failed: :failedCount BRBA user(s).', [
+                    'succeededCount' => $succeeded->count(),
+                    'failedCount'    => $failed->count(),
+                ])
+            );
+            Session::flash('class', 'warning');
+        }
+
+        return back();
     }
 
     public function addSearchFilter(Builder $builder, string $filter): Builder

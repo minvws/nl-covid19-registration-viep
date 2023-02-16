@@ -75,12 +75,42 @@
                                 @endforeach
                             </tbody>
                         </table>
+
+                        <fieldset>
+                            <div>
+                                <label for="remark">{{__('Remark')}}</label>
+                                <textarea id="remark" name="remark" placeholder="@lang('Please enter reason for :action. E.G. Ticket #', ['action' => 'synchronizing vaccine batch'])"></textarea>
+                            </div>
+                        </fieldset>
+
                         <button id="synchronize" type="submit" disabled>{{__('Synchronize')}}</button>
                     </form>
                 </div>
 
                 {!! $hpkCodes->appends(\Request::except('page'))->render() !!}
             @endif
+
+            <table>
+                <caption>@lang('History'):</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@lang('By')</th>
+                        <th scope="col">@lang('Date/Time'):</th>
+                        <th scope="col">@lang('Action')</th>
+                        <th scope="col">@lang('Remark')</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($histories->reverse() as $history)
+                        <tr>
+                            <td>{{$history->user->email }}</td>
+                            <td>{{$history->created_at }}</td>
+                            <td>{{$history->action }}</td>
+                            <td>{!! nl2br($history->remark) !!}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
         </div>
     </article>
 @endsection

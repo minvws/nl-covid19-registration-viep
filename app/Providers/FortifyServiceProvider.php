@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Fortify;
+use App\Responses\FailedTwoFactorLoginResponse;
+use Laravel\Fortify\Contracts\FailedTwoFactorLoginResponse as FailedTwoFactorLoginResponseContract;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -53,6 +55,11 @@ class FortifyServiceProvider extends ServiceProvider
                 return $user;
             }
         });
+
+        $this->app->singleton(
+            FailedTwoFactorLoginResponseContract::class,
+            FailedTwoFactorLoginResponse::class
+        );
 
         Fortify::twoFactorChallengeView(function () {
             return view('auth.two-factor-challenge');

@@ -54,6 +54,7 @@
   "New BRBA user(s) created": "New BRBA user(s) created",
   "Error creating BRBA user(s)": "Error creating BRBA user(s)",
   "Succeeded: :succeededCount BRBA user(s). Failed: :failedCount BRBA user(s).": "Succeeded: :succeededCount BRBA user(s). Failed: :failedCount BRBA user(s).",
+  "File upload unsuccessful": "File upload unsuccessful",
   "There is a problem in the connection to the :endpoint. Please try again later.": "There is a problem in the connection to the :endpoint. Please try again later.",
   "General Notifications": "General Notifications",
   "General notification": "General notification",

@@ -4,24 +4,31 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Services\ApiService;
+use App\LogEvents\AccountJob;
+use App\Models\User;
+use App\Services\Api\ApiServiceInterface;
 use App\Services\UserService;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use MinVWS\Logging\Laravel\Events\Logging\GeneralLogEvent;
+use MinVWS\Logging\Laravel\LogService;
 
 class BrbaAccountJobController extends BaseController
 {
-    protected ApiService $apiService;
+    protected ApiServiceInterface $apiService;
     protected UserService $userService;
+    protected LogService $logService;
 
     public function __construct(
-        ApiService $apiService,
-        UserService $userService
+        ApiServiceInterface $apiService,
+        UserService $userService,
+        LogService $logService
     ) {
         $this->apiService = $apiService;
         $this->userService = $userService;
+        $this->logService = $logService;
     }
 
     /**
@@ -53,15 +60,50 @@ class BrbaAccountJobController extends BaseController
         $user = Auth::user();
         $this->apiService->acceptAccountJob($jobId, $user?->email ?? '');
 
+        /** @var User $loggedInUser */
+        $loggedInUser = Auth::user();
+        $this->logService->log(new AccountJob(
+            actor: $loggedInUser,
+            target: null,
+            data: [
+                'accepted' => true,
+                'id' => $job?->id,
+                'type' => $job?->type,
+            ],
+            piiData: [],
+            actionCode: GeneralLogEvent::AC_UPDATE,
+            allowedAdminView: false,
+            failed: true,
+            source: config('app.name')
+        ));
+
         return redirect()->route('brba.accountjob.overview');
     }
 
     public function reject(string $jobId): \Illuminate\Http\RedirectResponse
     {
         $user = Auth::user();
+        $job = $this->apiService->fetchAccountJob($jobId);
         $this->apiService->rejectAccountJob($jobId, $user?->email ?? '');
 
         // Basically do nothing with the request, just reject it.
+
+        /** @var User $loggedInUser */
+        $loggedInUser = Auth::user();
+        $this->logService->log(new AccountJob(
+            actor: $loggedInUser,
+            target: null,
+            data: [
+                'rejected' => true,
+                'id' => $job?->id,
+                'type' => $job?->type,
+            ],
+            piiData: [],
+            actionCode: GeneralLogEvent::AC_UPDATE,
+            allowedAdminView: false,
+            failed: true,
+            source: config('app.name')
+        ));
 
         return redirect()->route('brba.accountjob.overview');
     }

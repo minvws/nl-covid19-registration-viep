@@ -22,6 +22,14 @@
             @csrf
             <label for="file">{{__('File')}}</label>
             <input name="file" id="fileSelect" required type="file" accept=".csv" />
+
+            <fieldset>
+                <div>
+                    <label for="remark">{{__('Remark')}}</label>
+                    <textarea id="remark" name="remark" placeholder="@lang('Please enter reason for :action. E.G. Ticket #', ['action' => 'importing vaccine batch'])"></textarea>
+                </div>
+            </fieldset>
+
             <button class="button">{{__('Import')}}</button>
         </form>
 

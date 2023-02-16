@@ -30,12 +30,16 @@ class SftpUploadService
 
     public function isEnabled(): bool
     {
-        return $this->client != null;
+        if ($this->client || config('amp.sftp.mock')) {
+            return true;
+        }
+
+        return false;
     }
 
     public function uploadFile(string $filename, string $content): bool
     {
-        if (!$this->client) {
+        if (!$this->client || config('amp.sftp.mock')) {
             return true;
         }
 

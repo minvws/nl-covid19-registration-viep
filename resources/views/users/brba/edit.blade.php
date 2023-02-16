@@ -80,13 +80,13 @@
 
                     <div>
                         <label for="org">{{__('Organisation')}}</label>
-                        <select id="org" name="org">
+                        <select id="org" name="org" class="js_agbcode_select">
                             <option value="">{{__('Not linked to an organisation')}}</option>
                             @foreach ($organisations??[] as $org)
                                 <option value="{{$org->agb_code}}" @if ($org->agb_code == (old('agbcode') ?? $user->agbcode ?? '')) selected @endif>{{$org->label}} ({{ $org->agb_code }})</option>
                             @endforeach
                         </select>
-                        <input id="agbcode" class="js_agbcode_select" name="agbcode" placeholder="" type="hidden" value="{{ old('agbcode') ?? $user->agbcode ?? '' }}">
+                        <input id="agbcode" name="agbcode" placeholder="" type="hidden" value="{{ old('agbcode') ?? $user->agbcode ?? '' }}">
                     </div>
                 </fieldset>
                 <x-historable-button fieldsetPrefix="update-" remarkPlaceholder="{{__('Please enter reason for :action. E.G. Ticket #', ['action' => 'updating User account data'])}}">

@@ -54,6 +54,7 @@
   "New BRBA user(s) created": "Nieuwe BRBA gebruiker(s) aangemaakt",
   "Error creating BRBA user(s)": "Fout bij het aanmaken van BRBA gebruiker(s)",
   "Succeeded: :succeededCount BRBA user(s). Failed: :failedCount BRBA user(s).": "Succesvol: :succeededCount BRBA gebruiker(s). Gefaald: :failedCount BRBA gebruiker(s).",
+  "File upload unsuccessful": "Bestand upload is mislukt",
   "There is a problem in the connection to the :endpoint. Please try again later.": "Er is een fout opgetreden in de verbinding naar de :endpoint. Probeer het later opnieuw.",
   "General Notifications": "Generieke notificaties",
   "General notification": "Generieke notificatie",

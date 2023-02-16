@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Models\Casts\LowerCast;
 use App\Models\Traits\HasUuidField;
 use App\Role;
+use App\Services\Api\ApiServiceInterface;
 use Illuminate\Auth\Authenticatable;
 use Illuminate\Auth\MustVerifyEmail;
 use Illuminate\Auth\Passwords\CanResetPassword;
@@ -16,6 +17,7 @@ use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\Access\Authorizable;
+use MinVWS\Logging\Laravel\Contracts\LoggableUser;
 
 /**
  * App\Models\BrbaUser
@@ -31,6 +33,7 @@ use Illuminate\Foundation\Auth\Access\Authorizable;
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property string|null $agbcode
+ * @property object|null $organisation
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property bool $active
@@ -53,6 +56,8 @@ use Illuminate\Foundation\Auth\Access\Authorizable;
  * @property-read int|null $notifications_count
  * @property-read \Illuminate\Database\Eloquent\Collection|BrbaUser[] $users
  * @property-read int|null $users_count
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\History[] $histories
+ * @property-read int|null $histories_count
  * @method static \Illuminate\Database\Eloquent\Builder|BrbaUser newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|BrbaUser newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|BrbaUser query()
@@ -60,6 +65,7 @@ use Illuminate\Foundation\Auth\Access\Authorizable;
  * @method static \Illuminate\Database\Eloquent\Builder|BrbaUser whereActive($value)
  * @method static \Illuminate\Database\Eloquent\Builder|BrbaUser whereAddress($value)
  * @method static \Illuminate\Database\Eloquent\Builder|BrbaUser whereAdminCreatedBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder|BrbaUser whereAgbcode($value)
  * @method static \Illuminate\Database\Eloquent\Builder|BrbaUser whereAmpcode($value)
  * @method static \Illuminate\Database\Eloquent\Builder|BrbaUser whereAuthorizedUntil($value)
  * @method static \Illuminate\Database\Eloquent\Builder|BrbaUser whereCreatedAt($value)
@@ -83,13 +89,13 @@ use Illuminate\Foundation\Auth\Access\Authorizable;
  * @method static \Illuminate\Database\Eloquent\Builder|BrbaUser whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder|BrbaUser whereUuid($value)
  * @mixin \Eloquent
- * @method static \Illuminate\Database\Eloquent\Builder|BrbaUser whereAgbcode($value)
  */
 class BrbaUser extends AbstractUser implements
     AuthenticatableContract,
     AuthorizableContract,
     CanResetPasswordContract,
-    HasAmpCode
+    HasAmpCode,
+    LoggableUser
 {
     use Authenticatable;
     use Authorizable;
@@ -183,5 +189,16 @@ class BrbaUser extends AbstractUser implements
     public function histories(): History|MorphMany
     {
         return $this->morphMany(History::class, 'historable');
+    }
+
+    public function getOrganisationAttribute(): object|null
+    {
+        if ($this->agbcode) {
+            /** @var ApiServiceInterface $apiService */
+            $apiService = \App::make(ApiServiceInterface::class);
+            return $apiService->getOrganisation($this->agbcode);
+        } else {
+            return null;
+        }
     }
 }

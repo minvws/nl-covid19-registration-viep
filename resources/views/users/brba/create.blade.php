@@ -8,8 +8,6 @@
         <form action="{{ route("users.brba.store") }}" method="post" class="horizontal-view">
             @csrf
 
-            {{ $errors }}
-
             <fieldset>
                 <legend>{{__('User details')}}</legend>
 
@@ -71,13 +69,13 @@
 
                 <div>
                     <label for="org">{{__('Organisation')}}</label>
-                    <select id="org" name="org">
+                    <select id="org" name="org" class="js_agbcode_select">
                         <option value="">{{__('Not linked to an organisation')}}</option>
                         @foreach ($organisations??[] as $org)
                             <option value="{{$org->agb_code}}" @if ($org->agb_code == old('org')) selected @endif>{{$org->label}} ({{$org->agb_code}})</option>
                         @endforeach
                     </select>
-                    <input id="agbcode" class="js_agbcode_select" name="agbcode" placeholder="" type="hidden" value="{{ old('agbcode') }}">
+                    <input id="agbcode" name="agbcode" placeholder="" type="hidden" value="{{ old('agbcode') }}">
                 </div>
             </fieldset>
 

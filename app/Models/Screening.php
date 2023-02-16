@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Casts\LowerCast;
+use App\Services\Kvk\KvkClientInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Kyslik\ColumnSortable\Sortable;
@@ -23,8 +24,9 @@ use Kyslik\ColumnSortable\Sortable;
  * @property array|null $request_data
  * @property array|null $field_checks
  * @property array|null $todo_checks
- * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\ScreeningHistory[] $history
- * @property-read int|null $history_count
+ * @property mixed|null $response_data
+ * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\History[] $histories
+ * @property-read int|null $histories_count
  * @method static \Illuminate\Database\Eloquent\Builder|Screening newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|Screening newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|Screening query()
@@ -120,5 +122,47 @@ class Screening extends Model
     public function isValidStateTransform(string $newState): bool
     {
         return in_array($newState, $this->stateTransitions[$this->status] ?? []);
+    }
+
+    /**
+     * Add KVK Info if it is not set
+     *
+     * @return void
+     */
+    public function addKvkInfo(): void
+    {
+        $enrichedOrganisations = [];
+        foreach (data_get($this->request_data, 'organisations') as $organisation) {
+            if ($organisation['kvk_info'] !== null) {
+                $enrichedOrganisations[] = $organisation;
+                continue;
+            }
+
+            $organisation['kvk_info'] = resolve(KvkClientInterface::class)
+                ->getProfile($organisation['commerce_number'], true) ?? [];
+            $enrichedOrganisations[] = $organisation;
+        }
+
+        $newRequestData = $this->request_data;
+        $newRequestData['organisations'] = $enrichedOrganisations;
+        $this->request_data = $newRequestData;
+    }
+
+    /**
+     * Remove all KVK Info when screening is completed
+     *
+     * @return void
+     */
+    public function removeKvkInfo(): void
+    {
+        $cleanedOrganisations = [];
+        foreach (data_get($this->request_data, 'organisations') as $organisation) {
+            $organisation['kvk_info'] = null;
+            $cleanedOrganisations[] = $organisation;
+        }
+
+        $newRequestData = $this->request_data;
+        $newRequestData['organisations'] = $cleanedOrganisations;
+        $this->request_data = $newRequestData;
     }
 }

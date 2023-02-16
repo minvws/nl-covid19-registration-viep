@@ -2,26 +2,44 @@
 
 declare(strict_types=1);
 
-namespace App\Services;
+namespace App\Services\Api;
 
 use App\Models\BrbaUser;
 use App\Models\GeneralNotification;
 use App\Role;
 use Cache;
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\GuzzleException;
 use Log;
 use Symfony\Component\Uid\Uuid;
 
-class ApiService
+class ApiService implements ApiServiceInterface
 {
     protected Client $client;
 
     protected const BRBA_SYNC_KEY = 'brba_sync_since';
     protected const ACCOUNT_REQUEST_SYNC_KEY = 'account_request_sync_since';
 
+    protected ?array $jobsCache = null;
+
     public function __construct(Client $client)
     {
         $this->client = $client;
+    }
+
+    public function isAvailable(): bool
+    {
+        try {
+            // @TODO: make sure we have a /ping or /health endpoint
+            $response = $this->client->get('/users', [
+                'http_errors' => false,
+            ]);
+
+            return true;
+        } catch (GuzzleException $e) {
+            // Fall through
+        }
+        return false;
     }
 
     public function createBrbaUser(BrbaUser $brbaUser): bool
@@ -94,6 +112,13 @@ class ApiService
         }
 
         return json_decode($response->getBody()->getContents(), false, flags: JSON_THROW_ON_ERROR);
+    }
+
+    public function getOrganisation(string $agbCode): object|null
+    {
+        $organisations = collect($this->getOrganisations());
+
+        return $organisations->where('agb_code', $agbCode)->first();
     }
 
     public function deactivate(BrbaUser $user): void
@@ -249,6 +274,8 @@ class ApiService
                 'http_code' => $response->getStatusCode(),
                 'response' => $response->getBody()->getContents(),
             ]);
+
+            return [];
         }
 
         return json_decode($response->getBody()->getContents(), true, flags: JSON_THROW_ON_ERROR);
@@ -282,10 +309,22 @@ class ApiService
 
     public function fetchAccountJobs(): array
     {
-        $response = $this->client->get('/account_jobs', [
-            'http_errors' => false,
-            'query' => [],
-        ]);
+        if ($this->jobsCache) {
+            return $this->jobsCache;
+        }
+
+        try {
+            $response = $this->client->get('/account_jobs', [
+                'http_errors' => false,
+                'query' => [],
+            ]);
+        } catch (GuzzleException $e) {
+            Log::warning('Connection to API failed', [
+                'response' => $e->getMessage(),
+            ]);
+
+            return [];
+        }
 
         if ($response->getStatusCode() != 200) {
             Log::warning('Could not get account jobs from API', [
@@ -295,7 +334,8 @@ class ApiService
             return [];
         }
 
-        return json_decode($response->getBody()->getContents(), false, flags: JSON_THROW_ON_ERROR);
+        $this->jobsCache = json_decode($response->getBody()->getContents(), false, flags: JSON_THROW_ON_ERROR);
+        return $this->jobsCache;
     }
 
     public function fetchAccountJob(string $id): ?\stdClass

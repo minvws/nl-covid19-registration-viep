@@ -7,21 +7,30 @@ namespace App\Services;
 use App\Exceptions\UserException;
 use App\Http\Requests\BrbaUserRequest;
 use App\Models\BrbaUser;
+use App\Models\User;
+use App\Services\Api\ApiServiceInterface;
+use Auth;
+use MinVWS\Logging\Laravel\Events\Logging\GeneralLogEvent;
+use MinVWS\Logging\Laravel\Events\Logging\UserCreatedLogEvent;
+use MinVWS\Logging\Laravel\LogService;
 
 class UserService
 {
-    protected ApiService $apiService;
+    protected ApiServiceInterface $apiService;
     protected UserGeneratorService $userGeneratorService;
     protected UserRequestService $userRequestService;
+    protected LogService $logService;
 
     public function __construct(
-        ApiService $apiService,
+        ApiServiceInterface $apiService,
         UserGeneratorService $userGeneratorService,
-        UserRequestService $userRequestService
+        UserRequestService $userRequestService,
+        LogService $logService
     ) {
         $this->apiService = $apiService;
         $this->userGeneratorService = $userGeneratorService;
         $this->userRequestService = $userRequestService;
+        $this->logService = $logService;
     }
 
     public function deactivateUser(string $email): void
@@ -92,7 +101,7 @@ class UserService
         return $user;
     }
 
-    public function updateAccount(string $email, string $name, string $agbcode): BrbaUser
+    public function updateAccount(string $email, string $name, string|null $agbcode): BrbaUser
     {
         /** @var BrbaUser $user */
         $user = BrbaUser::whereEmail($email)->firstOrFail();
@@ -109,7 +118,7 @@ class UserService
 
     public function createUser(BrbaUserRequest $request, bool $sendToAmp): array
     {
-        list($user, $plainTextPassword) = $this->userRequestService->createNewUserFromRequest(
+        [$user, $plainTextPassword] = $this->userRequestService->createNewUserFromRequest(
             BrbaUser::class,
             $request,
             uploadToAmp: $sendToAmp
@@ -126,22 +135,21 @@ class UserService
             throw new UserException(400, 'Could not create user in frontend');
         }
 
-//            /** @var User $loggedInUser */
-//            $loggedInUser = Auth::user();
-//            $this->logService->log(
-//                new AccountChangeLogEvent(
-//                    $loggedInUser,
-//                    $user,
-//                    [
-//                        'user_id' => $user->id,
-//                    ],
-//                    [],
-//                    GeneralLogEvent::AC_CREATE,
-//                    false,
-//                    false,
-//                    config('app.name')
-//                )
-//            );
+        /** @var User $loggedInUser */
+        $loggedInUser = Auth::user();
+        $this->logService->log(new UserCreatedLogEvent(
+            actor: $loggedInUser,
+            target: $user,
+            data: [
+                'type' => 'brba',
+                'user_id' => $user->id,
+            ],
+            piiData: [],
+            actionCode: GeneralLogEvent::AC_CREATE,
+            allowedAdminView: false,
+            failed: false,
+            source: config('app.name')
+        ));
 
         $user->save();
 
