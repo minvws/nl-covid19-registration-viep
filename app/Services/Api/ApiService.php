@@ -477,8 +477,14 @@ class ApiService implements ApiServiceInterface
             'http_errors' => false,
             'json' => [
                 'uuid' => $generalNotification->uuid,
-                'title' => $generalNotification->title,
-                'description' => $generalNotification->description,
+                'title' => [
+                    'nl' => $generalNotification->getFieldTranslation('title', 'nl'),
+                    'en' => $generalNotification->getFieldTranslation('title', 'en')
+                ],
+                'description' => [
+                    'nl' => $generalNotification->getFieldTranslation('description', 'nl'),
+                    'en' => $generalNotification->getFieldTranslation('description', 'en')
+                ],
                 'category' => $generalNotification->category,
                 'notification_class' => $generalNotification->notification_class,
                 'start_date' => $generalNotification->start_date,
@@ -505,8 +511,14 @@ class ApiService implements ApiServiceInterface
         $response = $this->client->post("/general-notification/{$generalNotification->uuid}", [
             'http_errors' => false,
             'json' => [
-                'title' => $generalNotification->title,
-                'description' => $generalNotification->description,
+                'title' => [
+                    'nl' => $generalNotification->getFieldTranslation('title', 'nl'),
+                    'en' => $generalNotification->getFieldTranslation('title', 'en')
+                ],
+                'description' => [
+                    'nl' => $generalNotification->getFieldTranslation('description', 'nl'),
+                    'en' => $generalNotification->getFieldTranslation('description', 'en')
+                ],
                 'category' => $generalNotification->category,
                 'notification_class' => $generalNotification->notification_class,
                 'start_date' => $generalNotification->start_date,

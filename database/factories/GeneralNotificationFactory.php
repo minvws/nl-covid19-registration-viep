@@ -28,8 +28,14 @@ class GeneralNotificationFactory extends Factory
     public function definition(): array
     {
         return [
-            'title' => $this->faker->word(),
-            'description' => $this->faker->text(),
+            'title' => [
+                'nl' => $this->faker->word(),
+                'en' => $this->faker->word(),
+            ],
+            'description' => [
+                'nl' => $this->faker->text(),
+                'en' => $this->faker->text(),
+            ],
             'internal_note' => $this->faker->text(),
             'category' => $this->faker->randomElement(array_keys(GeneralNotification::possibleNotificationClasses())),
             'notification_class' => $this->faker->randomElement(array_keys(GeneralNotification::possibleNotificationClasses())),

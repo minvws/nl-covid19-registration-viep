@@ -21,11 +21,17 @@ class GeneralNotificationRequest extends FormRequest
         return [
             'title' => [
                 'required',
+                'array',
+            ],
+            'title.*' => [
                 'string',
                 'max:255'
             ],
             'description' => [
                 'required',
+                'array',
+            ],
+            'description.*' => [
                 'string',
             ],
             'internal_note' => [

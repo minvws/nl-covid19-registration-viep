@@ -28,8 +28,10 @@ ${base_url}   localhost:8000
 Create a notification
     [Tags]  notifications
     Go To        ${base_url}/general-notifications/create
-    Fill text  id=title  TitleNL
-    Fill text  id=description  description-nl
+    Fill text  id=title-nl  TitelNL
+    Fill text  id=description-nl  Omschrijving-NL
+    Fill text  id=title-en  TitleEN
+    Fill text  id=description-en  Description-EN
     Fill text  id=internal_note  internal_note
     Click  id=category_malfunction
     Click  id=notification_class_explanation
@@ -37,7 +39,7 @@ Create a notification
     Click  id=is_enabled
     Click  "Verzend"
     # Get Text   //body  *=  Notificatie aangemaakt.  Error: notificatie aanmaken niet gelukt
-    Get Text   //body  *=  TitleNL  Error: notificatie niet zichtbaar op de pagina  
+    Get Text   //body  *=  TitelNL  Error: notificatie niet zichtbaar op de pagina  
 
 # Deactivate a notification (still needs to be made visible)
 Deactivate a notification

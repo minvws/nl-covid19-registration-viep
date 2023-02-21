@@ -26,29 +26,33 @@
                 @method($notification ? 'PUT' : 'POST')
                 <fieldset>
                     <legend>{{__('General notification') }}</legend>
+
+                    @foreach(['nl', 'en'] as $langCode)
                     <div>
-                        <label for="title">{{ __('Title') }}</label>
+                        <label for="title-{{ $langCode }}">{{ __('Title') }} {{ strtoupper($langCode) }}</label>
                         <div>
                             <input
-                                id="title"
-                                name="title"
+                                id="title-{{ $langCode }}"
+                                name="title[{{ $langCode }}]"
                                 type="text"
-                                required
-                                autofocus
                                 aria-describedby="title_error"
-                                value="{{ old('title', $notification?->title) }}"
+                                value="{{ old('title.' . $langCode, $notification?->getFieldTranslation('title', $langCode)) }}"
                             />
-                            <x-input-error for="title" id="title_error" />
+                            <x-input-error for="title-{{ $langCode }}" id="title_error" />
                         </div>
                     </div>
+                    @endforeach
 
-                    <div>
-                        <label for="description">{{  __('Description') }}</label>
+                    @foreach(['nl', 'en'] as $langCode)
+                    <div class="required">
+                        <label for="description-{{ $langCode }}">{{  __('Description') }} {{ strtoupper($langCode) }}</label>
                         <div>
-                            <textarea id="description" name="description" rows="4" required>{{ old('description', $notification?->description) }}</textarea>
-                            <x-input-error for="description" id="description_error" />
+                            <span class="nota-bene">{{ __('This field is required') }}</span>
+                            <textarea id="description-{{ $langCode }}" name="description[{{ $langCode }}]" rows="4" required>{{ old('description.' . $langCode, $notification?->getFieldTranslation('description', $langCode)) }}</textarea>
+                            <x-input-error for="description-{{ $langCode }}" id="description_error" />
                         </div>
                     </div>
+                    @endforeach
 
                     <div>
                         <label for="internal_note">{{  __('Internal note') }}</label>

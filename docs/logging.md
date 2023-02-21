@@ -31,13 +31,6 @@ We use the following events in VIEP:
 
 # Event details
 
-### AMP upload (090006)
-
-Triggered when something is uploaded to AMP
-
-```json
-```
-
 ### Sign in (091111)
 
 Triggered when a user signs in with the correct email/password combination and valid OTP code.

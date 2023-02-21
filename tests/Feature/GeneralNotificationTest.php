@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Models\GeneralNotification;
 use App\Models\User;
+use Illuminate\Support\Facades\App;
 use Tests\TestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -90,5 +91,84 @@ class GeneralNotificationTest extends TestCase
             $userReadNotification = $notification->users()->where('id', $user->id)->exists();
             $this->assertTrue($userReadNotification);
         }
+    }
+
+    public function testMultilingualNotification(): void
+    {
+        // Create user
+        $user = $this->setupUser();
+
+        // Create notification
+        $notification = GeneralNotification::factory()->create([
+            'title' => [
+                'nl' => 'Nederlandse titel',
+                'en' => 'English title',
+            ],
+            'description' => [
+                'nl' => 'Nederlandse omschrijving',
+                'en' => 'English description',
+            ],
+            'created_by' => $user->id,
+        ]);
+
+        // Set locale and check translated description
+        App::setLocale('nl');
+        self::assertSame('Nederlandse titel', $notification->translated_title);
+        self::assertSame('Nederlandse omschrijving', $notification->translated_description);
+
+        // Set locale and check translated description
+        App::setLocale('en');
+        self::assertSame('English title', $notification->translated_title);
+        self::assertSame('English description', $notification->translated_description);
+    }
+
+    /**
+     * @dataProvider dataProviderPurifiedDescription
+     */
+    public function testHtmlStrippingOfTranslatedDescription($description, $purified): void
+    {
+        // Create user
+        $user = $this->setupUser();
+
+        // Create notification
+        $notification = GeneralNotification::factory()->create([
+            'description' => [
+                'nl' => $description,
+                'en' => $description,
+            ],
+            'created_by' => $user->id,
+        ]);
+
+        // Set locale and check translated description
+        App::setLocale('nl');
+        self::assertSame($purified, $notification->translated_description);
+
+        // Set locale and check translated description
+        App::setLocale('en');
+        self::assertSame($purified, $notification->translated_description);
+    }
+
+    public function dataProviderPurifiedDescription(): array
+    {
+
+        return [
+            [
+                'Test description',
+                'Test description'
+            ],
+            [
+                "Test description\n",
+                'Test description<br />
+'
+            ],
+            [
+                "This description contains html <script>alert('test');</script>",
+                "This description contains html &lt;script&gt;alert('test');&lt;/script&gt;"
+            ],
+            [
+                "This description contains html <IMG SRC=javascript:alert('XSS')>",
+                "This description contains html &lt;IMG SRC=javascript:alert('XSS')&gt;"
+            ]
+        ];
     }
 }

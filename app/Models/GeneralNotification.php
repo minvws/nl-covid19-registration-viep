@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Casts\AsArrayOrString;
 use App\Models\Traits\HasUuid;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use Kyslik\ColumnSortable\Sortable;
 
@@ -20,8 +22,8 @@ use Kyslik\ColumnSortable\Sortable;
  *
  * @property int $id
  * @property string $uuid
- * @property string $title
- * @property string $description
+ * @property array|string $title
+ * @property array|string $description
  * @property string $internal_note
  * @property string|null $category
  * @property string|null $notification_class
@@ -36,6 +38,8 @@ use Kyslik\ColumnSortable\Sortable;
  * @property-read string $purified_description
  * @property-read string $readable_category
  * @property-read string $readable_notification_class
+ * @property-read string $translated_description
+ * @property-read string $translated_title
  * @property-read \Illuminate\Database\Eloquent\Collection|\App\Models\User[] $users
  * @property-read int|null $users_count
  * @property-read \App\Models\User $createdBy
@@ -101,6 +105,9 @@ class GeneralNotification extends Model
         'start_date' => 'datetime',
         'end_date' => 'datetime',
         'needs_confirmation' => 'boolean',
+        'is_enabled' => 'boolean',
+        'title' => AsArrayOrString::class,
+        'description' => AsArrayOrString::class,
     ];
 
     /**
@@ -166,7 +173,7 @@ class GeneralNotification extends Model
 
     public function getPurifiedDescriptionAttribute(): string
     {
-        return nl2br(strip_tags($this->description, '<br><ul><li><u>'));
+        return nl2br(strip_tags($this->translated_description, '<br><ul><li><u>'));
     }
 
     public function getReadableCategoryAttribute(): string
@@ -196,5 +203,45 @@ class GeneralNotification extends Model
             'error' => __('Error'),
 //            'confirmation' => __('Confirmation'),
         ];
+    }
+
+    /**
+     * Get the title in the current language
+     * @return string
+     */
+    public function getTranslatedTitleAttribute(): string
+    {
+        return $this->getFieldTranslation('title', App::getLocale());
+    }
+
+    /**
+     * Get the description in the current language
+     * @return string
+     */
+    public function getTranslatedDescriptionAttribute(): string
+    {
+        return nl2br(htmlentities(
+            $this->getFieldTranslation('description', App::getLocale()),
+            ENT_NOQUOTES | ENT_SUBSTITUTE
+        ));
+    }
+
+    /**
+     * Backwards compatible function to get the language of a specific field
+     * If the field is not an array, it will just return the value
+     * @param string $field
+     * @param string $locale
+     * @return string
+     */
+    public function getFieldTranslation(string $field, string $locale): string
+    {
+        $value = $this->{$field};
+        if (is_array($value)) {
+            return $value[$locale] ?? '';
+        }
+        if (is_string($value)) {
+            return $value;
+        }
+        return '';
     }
 }

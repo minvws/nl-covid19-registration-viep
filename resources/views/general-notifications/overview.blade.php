@@ -76,7 +76,7 @@
                     <tbody>
                         @foreach($generalNotifications as $notification)
                             <tr>
-                                <td>{{ $notification->title }}</td>
+                                <td>{{ $notification->translated_title }}</td>
                                 <td>{{ $notification->readable_category }}</td>
                                 <td>{{ $notification->start_date?->format('d-m-Y H:i') ?? 'Altijd' }}</td>
                                 <td>{{ $notification->end_date?->format('d-m-Y H:i') ?? 'Altijd' }}</td>

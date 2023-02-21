@@ -397,3 +397,24 @@ alter table histories owner to viep_dba;
 
 grant all on histories to viep;
 grant all on sequence histories_id_seq to viep;
+
+-- Datum  : 20-02-2023
+-- Waarom : Multilingual general notifications
+-- Wie    : Mario
+
+-- Modify title column to json column
+ALTER TABLE general_notifications
+ALTER COLUMN title TYPE JSON USING to_json(title),
+	ALTER COLUMN title SET NOT NULL,
+	ALTER COLUMN title DROP DEFAULT;
+
+-- Modify description column to json column
+ALTER TABLE general_notifications
+ALTER COLUMN description TYPE JSON USING to_json(description),
+	ALTER COLUMN description DROP NOT NULL,
+	ALTER COLUMN description DROP DEFAULT;
+
+-- Update all rows to correct json format
+UPDATE general_notifications
+SET title = CONCAT('{"nl":' , title, '}')::json,
+        description = CONCAT('{"nl":' , description, '}')::json;
