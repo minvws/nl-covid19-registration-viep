@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Responses;
+namespace App\Http\Responses;
 
 use App\Models\User;
 use Laravel\Fortify\Http\Requests\TwoFactorLoginRequest;

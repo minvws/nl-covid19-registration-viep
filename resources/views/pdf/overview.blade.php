@@ -31,7 +31,7 @@
                         </td>
                         <td>{{ $user->email }}</td>
                         <td>
-                            <a href="{{route("pdf.${route}.download", ['uuid' => $user->uuid])}}" class="button" style="margin: 0">{{__('Download PDF')}}</a>
+                            <a href="{{route("pdf.${route}.download", ['uuid' => $user->uuid])}}" class="button">{{__('Download PDF')}}</a>
                         </td>
                     </tr>
                 @endforeach

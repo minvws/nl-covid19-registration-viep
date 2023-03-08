@@ -17,6 +17,7 @@
             <a class="button" href="{{route('screening.overview')}}?state=second">Second ({{$counts['second']}})</a>
             <a class="button" href="{{route('screening.overview')}}?state=rejected">Rejected ({{$counts['rejected']}})</a>
             <a class="button" href="{{route('screening.overview')}}?state=approved">Approved ({{$counts['approved']}})</a>
+            <a class="button" href="{{route('screening.overview')}}?state=rescreen">Rescreen ({{$counts['rescreen']}})</a>
             <a class="button" href="{{route('screening.overview')}}">All ({{$counts['all']}})</a>
 
             <section class="filter">

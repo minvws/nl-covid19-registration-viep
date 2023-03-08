@@ -68,7 +68,7 @@
                     <td>
                         @if (str_contains($job->response, "Accepted"))
                         <a class="button" href="{{ route("pdf.brba.download_email", ['email' => $job->email])}}">
-                            <span class="ro-icon ro-icon-download" style="margin: 0"></span> {{__('Download PDF')}}
+                            <span class="ro-icon ro-icon-download"></span> {{__('Download PDF')}}
                         </a>
                         @endif
                     </td>

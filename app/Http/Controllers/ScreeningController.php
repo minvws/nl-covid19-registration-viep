@@ -46,6 +46,8 @@ class ScreeningController extends BaseController
             $builder = Screening::where('status', Screening::APPROVED)->sortable();
         } elseif ($request->get('state') === 'rejected') {
             $builder = Screening::where('status', Screening::REJECTED)->sortable();
+        } elseif ($request->get('state') === 'rescreen') {
+            $builder = Screening::where('status', Screening::RESCREEN)->sortable();
         } else {
             $builder = Screening::query()->sortable();
         }
@@ -65,6 +67,7 @@ class ScreeningController extends BaseController
         $counts['second'] = Screening::where('status', Screening::SECOND)->count();
         $counts['rejected'] = Screening::where('status', Screening::REJECTED)->count();
         $counts['approved'] = Screening::where('status', Screening::APPROVED)->count();
+        $counts['rescreen'] = Screening::where('status', Screening::RESCREEN)->count();
         $counts['all'] = Screening::query()->count();
 
         return view('screening.overview')
@@ -316,12 +319,12 @@ class ScreeningController extends BaseController
             $requestData['email'] = $fields['email'];
         }
 
-        if ($fields['req_phone'] != $requestData['phone']) {
+        if ($fields['req_phone'] != ($requestData['phone'] ?? '')) {
             $changes .= "Phone changed from {$requestData['phone']} to {$fields['req_phone']}\n";
             $requestData['phone'] = $fields['req_phone'];
         }
 
-        if ($fields['req_delivery_name'] != $requestData['delivery_name']) {
+        if ($fields['req_delivery_name'] != ($requestData['delivery_name'] ?? '')) {
             $changes .= sprintf(
                 "Delivery name changed from %s to %s\n",
                 $requestData['delivery_name'],
@@ -331,30 +334,30 @@ class ScreeningController extends BaseController
             $requestData['delivery_name'] = $fields['req_delivery_name'];
         }
 
-        if ($fields['req_delivery_zipcode'] != $requestData['delivery_zipcode']) {
+        if ($fields['req_delivery_zipcode'] != ($requestData['delivery_zipcode'] ?? '')) {
             $changes .= sprintf(
                 "Delivery zipcode changed from %s to %s\n",
                 $requestData['delivery_zipcode'],
                 $fields['req_delivery_zipcode']
             );
 
-            $requestData['delivery_zipcode'] = $fields['req_delivery_zipcode'];
+            $requestData['delivery_zipcode'] = $fields['req_delivery_zipcode'] ?? '';
         }
 
-        if ($fields['req_delivery_house_number'] != $requestData['delivery_house_number']) {
+        if ($fields['req_delivery_house_number'] != ($requestData['delivery_house_number'] ?? '')) {
             $changes .= sprintf(
                 "Delivery house number changed from %s to %s\n",
                 $requestData['delivery_house_number'],
                 $fields['req_delivery_house_number']
             );
 
-            $requestData['delivery_house_number'] = $fields['req_delivery_house_number'];
+            $requestData['delivery_house_number'] = $fields['req_delivery_house_number'] ?? '';
         }
 
         foreach (array_keys($fields['org']) as $idx) {
             $org = $screening->request_data['organisations'][$idx] ?? [];
 
-            if ($fields['org'][$idx]['practice_name'] != $org['practice_name']) {
+            if ($fields['org'][$idx]['practice_name'] != ($org['practice_name'] ?? '')) {
                 $changes .= sprintf(
                     "Organisation name changed from %s to %s\n",
                     $org['practice_name'],
@@ -363,49 +366,49 @@ class ScreeningController extends BaseController
 
                 // Store the name of the first organisation directly in the screening
                 if ($idx == 0) {
-                    $screening->organisation = $fields['org'][$idx]['practice_name'];
+                    $screening->organisation = $fields['org'][$idx]['practice_name'] ?? '';
                 }
-                $requestData['organisations'][$idx]['practice_name'] = $fields['org'][$idx]['practice_name'];
+                $requestData['organisations'][$idx]['practice_name'] = $fields['org'][$idx]['practice_name'] ?? '';
             }
 
-            if ($fields['org'][$idx]['practice_phone'] != $org['practice_phone']) {
+            if ($fields['org'][$idx]['practice_phone'] != ($org['practice_phone'] ?? '')) {
                 $changes .= sprintf(
                     "Organisation phone changed from %s to %s\n",
                     $org['practice_phone'],
                     $fields['org'][$idx]['practice_phone']
                 );
 
-                $requestData['organisations'][$idx]['practice_phone'] = $fields['org'][$idx]['practice_phone'];
+                $requestData['organisations'][$idx]['practice_phone'] = $fields['org'][$idx]['practice_phone'] ?? '';
             }
 
-            if ($fields['org'][$idx]['zipcode'] != $org['zipcode']) {
+            if ($fields['org'][$idx]['zipcode'] != ($org['zipcode'] ?? '')) {
                 $changes .= sprintf(
                     "Organisation zipcode changed from %s to %s\n",
                     $org['zipcode'],
                     $fields['org'][$idx]['zipcode']
                 );
 
-                $requestData['organisations'][$idx]['zipcode'] = $fields['org'][$idx]['zipcode'];
+                $requestData['organisations'][$idx]['zipcode'] = $fields['org'][$idx]['zipcode'] ?? '';
             }
 
-            if ($fields['org'][$idx]['house_number'] != $org['house_number']) {
+            if ($fields['org'][$idx]['house_number'] != ($org['house_number'] ?? '')) {
                 $changes .= sprintf(
                     "Organisation house_number changed from %s to %s\n",
                     $org['house_number'],
                     $fields['org'][$idx]['house_number']
                 );
 
-                $requestData['organisations'][$idx]['house_number'] = $fields['org'][$idx]['house_number'];
+                $requestData['organisations'][$idx]['house_number'] = $fields['org'][$idx]['house_number'] ?? '';
             }
 
-            if ($fields['org'][$idx]['commerce_number'] != $org['commerce_number']) {
+            if ($fields['org'][$idx]['commerce_number'] != ($org['commerce_number'] ?? '')) {
                 $changes .= sprintf(
                     "Organisation commerce_number changed from %s to %s\n",
                     $org['commerce_number'],
                     $fields['org'][$idx]['commerce_number']
                 );
 
-                $requestData['organisations'][$idx]['commerce_number'] = $fields['org'][$idx]['commerce_number'];
+                $requestData['organisations'][$idx]['commerce_number'] = $fields['org'][$idx]['commerce_number'] ?? '';
             }
         }
 

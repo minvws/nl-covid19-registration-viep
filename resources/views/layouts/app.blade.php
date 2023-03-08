@@ -41,6 +41,7 @@
 
                     @role([\App\Role::BRBA_USER_MANAGEMENT])
                     <x-nav-item :route="'users.brba.overview'">{{__('BRBA Users')}} </x-nav-item>
+                    <x-nav-item :route="'pdf.brba.overview'">{{__('BRBA PDF')}} </x-nav-item>
                     @endrole
 
                     @role([\App\Role::BRBA_PASSWORD_RESET])
@@ -85,7 +86,6 @@
             {{ Session::get('message') }}
         </p>
     @endif
-
 
     @yield('content')
 </main>

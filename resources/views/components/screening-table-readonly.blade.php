@@ -110,7 +110,7 @@
                                          @endforeach
                                  </td>
                              </tr>
-                             @foreach ($org['kvk_info']['branches']['vestigingen'] as $vestiging)
+                             @foreach ($org['kvk_info']['branches']['vestigingen'] ?? [] as $vestiging)
                                 <tr><th colspan=2>@if($vestiging['indHoofdvestiging'] == "Ja") Hoofdvestiging @else Vestiging @endif</th></tr>
                                  <tr><td>Vestigingsnummer</td><td>{{$vestiging['vestigingsnummer'] ?? ''}}</td></tr>
                                  <tr><td>Handelsnaam</td><td>{{$vestiging['eersteHandelsnaam'] ?? ''}}</td></tr>

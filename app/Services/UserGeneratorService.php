@@ -124,7 +124,7 @@ class UserGeneratorService
         $password = null;
 
         // Just in case we don't have a UUID yet
-        if (isset($user->uuid) && is_null($user->uuid)) {
+        if (isset($user->uuid) && empty($user->uuid)) {
             $user->uuid = (string)Uuid::uuid4();
         }
 

@@ -11,7 +11,7 @@
     <tbody>
         @foreach ($historable->histories->reverse() as $history)
             <tr>
-                <td>{{$history->user->email }}</td>
+                <td>{{$history->user?->email }}</td>
                 <td>{{$history->created_at }}</td>
                 <td>{{$history->action }}</td>
                 <td>{!! nl2br($history->remark) !!}</td>

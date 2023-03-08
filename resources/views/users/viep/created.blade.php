@@ -38,7 +38,7 @@
 
             <div class="no-print">
                 <a class="button" href="{{ route("pdf.viep.download", ['uuid' => $user->uuid])}}">
-                    <span class="ro-icon ro-icon-download" style="margin: 0"></span> {{__('Download PDF')}}
+                    <span class="ro-icon ro-icon-download"></span> {{__('Download PDF')}}
                 </a>
             </div>
         </div>

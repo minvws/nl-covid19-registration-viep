@@ -201,4 +201,18 @@ class BrbaUser extends AbstractUser implements
             return null;
         }
     }
+
+    /**
+     * Get the user's two factor authentication recovery codes.
+     *
+     * @return array
+     */
+    public function recoveryCodes()
+    {
+        if ($this->two_factor_recovery_codes === null) {
+            return [];
+        }
+
+        return json_decode(decrypt($this->two_factor_recovery_codes), true);
+    }
 }

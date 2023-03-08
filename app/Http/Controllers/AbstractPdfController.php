@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Exceptions\UserException;
+use App\Models\BrbaUser;
 use App\Models\User;
 use App\Services\PdfService;
 use Illuminate\Support\Facades\DB;
@@ -50,7 +51,7 @@ abstract class AbstractPdfController extends BaseController
     public function batchDownload(Request $request): Response
     {
         /** @var array|null $uuids */
-        $uuids = $request->request->get('uuids');
+        $uuids = $request->get('uuids');
         if (is_null($uuids)) {
             $uuids = [];
         }

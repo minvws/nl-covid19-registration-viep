@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  * App\Models\History
  *
  * @property int $id
- * @property int $user_id
+ * @property int|null $user_id
  * @property string|null $historable_type
  * @property int|null $historable_id
  * @property string|null $remark
@@ -51,9 +51,9 @@ class History extends Model
     ];
 
     /**
-     * @return User|BelongsTo
+     * @return User|BelongsTo|null
      */
-    public function user(): User|BelongsTo
+    public function user(): User|BelongsTo|null
     {
         return $this->belongsTo(User::class, 'user_id');
     }

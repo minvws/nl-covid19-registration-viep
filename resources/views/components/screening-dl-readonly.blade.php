@@ -130,7 +130,7 @@
             </dd>
         </div>
 
-        @foreach ($org['kvk_info']['branches']['vestigingen'] as $vestiging)
+        @foreach ($org['kvk_info']['branches']['vestigingen'] ?? [] as $vestiging)
             <div>
                 <dt>@if($vestiging['indHoofdvestiging'] == "Ja") Hoofdvestiging @else Vestiging @endif</dt><dd></dd>
                 <dt>Vestigingsnummer</dt><dd>{{$vestiging['vestigingsnummer'] ?? ''}}</dd>

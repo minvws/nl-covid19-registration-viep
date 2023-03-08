@@ -68,7 +68,7 @@ class BrbaAccountJobController extends BaseController
             data: [
                 'accepted' => true,
                 'id' => $job?->id,
-                'type' => $job?->type,
+                'type' => $job?->job_type,
             ],
             piiData: [],
             actionCode: GeneralLogEvent::AC_UPDATE,
@@ -96,7 +96,7 @@ class BrbaAccountJobController extends BaseController
             data: [
                 'rejected' => true,
                 'id' => $job?->id,
-                'type' => $job?->type,
+                'type' => $job?->job_type,
             ],
             piiData: [],
             actionCode: GeneralLogEvent::AC_UPDATE,

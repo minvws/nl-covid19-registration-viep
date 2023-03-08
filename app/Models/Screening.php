@@ -52,6 +52,7 @@ class Screening extends Model
     public const SECOND = "second";
     public const APPROVED = "approved";
     public const REJECTED = "rejected";
+    public const RESCREEN = "rescreen";
 
     /** @var string */
     protected $table = 'screening';
@@ -88,14 +89,22 @@ class Screening extends Model
     protected array $stateTransitions = [
         Screening::NEW => [Screening::FIRST, Screening::REJECTED],
         Screening::FIRST => [Screening::SECOND, Screening::REJECTED],
-        Screening::SECOND => [Screening::APPROVED, Screening::REJECTED, Screening::FIRST ],
+        Screening::SECOND => [Screening::APPROVED, Screening::REJECTED, Screening::FIRST],
         Screening::REJECTED => [Screening::NEW],
+        Screening::RESCREEN => [Screening::FIRST, Screening::REJECTED],
     ];
 
     public function allChecksPassed(): bool
     {
         if ($this->field_checks === null) {
             return false;
+        }
+
+        // Check the todo fields
+        foreach ($this->todo_checks ?? [] as $field) {
+            if ($field === '0') {
+                return false;
+            }
         }
 
         $fields = $this->field_checks;
@@ -156,7 +165,7 @@ class Screening extends Model
     public function removeKvkInfo(): void
     {
         $cleanedOrganisations = [];
-        foreach (data_get($this->request_data, 'organisations') as $organisation) {
+        foreach (data_get($this->request_data, 'organisations', []) as $organisation) {
             $organisation['kvk_info'] = null;
             $cleanedOrganisations[] = $organisation;
         }
