@@ -29,14 +29,14 @@ class StoreLoginActivity
         /** @var User $user */
         $user = $event->user;
 
-        $this->logService->log(new UserLoginLogEvent(
-            actor: $user,
-            data: [
+        $this->logService->log((new UserLoginLogEvent())
+            ->asExecute()
+            ->withActor($user)
+            ->withSource(config('app.name'))
+            ->withData([
                 'user_id' => $user->id,
                 'user_email' => $user->email,
                 'user_roles' => $user->roles,
-            ],
-            failed: false,
-        ));
+            ]));
     }
 }

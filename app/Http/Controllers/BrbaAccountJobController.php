@@ -12,7 +12,6 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
-use MinVWS\Logging\Laravel\Events\Logging\GeneralLogEvent;
 use MinVWS\Logging\Laravel\LogService;
 
 class BrbaAccountJobController extends BaseController
@@ -62,20 +61,16 @@ class BrbaAccountJobController extends BaseController
 
         /** @var User $loggedInUser */
         $loggedInUser = Auth::user();
-        $this->logService->log(new AccountJob(
-            actor: $loggedInUser,
-            target: null,
-            data: [
+        $this->logService->log((new AccountJob())
+            ->asUpdate()
+            ->withActor($loggedInUser)
+            ->withSource(config('app.name'))
+            ->withFailed(true)
+            ->withData([
                 'accepted' => true,
                 'id' => $job?->id,
                 'type' => $job?->job_type,
-            ],
-            piiData: [],
-            actionCode: GeneralLogEvent::AC_UPDATE,
-            allowedAdminView: false,
-            failed: true,
-            source: config('app.name')
-        ));
+            ]));
 
         return redirect()->route('brba.accountjob.overview');
     }
@@ -90,20 +85,16 @@ class BrbaAccountJobController extends BaseController
 
         /** @var User $loggedInUser */
         $loggedInUser = Auth::user();
-        $this->logService->log(new AccountJob(
-            actor: $loggedInUser,
-            target: null,
-            data: [
+        $this->logService->log((new AccountJob())
+            ->asUpdate()
+            ->withActor($loggedInUser)
+            ->withSource(config('app.name'))
+            ->withFailed(true)
+            ->withData([
                 'rejected' => true,
                 'id' => $job?->id,
                 'type' => $job?->job_type,
-            ],
-            piiData: [],
-            actionCode: GeneralLogEvent::AC_UPDATE,
-            allowedAdminView: false,
-            failed: true,
-            source: config('app.name')
-        ));
+            ]));
 
         return redirect()->route('brba.accountjob.overview');
     }

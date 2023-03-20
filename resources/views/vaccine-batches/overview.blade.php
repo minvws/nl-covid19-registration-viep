@@ -10,16 +10,14 @@
                 <a class="button" href="{{ route("vaccineBatches.import_csv")}}">{{__('Import CSV')}}</a>
             </div>
 
-            <br>
-
             @if($apiError || $hpkCodeApiError)
                 @if($apiError)
-                    <div class="error">
+                    <div class="error" role="group" aria-label="{{__('error') }}">
                         <p>{{ __('There is a problem in the connection to the :endpoint. Please try again later.', ['endpoint' => 'API']) }}</p>
                     </div>
                 @endif
                 @if($hpkCodeApiError)
-                    <div class="error">
+                    <div class="error" role="group" aria-label="{{__('error') }}">
                         <p>{{ __('There is a problem in the connection to the :endpoint. Please try again later.', ['endpoint' => 'HPK Codes API']) }}</p>
                     </div>
                 @endif
@@ -38,8 +36,8 @@
                     </form>
                 </section>
 
-                <div class="horizontal-scroll">
-                    <form action="{{ route("vaccineBatches.create")}}" method="POST">
+                <div class="horizontal-scroll nowrap">
+                    <form action="{{ route("vaccineBatches.create")}}" method="POST" >
                         @csrf
                         <table>
                             <thead>

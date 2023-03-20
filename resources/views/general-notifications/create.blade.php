@@ -6,7 +6,7 @@
             <h1>{{ $notification ? __('Update general notification') : __('Create general notification') }}</h1>
 
             @if($notification?->deleted_at)
-                <p class="error" id="is-deleted-message">
+                <p class="error" id="is-deleted-message" role="group" aria-label="{{__('error') }}">
                     <span>{{__('Explanation')}}:</span>
                     {{ __('General notification deleted at :date', ['date' => $notification?->deleted_at?->format('Y-m-d\TH:i')]) }}
                 </p>
@@ -88,8 +88,7 @@
                         </div>
                     </div>
 
-                    <div>
-                        <label for="needs_confirmation">{{  __('Needs confirmation') }}</label>
+                    <div class="checkbox">
                         <div>
                             <input
                                 type="checkbox"
@@ -99,12 +98,12 @@
                                 value="1"
                                 @if(old('needs_confirmation', $notification?->needs_confirmation ? '1' : '') === '1') checked @endif
                             />
-                            <x-input-error for="needs_confirmation" id="needs_confirmation_error" />
+                            <label for="needs_confirmation">{{  __('Needs confirmation') }}</label>
                         </div>
+                            <x-input-error for="needs_confirmation" id="needs_confirmation_error" />
                     </div>
 
-                    <div>
-                        <label for="is_enabled">{{  __('Enabled') }}</label>
+                    <div class="checkbox">
                         <div>
                             <input
                                 type="checkbox"
@@ -114,8 +113,9 @@
                                 value="1"
                                 @if(old('is_enabled', $notification?->is_enabled ? '1' : '') === '1') checked @endif
                             />
-                            <x-input-error for="is_enabled" id="is_enabled_error" />
+                            <label for="is_enabled">{{  __('Enabled') }}</label>
                         </div>
+                        <x-input-error for="is_enabled" id="is_enabled_error" />
                     </div>
 
                     <div>

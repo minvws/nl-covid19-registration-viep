@@ -16,7 +16,7 @@
         href="/?logo=0"
         class="ro-logo"
         aria-label="{{__('Rijksoverheid logo, go to the KES homepage') }}">
-        <img src="/huisstijl/img/ro-logo.svg" alt="" />
+        <img src="/huisstijl/img/ro-logo.svg" alt="Logo Rijksoverheid" />
         VIEP
     </a>
 @endif

@@ -10,7 +10,6 @@ use App\Models\HasAmpCode;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use MinVWS\Logging\Laravel\Events\Logging\AmpUploadEvent;
-use MinVWS\Logging\Laravel\Events\Logging\GeneralLogEvent;
 use MinVWS\Logging\Laravel\LogService;
 
 class AmpService
@@ -77,15 +76,12 @@ class AmpService
 
         /** @var User $loggedInUser */
         $loggedInUser = Auth::user();
-        $this->logService->log(new AmpUploadEvent(
-            actor: $loggedInUser,
-            target: $user,
-            data: $data,
-            piiData: [],
-            actionCode: GeneralLogEvent::AC_CREATE,
-            allowedAdminView: false,
-            failed: $result,
-            source: config('app.name')
-        ));
+        $this->logService->log((new AmpUploadEvent())
+            ->asCreate()
+            ->withActor($loggedInUser)
+            ->withTarget($user)
+            ->withSource(config('app.name'))
+            ->withFailed($result, $data['error_message'] ?? '')
+            ->withData($data));
     }
 }

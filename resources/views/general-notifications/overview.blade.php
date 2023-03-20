@@ -8,59 +8,68 @@
         <div class="actions">
             <a class="button" href="{{ route("general-notifications.create")}}">{{__('Create new general notification')}}</a>
         </div>
-        <br>
 
         <section class="filter">
             <div>
                 <button aria-expanded="false" data-show-filters-label="{{__('Show filters')}}" data-hide-filters-label="{{__('Hide filters')}}">{{__('Show filters')}}</button>
             </div>
 
-            <form action="" method="POST" hidden>
+            <form action="" method="POST" hidden class="horizontal-view">
                 @csrf
-                <label for="filters_keyword">{{__('Keyword')}} <br><small>{{__('You can filter on title')}}</small></label>
-                <input id="filters_keyword" name="filters[keyword]" placeholder="{{__('E.g search by title')}}" type="text" value="{{data_get(Request::get('filters'), 'keyword')}}">
-
-                <h4>{{__('Notification status')}}</h4>
                 <div>
-                    <input
-                        type="checkbox"
-                        id="filters_is_enabled"
-                        name="filters[is_enabled]"
-                        value="1"
-                        @if(data_get(Request::get('filters'), 'is_enabled', Request::has('filters') ?: '1') === '1') checked @endif
-                    />
-                    <label for="filters_is_enabled">{{  __('Enabled') }}</label>
+                    <label for="filters_keyword">{{__('Keyword')}} 
+                    <p class="nota-bene">{{__('You can filter on title')}}</p></label>
+                    <input id="filters_keyword" name="filters[keyword]" placeholder="{{__('E.g search by title')}}" type="text" value="{{data_get(Request::get('filters'), 'keyword')}}">
                 </div>
 
-                <div>
-                    <input
-                        type="checkbox"
-                        id="filters_is_disabled"
-                        name="filters[is_disabled]"
-                        value="1"
-                        @if(data_get(Request::get('filters'), 'is_disabled') === '1') checked @endif
-                    />
-                    <label for="filters_is_disabled">{{  __('Disabled') }}</label>
-                </div>
+                <fieldset class="grouped-choice-list">
+                <legend>{{__('Notification status')}}</legend>
+                    <div class="checkbox">
+                        <div class="horizontal-view">
+                            <input
+                                type="checkbox"
+                                id="filters_is_enabled"
+                                name="filters[is_enabled]"
+                                value="1"
+                                @if(data_get(Request::get('filters'), 'is_enabled', Request::has('filters') ?: '1') === '1') checked @endif
+                            />
+                            <label for="filters_is_enabled">{{  __('Enabled') }}</label>
+                        </div>
+                    </div>
 
-                <div>
-                    <input
-                        type="checkbox"
-                        id="filters_is_deleted"
-                        name="filters[is_deleted]"
-                        value="1"
-                        @if(data_get(Request::get('filters'), 'is_deleted') === '1') checked @endif
-                    />
-                    <label for="filters_is_deleted">{{  __('Deleted') }}</label>
-                </div>
+                    <div class="checkbox">
+                        <div class="horizontal-view">
+                            <input
+                                type="checkbox"
+                                id="filters_is_disabled"
+                                name="filters[is_disabled]"
+                                value="1"
+                                @if(data_get(Request::get('filters'), 'is_disabled') === '1') checked @endif
+                            />
+                            <label for="filters_is_disabled">{{  __('Disabled') }}</label>
+                        </div>
+                    </div>
 
+                    <div class="checkbox">
+                        <div class="horizontal-view">
+                            <input
+                                type="checkbox"
+                                id="filters_is_deleted"
+                                name="filters[is_deleted]"
+                                value="1"
+                                @if(data_get(Request::get('filters'), 'is_deleted') === '1') checked @endif
+                            />
+                            <label for="filters_is_deleted">{{  __('Deleted') }}</label>
+                        </div>
+                    </div>
+                </fieldset>
 
                 <button type="submit">{{__("Filter")}}</button>
             </form>
         </section>
 
         @if(count($generalNotifications))
-            <div class="horizontal-scroll">
+            <div class="horizontal-scroll nowrap">
                 <table>
                     <thead>
                         <tr>

@@ -9,16 +9,13 @@
 @section('content')
     <article>
         <div>
-            <p class="explanation">This is the second screening. You can accept or reject the request, or move it back to the first screening.</p>
-            <br>
-            <br>
-            <br>
+            <p class="explanation" role="group" aria-label="{{__('explanation') }}">This is the second screening. You can accept or reject the request, or move it back to the first screening.</p>
 
             @if(Session::has('success'))
                 <p class="success">{{Session::get('success')}}</p>
             @endif
             @if(Session::has('error'))
-                <p class="error">{{Session::get('error')}}</p>
+                <p class="error" role="group" aria-label="{{__('error') }}">{{Session::get('error')}}</p>
             @endif
 
             <x-screening-table :screening="$screening" />
@@ -32,7 +29,6 @@
                       <textarea name="remark" placeholder="Reason for rejection"></textarea>
                       <input type="hidden" name="new_state" value="{{\App\Models\Screening::REJECTED}}">
                       <input type="submit" value="Reject screening">
-                      <br>
                   </form>
               </div>
                 <div role="group">
@@ -41,7 +37,6 @@
                         <textarea name="remark" placeholder="Reason for return"></textarea>
                         <input type="hidden" name="new_state" value="{{\App\Models\Screening::FIRST}}">
                         <input type="submit" value="Return to first screening">
-                        <br>
                     </form>
                 </div>
                 <div role="group">
@@ -49,7 +44,6 @@
                         @csrf
                         <input type="hidden" name="new_state" value="{{\App\Models\Screening::APPROVED}}">
                         <input type="submit" value="Approve screening">
-                        <br>
                     </form>
                 </div>
             </div>

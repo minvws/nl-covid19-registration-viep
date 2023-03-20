@@ -34,11 +34,11 @@
         </dl>
 
         <div class="actions">
-            <button id="executePrint" class="no-print">&#128438; {{__('Print Document')}}</button>
+            <button id="executePrint" class="no-print">{{__('Print Document')}}</button>
 
             <div class="no-print">
                 <a class="button" href="{{ route("pdf.brba.download", ['uuid' => $user->uuid])}}">
-                    <span class="ro-icon ro-icon-download"></span> {{__('Download PDF')}}
+                    <span class="ro-icon ro-icon-download" style="margin: 0"></span> {{__('Download PDF')}}
                 </a>
             </div>
         </div>

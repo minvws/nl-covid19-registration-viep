@@ -3,15 +3,16 @@
 @section('content')
     <article>
         <div>
+            <h1>{{ __('Account') }}</h1>
             @if(Auth::user()->password_updated_at !== null)
-            <h1>{{ __('Update Password') }}</h1>
+            <h2>{{ __('Update Password') }}</h2>
             <div class="actions">
                 @if(auth()->user()->hasEnabledTwoFactorAuthentication())
-                <a class="button secondary" href="{{ route("profile.two-factor")}}">{{__('2 factor recovery codes')}}</a>
+                <a class="button ghost" href="{{ route("profile.two-factor")}}">{{__('2 factor recovery codes')}}</a>
                 @endif
             </div>
             @else
-            <h1>{{ __('Activate account') }}</h1>
+            <h2>{{ __('Activate account') }}</h2>
 
             <p>{{ __('Choose a new strong password to activate you account.') }}</p>
             <p>{!! __('Tip: a good password is long, easy to remember & type, but hard to guess. For example: unless someone who knows you well could guess it, &#34;quantum danger banana bread puppy&#34; is a good password.') !!}</p>

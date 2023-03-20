@@ -4,6 +4,8 @@
         "build": "npm run production",
         "check-browser-compat": "eslint --no-eslintrc --config .eslintrc.browser-compat.json --no-ignore dist/js/app.js",
         "dev": "npm run development",
+        "css:dev": "sass resources/scss/app.scss:public/css/app.css --load-path=node_modules/",
+        "css:watch": "npm run css:dev -- --watch",
         "development": "mix",
         "hot": "mix watch --hot",
         "lint": "eslint .",
@@ -18,14 +20,16 @@
         "libsodium-wrappers": "^0.7.11"
     },
     "devDependencies": {
+        "@minvws/manon": "3.0.0",
         "axios": "^1.3",
         "better-npm-audit": "^3.7.3",
-        "eslint": "^8.35.0",
+        "eslint": "^8.36.0",
         "eslint-config-prettier": "^8.7.0",
         "eslint-plugin-compat": "^4.1.1",
         "eslint-plugin-prettier": "^4.2.1",
         "laravel-mix": "^6.0.49",
         "lodash": "^4.17.19",
-        "postcss": "^8.4.21"
+        "postcss": "^8.4.21",
+        "sass": "^1.37.5"
     }
 }

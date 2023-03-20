@@ -5,9 +5,8 @@
 <article>
     <div>
         <h1>{{__('BRBA Account Requests')}}</h1>
-        <br>
 
-        <div class="horizontal-scroll">
+        <div class="horizontal-scroll nowrap">
             <table>
                 <thead>
                   <tr>
@@ -44,10 +43,13 @@
                 </tbody>
             </table>
         </div>
+    </div>
+</article>
 
-
-        <h1>{{__('Account Request History')}}</h1>
-        <div class="horizontal-scroll">
+<article>
+    <div>
+        <h2>{{__('Account Request History')}}</h2>
+        <div class="horizontal-scroll nowrap">
             <table>
                 <thead>
                   <tr>

@@ -31,9 +31,11 @@ class FailedTwoFactorLoginResponse extends \Laravel\Fortify\Http\Responses\Faile
         /** @var User $user */
         $user = $request->challengedUser();
 
-        $this->logService->log(new UserLoginTwoFactorFailedEvent(
-            actor: $user,
-        ));
+        $this->logService->log((new UserLoginTwoFactorFailedEvent())
+            ->asExecute()
+            ->withActor($user)
+            ->withSource(config('app.name'))
+            ->withFailed(true, 'failed 2fa'));
 
         return parent::toResponse($request);
     }

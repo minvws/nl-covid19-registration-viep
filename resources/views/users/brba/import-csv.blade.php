@@ -6,7 +6,7 @@
     <div>
         @if ($errors->importValidation->any())
             @foreach ($errors->importValidation->messages() as $lineNumber => $errorMessages)
-            <div class="error">
+            <div class="error" role="group" aria-label="{{__('error') }}">
                 <p>{{ __('The following validation errors have been found in line number :lineNumber', ['lineNumber' => $lineNumber]) }}</p>
                 <ul>
                     @foreach ($errorMessages as $errorMessage)
@@ -18,7 +18,7 @@
         @endif
 
         @if ($errors->fileUpload->any())
-            <div class="error">
+            <div class="error" role="group" aria-label="{{__('error') }}">
                 <ul>
                     @foreach ($errors->fileUpload->messages() as $errorMessages)
                         @foreach ($errorMessages as $errorMessage)
@@ -41,7 +41,7 @@
 
         <div class="explanation" role="group" aria-label="{{__('Explanation')}}">
             <span>{{__('Explanation')}}:</span>
-            <h1>{{__('Quickstart')}}</h1>
+            <h2>{{__('Quickstart')}}</h2>
             <ol>
                 <li>{{__('Upload your file in CSV format')}}</li>
                 <li>{{__('Do NOT use a header line')}}</li>

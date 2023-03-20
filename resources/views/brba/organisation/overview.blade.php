@@ -5,9 +5,8 @@
 <article>
     <div>
         <h1>{{__('BRBA Organisations')}}</h1>
-        <br>
 
-        <div class="horizontal-scroll">
+        <div class="horizontal-scroll nowrap">
             <table>
                 <thead>
                   <tr>

@@ -1,7 +1,7 @@
 @extends('layouts.guest')
 
 @section('content')
-<section class="auth">
+<section class="layout-authentication">
     <div>
         <h1>{{ __('Login to application') }} {{ config('app.mode') }}</h1>
 
@@ -23,12 +23,14 @@
                 <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9]*" required autofocus autocomplete="off" x-ref="code" />
             </div>
 
-            <x-button>{{ __('Login') }}</x-button>
-
-            <a class="button secondary" href="{{ route('two-factor.recovery') }}">{{ __('Use a recovery code') }}</a>
             <p class="de-emphasized">
-                {{ __('If you dont have the authentication code, you can use your recovery code instead') }}
+            {{ __('If you dont have the authentication code, you can use your recovery code instead') }}
             </p>
+
+            <div class="horizontal-view">
+                <a class="button ghost" href="{{ route('two-factor.recovery') }}">{{ __('Use a recovery code') }}</a>
+                <x-button>{{ __('Login') }}</x-button>
+            </div>
         </form>
     </div>
 </section>

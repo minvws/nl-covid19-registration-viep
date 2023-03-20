@@ -64,7 +64,7 @@
                 </div>
             </fieldset>
 
-            <fieldset>
+            <fieldset class="grouped-choice-list">
                 <legend>{{__('Roles')}}</legend>
                 <x-input-error for="roles" id="role_error" />
 
@@ -72,12 +72,16 @@
             </fieldset>
 
             @if ($ampUploadEnabled)
-            <fieldset>
-            <legend>{{__('Upload to AMP')}}</legend>
-                <div>
-                    <input type="checkbox" id="upload_amp" name="upload_amp" checked>
-                    <label for="upload_amp">{{__("Upload directly to AMP")}}</label>
-                    <span class="nota-bene">{{__("If this box is checked, the credentials will automatically be uploaded to AMP")}}</span>
+            <fieldset class="grouped-choice-list">
+                <legend>{{__('Upload to AMP')}}</legend>
+                <div class="checkbox">
+                    <div class="horizontal-view">
+                        <input type="checkbox" id="upload_amp" name="upload_amp" checked>
+                        <div>
+                            <label for="upload_amp">{{__("Upload directly to AMP")}}</label>
+                            <span class="nota-bene">{{__("If this box is checked, the credentials will automatically be uploaded to AMP")}}</span>
+                        </div>
+                    </div>
                 </div>
             </fieldset>
             @endif

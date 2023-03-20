@@ -1,18 +1,18 @@
 @extends('layouts.guest')
 
 @section('content')
-<section class="auth">
+<section class="layout-authentication">
     <div>
         <h1>{{ __('Login to application') }} {{ config('app.mode') }}</h1>
         <p>{{ __('Here you can login with your email account') }}</p>
 
         @if (session('status-error'))
-            <div class="error">
+            <div class="error" role="group" aria-label="{{__('error') }}">
                 {{ session('status-error') }}
             </div>
         @endif
         @if (session('status-confirmation'))
-            <div class="confirmation">
+            <div class="confirmation" role="group" aria-label="{{__('confirmation') }}">
                 {{ session('status-confirmation') }}
             </div>
         @endif

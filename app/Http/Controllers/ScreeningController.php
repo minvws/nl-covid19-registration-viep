@@ -14,7 +14,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use MinVWS\Crypto\Laravel\Exceptions\CryptoException;
 use MinVWS\Crypto\Laravel\Factory;
-use MinVWS\Logging\Laravel\Events\Logging\GeneralLogEvent;
 use MinVWS\Logging\Laravel\LogService;
 
 class ScreeningController extends BaseController
@@ -194,20 +193,16 @@ class ScreeningController extends BaseController
 
             /** @var User $loggedInUser */
             $loggedInUser = Auth::user();
-            $this->logService->log(new ScreeningFlowEvent(
-                actor: $loggedInUser,
-                target: null,
-                data: [
+            $this->logService->log((new ScreeningFlowEvent())
+                ->asUpdate()
+                ->withActor($loggedInUser)
+                ->withSource(config('app.name'))
+                ->withFailed(true)
+                ->withData([
                     'screening_id' => $screening->id,
                     'old_state' => $oldState,
                     'new_state' => $newState,
-                ],
-                piiData: [],
-                actionCode: GeneralLogEvent::AC_UPDATE,
-                allowedAdminView: false,
-                failed: true,
-                source: config('app.name')
-            ));
+                ]));
 
             return;
         }
@@ -232,20 +227,15 @@ class ScreeningController extends BaseController
 
         /** @var User $loggedInUser */
         $loggedInUser = Auth::user();
-        $this->logService->log(new ScreeningFlowEvent(
-            actor: $loggedInUser,
-            target: null,
-            data: [
+        $this->logService->log((new ScreeningFlowEvent())
+            ->asUpdate()
+            ->withActor($loggedInUser)
+            ->withSource(config('app.name'))
+            ->withData([
                 'screening_id' => $screening->id,
                 'old_state' => $oldState,
                 'new_state' => $newState,
-            ],
-            piiData: [],
-            actionCode: GeneralLogEvent::AC_UPDATE,
-            allowedAdminView: false,
-            failed: false,
-            source: config('app.name')
-        ));
+            ]));
 
         $screening->histories()->create([
             'user_id' => Auth::user()->id ?? null,

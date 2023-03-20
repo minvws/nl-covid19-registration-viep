@@ -16,7 +16,7 @@
         @if ($notification->needs_confirmation)
         <form method="POST" class="line-form general-notification-form" action="{{ route('general-notifications.markRead') }}">
             @error('resolvedIds')
-            <p class="error">{{ $message }}</p>
+            <p class="error" role="group" aria-label="{{__('error') }}">{{ $message }}</p>
             @enderror
 
             <div class="required">

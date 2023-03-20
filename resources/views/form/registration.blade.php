@@ -8,13 +8,13 @@
             <input type="hidden" name="pubkey" id="pubkey" value="{{ config('crypto.pubkey_client') }}">
             @csrf
 
-            <p class="explanation">{{ __('form.bsnInfo') }}</p>
+            <p class="explanation" role="group" aria-label="{{__('explanation') }}">{{ __('form.bsnInfo') }}</p>
 
             <fieldset data-collect="bsn">
                 <legend>{{ __('form.persoonsgegevens') }}</legend>
 
                 {{-- Content provided via JavaScript --}}
-                <p class="error hidden" id="name_status_text"></p>
+                <p class="error hidden" id="name_status_text" role="group" aria-label="{{__('error') }}"></p>
 
                 <div class="required">
                     <label for="birthDate">{{ __('form.birthDate') }}</label>

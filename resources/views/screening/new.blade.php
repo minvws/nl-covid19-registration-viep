@@ -9,36 +9,36 @@
 @section('content')
     <article>
         <div>
-            <p class="explanation">This screening is new. You can move it to first screening or reject it directly.</p>
-            <br>
-            <br>
-            <br>
+          <section>
+            <p class="explanation" role="group" aria-label="{{__('explanation') }}"><span>{{__('explanation') }}:</span> This screening is new. You can move it to first screening or reject it directly.</p>
 
             <x-screening-table-readonly :screening="$screening" />
 
-            <div class="tiles column-2">
-              <div role="group">
-                  <form method="post" action="{{route('screening.update', ['id' => $screening->id])}}">
-                      @csrf
-                      <input type="hidden" name="new_state" value="{{\App\Models\Screening::FIRST}}">
-                      <input type="submit" value="Move request to first screening">
-                  </form>
-              </div>
+            <h2>Actions</h2>
+            <form method="post" action="{{route('screening.update', ['id' => $screening->id])}}" class="inline">
+                @csrf
+                <input type="hidden" name="new_state" value="{{\App\Models\Screening::FIRST}}">
+                <input type="submit" value="Move request to first screening">
+            </form>
 
-              <div role="group">
-                  <form method="post" action="{{route('screening.update', ['id' => $screening->id])}}">
-                      @csrf
-                      <textarea name="remark" placeholder="Reason for rejection"></textarea>
-                      <input type="hidden" name="new_state" value="{{\App\Models\Screening::REJECTED}}">
-                      <input type="submit" value="Reject request">
-                  </form>
-              </div>
-            </div>
+            <form method="post" action="{{route('screening.update', ['id' => $screening->id])}}" class="horizontal-view">
+                @csrf
+                <div>
+                  <label for="rejection-reason">Reason for rejection</label>
+                  <textarea name="remark" placeholder="Reason for rejection" id="rejection-reason"></textarea>
+                  <input type="hidden" name="new_state" value="{{\App\Models\Screening::REJECTED}}">
+                </div>
+                <input type="submit" value="Reject request">
+            </form>
+          </section>
 
+          <section>
             <x-history-table :historable="$screening" />
+          </section>
 
+          <section>
             <x-screening-raw-data :screening="$screening" />
-
+          </section>
 
         </div>
     </article>

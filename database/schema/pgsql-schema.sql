@@ -364,6 +364,17 @@ ALTER TABLE ONLY public.general_notification_user
 
 GRANT SELECT,INSERT,REFERENCES,DELETE,UPDATE ON TABLE public.general_notification_user TO viep;
 
+-- Datum : 12-01-2023
+-- Wie : Joshua
+-- Waarom : Changed the 'response_data' status to 'field_checks'
+
+-- --------------------------------------------------------------------
+alter table screening
+  rename column response_data to field_checks;
+
+alter table screening
+  add todo_checks json;
+
 -- Datum : 19-01-2023
 -- Wie : Mario
 -- Waarom : UUID needed for synchronisation from Viep to H4

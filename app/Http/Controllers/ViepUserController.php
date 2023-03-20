@@ -25,7 +25,6 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\ValidationException;
 use MinVWS\Logging\Laravel\Events\Logging\AccountChangeLogEvent;
 use MinVWS\Logging\Laravel\Events\Logging\ActivateAccountLogEvent;
-use MinVWS\Logging\Laravel\Events\Logging\GeneralLogEvent;
 use MinVWS\Logging\Laravel\Events\Logging\ResetCredentialsLogEvent;
 use MinVWS\Logging\Laravel\Events\Logging\UserCreatedLogEvent;
 use MinVWS\Logging\Laravel\LogService;
@@ -101,19 +100,15 @@ class ViepUserController extends BaseController
 
             /** @var User $loggedInUser */
             $loggedInUser = Auth::user();
-            $this->logService->log(new UserCreatedLogEvent(
-                actor: $loggedInUser,
-                target: $user,
-                data: [
+            $this->logService->log((new UserCreatedLogEvent())
+                ->asCreate()
+                ->withActor($loggedInUser)
+                ->withTarget($user)
+                ->withSource(config('app.name'))
+                ->withData([
                     'type' => 'viep',
                     'user_id' => $user->id,
-                ],
-                piiData: [],
-                actionCode: GeneralLogEvent::AC_CREATE,
-                allowedAdminView: false,
-                failed: false,
-                source: config('app.name')
-            ));
+                ]));
         } catch (UserException $exception) {
             Session::flash('message', $exception->getMessage());
             Session::flash('class', 'error');
@@ -160,21 +155,16 @@ class ViepUserController extends BaseController
 
         /** @var User $loggedInUser */
         $loggedInUser = Auth::user();
-        $this->logService->log(new ActivateAccountLogEvent(
-            actor: $loggedInUser,
-            target: $user,
-            data: [
+        $this->logService->log((new ActivateAccountLogEvent())
+            ->asUpdate()
+            ->withActor($loggedInUser)
+            ->withTarget($user)
+            ->withSource(config('app.name'))
+            ->withData([
                 'user_id' => $user->id,
                 'active' => 1,
                 'type' => 'viep',
-            ],
-            piiData: [],
-            actionCode: GeneralLogEvent::AC_UPDATE,
-            allowedAdminView: false,
-            failed: false,
-            source: config('app.name')
-        ));
-
+            ]));
 
         Session::flash('message', __('User activated'));
         Session::flash('class', 'confirmation');
@@ -194,20 +184,16 @@ class ViepUserController extends BaseController
 
         /** @var User $loggedInUser */
         $loggedInUser = Auth::user();
-        $this->logService->log(new ActivateAccountLogEvent(
-            actor: $loggedInUser,
-            target: $user,
-            data: [
+        $this->logService->log((new ActivateAccountLogEvent())
+            ->asUpdate()
+            ->withActor($loggedInUser)
+            ->withTarget($user)
+            ->withSource(config('app.name'))
+            ->withData([
                 'user_id' => $user->id,
                 'active' => 0,
                 'type' => 'viep',
-            ],
-            piiData: [],
-            actionCode: GeneralLogEvent::AC_UPDATE,
-            allowedAdminView: false,
-            failed: false,
-            source: config('app.name')
-        ));
+            ]));
 
         Session::flash('message', __('User deactivated'));
         Session::flash('class', 'confirmation');
@@ -232,21 +218,17 @@ class ViepUserController extends BaseController
 
         /** @var User $loggedInUser */
         $loggedInUser = Auth::user();
-        $this->logService->log(new AccountChangeLogEvent(
-            actor: $loggedInUser,
-            target: $user,
-            data: [
+        $this->logService->log((new AccountChangeLogEvent())
+            ->asUpdate()
+            ->withActor($loggedInUser)
+            ->withTarget($user)
+            ->withSource(config('app.name'))
+            ->withEventCode(AccountChangeLogEvent::EVENTCODE_ROLES)
+            ->withData([
                 'user_id' => $user->id,
                 'roles' => $user->roles,
                 'type' => 'viep',
-            ],
-            piiData: [],
-            actionCode: GeneralLogEvent::AC_UPDATE,
-            allowedAdminView: false,
-            failed: false,
-            source: config('app.name'),
-            eventCode: AccountChangeLogEvent::EVENTCODE_ROLES
-        ));
+            ]));
 
         return back()->withInput();
     }
@@ -268,22 +250,19 @@ class ViepUserController extends BaseController
 
         /** @var User $loggedInUser */
         $loggedInUser = Auth::user();
-        $this->logService->log(new AccountChangeLogEvent(
-            actor: $loggedInUser,
-            target: $user,
-            data: [
+        $this->logService->log((new AccountChangeLogEvent())
+            ->asUpdate()
+            ->withActor($loggedInUser)
+            ->withTarget($user)
+            ->withSource(config('app.name'))
+            ->withEventCode(AccountChangeLogEvent::EVENTCODE_USERDATA)
+            ->withData([
                 'user_id' => $user->id,
                 'type' => 'viep',
-            ],
-            piiData: [
+            ])
+            ->withPiiData([
                 'name' => $user->name,
-            ],
-            actionCode: GeneralLogEvent::AC_UPDATE,
-            allowedAdminView: false,
-            failed: false,
-            source: config('app.name'),
-            eventCode: AccountChangeLogEvent::EVENTCODE_USERDATA
-        ));
+            ]));
 
         return back()->withInput();
     }
@@ -302,20 +281,16 @@ class ViepUserController extends BaseController
 
         /** @var User $loggedInUser */
         $loggedInUser = Auth::user();
-        $this->logService->log(new AccountChangeLogEvent(
-            actor: $loggedInUser,
-            target: $user,
-            data: [
-                'type' => 'viep',
+        $this->logService->log((new AccountChangeLogEvent())
+            ->asUpdate()
+            ->withActor($loggedInUser)
+            ->withTarget($user)
+            ->withSource(config('app.name'))
+            ->withEventCode(AccountChangeLogEvent::EVENTCODE_ADDRESS)
+            ->withData([
                 'user_id' => $user->id,
-            ],
-            piiData: [],
-            actionCode: GeneralLogEvent::AC_UPDATE,
-            allowedAdminView: false,
-            failed: false,
-            source: config('app.name'),
-            eventCode: AccountChangeLogEvent::EVENTCODE_ADDRESS
-        ));
+                'type' => 'viep',
+            ]));
 
         Session::flash('message', __('Location modified'));
         Session::flash('class', 'confirmation');
@@ -352,22 +327,18 @@ class ViepUserController extends BaseController
 
         /** @var User $loggedInUser */
         $loggedInUser = Auth::user();
-        $this->logService->log(new ResetCredentialsLogEvent(
-            actor: $loggedInUser,
-            target: $user,
-            data: [
+        $this->logService->log((new ResetCredentialsLogEvent())
+            ->asUpdate()
+            ->withActor($loggedInUser)
+            ->withTarget($user)
+            ->withSource(config('app.name'))
+            ->withData([
                 'user_id' => $user->id,
                 'type' => 'viep',
                 'password_reset' => $request->request->getBoolean('change_pwd', false),
                 '2fa_reset' => $request->request->getBoolean('change_2fa', false),
                 'upload_to_amp' => $request->request->getBoolean('upload_amp', false)
-            ],
-            piiData: [],
-            actionCode: GeneralLogEvent::AC_UPDATE,
-            allowedAdminView: false,
-            failed: false,
-            source: config('app.name')
-        ));
+            ]));
 
         return view('users.viep.created')
             ->with('user', $user)

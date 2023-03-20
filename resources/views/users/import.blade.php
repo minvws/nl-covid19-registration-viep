@@ -13,9 +13,9 @@
         </form>
 
 
-        <div class="explanation" role="group" aria-label="toelichting">
+        <div class="explanation" role="group" aria-label="{{__('explanation') }}">
             <span>Toelichting:</span>
-            <h1>{{__('Quickstart')}}</h1>
+            <h2>{{__('Quickstart')}}</h2>
             <ol>
                 <li>{{__('Upload your file in CSV or Microsoft Excel format')}}</li>
                 <li>{{__('Do NOT use a header line')}}</li>
@@ -23,7 +23,7 @@
             </ol>
         </div>
 
-        <img alt="excel screenshot" src="/img/excel-upload.jpg"/>
+        <img src="/img/excel-upload.jpg" alt="excel screenshot">
     </div>
 </article>
 

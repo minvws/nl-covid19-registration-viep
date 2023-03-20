@@ -10,15 +10,33 @@
     <article>
         <div>
             <h1>{{__('Screening Overview')}}</h1>
-            <br>
 
-            <a class="button" href="{{route('screening.overview')}}?state=new">New ({{$counts['new']}})</a>
-            <a class="button" href="{{route('screening.overview')}}?state=first">First ({{$counts['first']}})</a>
-            <a class="button" href="{{route('screening.overview')}}?state=second">Second ({{$counts['second']}})</a>
-            <a class="button" href="{{route('screening.overview')}}?state=rejected">Rejected ({{$counts['rejected']}})</a>
-            <a class="button" href="{{route('screening.overview')}}?state=approved">Approved ({{$counts['approved']}})</a>
-            <a class="button" href="{{route('screening.overview')}}?state=rescreen">Rescreen ({{$counts['rescreen']}})</a>
-            <a class="button" href="{{route('screening.overview')}}">All ({{$counts['all']}})</a>
+            <div class="tabs">
+                <ul>
+                    <li>
+                        <a id="overviewButton" href="{{route('screening.overview')}}" aria-current="page">All ({{$counts['all']}})</a>
+                    </li>
+
+                    <li>
+                        <a id="newButton" href="{{route('screening.overview')}}?state=new">New ({{$counts['new']}})</a>
+                    </li>
+                    <li>
+                        <a id="firstButton" href="{{route('screening.overview')}}?state=first">First ({{$counts['first']}})</a>
+                    </li>
+                    <li>
+                        <a id="secondButton" href="{{route('screening.overview')}}?state=second">Second ({{$counts['second']}})</a>
+                    </li>
+                    <li>
+                        <a id="rejectedButton" href="{{route('screening.overview')}}?state=rejected">Rejected ({{$counts['rejected']}})</a>
+                    </li>
+                    <li>
+                        <a id="approvedButton" href="{{route('screening.overview')}}?state=approved">Approved ({{$counts['approved']}})</a>
+                    </li>
+                    <li>
+                        <a id="rescreenButton" href="{{route('screening.overview')}}?state=rescreen">Rescreen ({{$counts['rescreen']}})</a>
+                    </li>
+                </ul>
+            </div>
 
             <section class="filter">
                 <div>
@@ -33,7 +51,7 @@
                 </form>
             </section>
 
-            <div class="horizontal-scroll">
+            <div class="horizontal-scroll nowrap">
                 <table>
                     <thead>
                       <tr>

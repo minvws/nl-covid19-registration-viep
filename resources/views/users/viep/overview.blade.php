@@ -8,7 +8,6 @@
         <div class="actions">
             <a class="button" href="{{ route("users.viep.create")}}">{{__('Create new user')}}</a>
         </div>
-        <br>
 
         <section class="filter">
             <div>
@@ -23,7 +22,7 @@
             </form>
         </section>
 
-        <div class="horizontal-scroll">
+        <div class="horizontal-scroll nowrap">
             <table>
                 <caption>Gebruikersoverzicht:</caption>
                 <thead>

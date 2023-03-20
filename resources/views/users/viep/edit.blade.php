@@ -8,25 +8,25 @@
             <h1>{{__('Modify user')}} {{ $user->email }}</h1>
 
             @if ($errors->any())
-                <div class="error">
+                <div class="error" role="group" aria-label="{{__('error') }}">
                     {{__('An error occured while validating the data')}}
                 </div>
             @endif
 
             @if (isset($user->active) && !$user->active)
-                <div class="warning">
+                <div class="warning" role="group" aria-label="{{__('warning') }}">
                     {{__('This user is inactive')}}
                 </div>
             @endif
 
             @if ($user->suspicious_activity >= 1)
-                <div class="warning">
+                <div class="warning" role="group" aria-label="{{__('warning') }}">
                     {{__('This account is marked as suspicious')}}
                 </div>
             @endif
 
             @if ($user->hasRole(\App\Role::ADMIN) && empty($user->address['street']) && $user->active && !$user->isUzi)
-                <div class="warning">
+                <div class="warning" role="group" aria-label="{{__('warning') }}">
                     {{__('The delivery information is empty. Please fill this before resetting a password, which needs to be send by physical mail to the user.')}}
                 </div>
             @endif

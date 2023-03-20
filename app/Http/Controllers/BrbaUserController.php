@@ -26,7 +26,6 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Session;
 use MinVWS\Logging\Laravel\Events\Logging\AccountChangeLogEvent;
 use MinVWS\Logging\Laravel\Events\Logging\ActivateAccountLogEvent;
-use MinVWS\Logging\Laravel\Events\Logging\GeneralLogEvent;
 use MinVWS\Logging\Laravel\Events\Logging\ResetCredentialsLogEvent;
 use MinVWS\Logging\Laravel\LogService;
 
@@ -156,20 +155,16 @@ class BrbaUserController extends BaseController
 
         /** @var User $loggedInUser */
         $loggedInUser = Auth::user();
-        $this->logService->log(new AccountChangeLogEvent(
-            actor: $loggedInUser,
-            target: $user,
-            data: [
+        $this->logService->log((new AccountChangeLogEvent())
+            ->asUpdate()
+            ->withActor($loggedInUser)
+            ->withTarget($user)
+            ->withSource(config('app.name'))
+            ->withEventCode(AccountChangeLogEvent::EVENTCODE_ADDRESS)
+            ->withData([
                 'type' => 'brba',
                 'user_id' => $user->id,
-            ],
-            piiData: [],
-            actionCode: GeneralLogEvent::AC_UPDATE,
-            allowedAdminView: false,
-            failed: false,
-            source: config('app.name'),
-            eventCode: AccountChangeLogEvent::EVENTCODE_ADDRESS
-        ));
+            ]));
 
         Session::flash('message', __('Location modified'));
         Session::flash('class', 'confirmation');
@@ -192,20 +187,16 @@ class BrbaUserController extends BaseController
 
         /** @var User $loggedInUser */
         $loggedInUser = Auth::user();
-        $this->logService->log(new ActivateAccountLogEvent(
-            actor: $loggedInUser,
-            target: $user,
-            data: [
+        $this->logService->log((new ActivateAccountLogEvent())
+            ->asUpdate()
+            ->withActor($loggedInUser)
+            ->withTarget($user)
+            ->withSource(config('app.name'))
+            ->withData([
                 'user_id' => $user->id,
                 'active' => 1,
                 'type' => 'brba',
-            ],
-            piiData: [],
-            actionCode: GeneralLogEvent::AC_UPDATE,
-            allowedAdminView: false,
-            failed: false,
-            source: config('app.name')
-        ));
+            ]));
 
         Session::flash('message', __('User activated'));
         Session::flash('class', 'confirmation');
@@ -231,20 +222,16 @@ class BrbaUserController extends BaseController
 
         /** @var User $loggedInUser */
         $loggedInUser = Auth::user();
-        $this->logService->log(new ActivateAccountLogEvent(
-            actor: $loggedInUser,
-            target: $user,
-            data: [
+        $this->logService->log((new ActivateAccountLogEvent())
+            ->asUpdate()
+            ->withActor($loggedInUser)
+            ->withTarget($user)
+            ->withSource(config('app.name'))
+            ->withData([
                 'user_id' => $user->id,
                 'active' => 0,
                 'type' => 'brba',
-            ],
-            piiData: [],
-            actionCode: GeneralLogEvent::AC_UPDATE,
-            allowedAdminView: false,
-            failed: false,
-            source: config('app.name')
-        ));
+            ]));
 
         Session::flash('message', __('User deactivated'));
         Session::flash('class', 'confirmation');
@@ -289,22 +276,18 @@ class BrbaUserController extends BaseController
 
         /** @var User $loggedInUser */
         $loggedInUser = Auth::user();
-        $this->logService->log(new ResetCredentialsLogEvent(
-            actor: $loggedInUser,
-            target: $user,
-            data: [
+        $this->logService->log((new ResetCredentialsLogEvent())
+            ->asUpdate()
+            ->withActor($loggedInUser)
+            ->withTarget($user)
+            ->withSource(config('app.name'))
+            ->withData([
                 'user_id' => $user->id,
                 'type' => 'brba',
                 'password_reset' => $request->request->getBoolean('change_pwd', false),
                 '2fa_reset' => $request->request->getBoolean('change_2fa', false),
                 'upload_to_amp' => $request->request->getBoolean('upload_amp', false)
-            ],
-            piiData: [],
-            actionCode: GeneralLogEvent::AC_UPDATE,
-            allowedAdminView: false,
-            failed: false,
-            source: config('app.name')
-        ));
+            ]));
 
         return view('users.brba.created')
             ->with('user', $user)
@@ -330,21 +313,17 @@ class BrbaUserController extends BaseController
 
         /** @var User $loggedInUser */
         $loggedInUser = Auth::user();
-        $this->logService->log(new AccountChangeLogEvent(
-            actor: $loggedInUser,
-            target: $user,
-            data: [
+        $this->logService->log((new AccountChangeLogEvent())
+            ->asUpdate()
+            ->withActor($loggedInUser)
+            ->withTarget($user)
+            ->withSource(config('app.name'))
+            ->withEventCode(AccountChangeLogEvent::EVENTCODE_ROLES)
+            ->withData([
                 'user_id' => $user->id,
                 'roles' => $user->roles,
                 'type' => 'brba',
-            ],
-            piiData: [],
-            actionCode: GeneralLogEvent::AC_UPDATE,
-            allowedAdminView: false,
-            failed: false,
-            source: config('app.name'),
-            eventCode: AccountChangeLogEvent::EVENTCODE_ROLES
-        ));
+            ]));
 
         return back()->withInput();
     }
@@ -367,24 +346,21 @@ class BrbaUserController extends BaseController
 
         /** @var User $loggedInUser */
         $loggedInUser = Auth::user();
-        $this->logService->log(new AccountChangeLogEvent(
-            actor: $loggedInUser,
-            target: $user,
-            data: [
+        $this->logService->log((new AccountChangeLogEvent())
+            ->asUpdate()
+            ->withActor($loggedInUser)
+            ->withTarget($user)
+            ->withSource(config('app.name'))
+            ->withEventCode(AccountChangeLogEvent::EVENTCODE_USERDATA)
+            ->withData([
                 'user_id' => $user->id,
                 'roles' => $user->roles,
                 'type' => 'brba',
-            ],
-            piiData: [
+            ])
+            ->withPiiData([
                 'name' => $user->name,
                 'agb_code' => $user->agbcode,
-            ],
-            actionCode: GeneralLogEvent::AC_UPDATE,
-            allowedAdminView: false,
-            failed: false,
-            source: config('app.name'),
-            eventCode: AccountChangeLogEvent::EVENTCODE_USERDATA
-        ));
+            ]));
 
         return back()->withInput();
     }

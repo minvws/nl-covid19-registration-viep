@@ -8,7 +8,7 @@
             <h1>{{__('Modify BRBA organisation')}} {{ $organisation->label }}</h1>
 
             @if ($errors->any())
-                <div class="error">
+                <div class="error" role="group" aria-label="{{__('error') }}">
                     {{__('An error occurred while validating the data')}}
                 </div>
             @endif

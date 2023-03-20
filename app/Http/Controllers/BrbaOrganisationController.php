@@ -15,7 +15,6 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Session;
-use MinVWS\Logging\Laravel\Events\Logging\GeneralLogEvent;
 use MinVWS\Logging\Laravel\Events\Logging\OrganisationChangeLogEvent;
 use MinVWS\Logging\Laravel\Events\Logging\OrganisationCreatedLogEvent;
 use MinVWS\Logging\Laravel\LogService;
@@ -102,20 +101,15 @@ class BrbaOrganisationController extends BaseController
 
         /** @var User $loggedInUser */
         $loggedInUser = Auth::user();
-        $this->logService->log(new OrganisationCreatedLogEvent(
-            actor: $loggedInUser,
-            target: null,
-            data: [],
-            piiData: [
+        $this->logService->log((new OrganisationCreatedLogEvent())
+            ->asCreate()
+            ->withActor($loggedInUser)
+            ->withSource(config('app.name'))
+            ->withFailed(!$result)
+            ->withPiiData([
                 'name' => $request->get('name'),
                 'agb_code' => $request->get('agb_code'),
-            ],
-            actionCode: GeneralLogEvent::AC_CREATE,
-            allowedAdminView: false,
-            failed: !$result,
-            source: config('app.name')
-        ));
-
+            ]));
 
         return redirect()->route('brba.organisation.overview');
     }
@@ -139,21 +133,18 @@ class BrbaOrganisationController extends BaseController
 
         /** @var User $loggedInUser */
         $loggedInUser = Auth::user();
-        $this->logService->log(new OrganisationChangeLogEvent(
-            actor: $loggedInUser,
-            target: null,
-            data: [
+        $this->logService->log((new OrganisationChangeLogEvent())
+            ->asUpdate()
+            ->withActor($loggedInUser)
+            ->withSource(config('app.name'))
+            ->withFailed(!$result)
+            ->withData([
                 'organisation_id' => $id,
-            ],
-            piiData: [
+            ])
+            ->withPiiData([
                 'name' => $request->get('name'),
                 'agb_code' => $request->get('agb_code'),
-            ],
-            actionCode: GeneralLogEvent::AC_UPDATE,
-            allowedAdminView: false,
-            failed: !$result,
-            source: config('app.name')
-        ));
+            ]));
 
         return redirect()->route('brba.organisation.overview');
     }

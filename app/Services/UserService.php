@@ -10,7 +10,6 @@ use App\Models\BrbaUser;
 use App\Models\User;
 use App\Services\Api\ApiServiceInterface;
 use Auth;
-use MinVWS\Logging\Laravel\Events\Logging\GeneralLogEvent;
 use MinVWS\Logging\Laravel\Events\Logging\UserCreatedLogEvent;
 use MinVWS\Logging\Laravel\LogService;
 
@@ -137,19 +136,15 @@ class UserService
 
         /** @var User $loggedInUser */
         $loggedInUser = Auth::user();
-        $this->logService->log(new UserCreatedLogEvent(
-            actor: $loggedInUser,
-            target: $user,
-            data: [
+        $this->logService->log((new UserCreatedLogEvent())
+            ->asCreate()
+            ->withActor($loggedInUser)
+            ->withTarget($user)
+            ->withSource(config('app.name'))
+            ->withData([
                 'type' => 'brba',
                 'user_id' => $user->id,
-            ],
-            piiData: [],
-            actionCode: GeneralLogEvent::AC_CREATE,
-            allowedAdminView: false,
-            failed: false,
-            source: config('app.name')
-        ));
+            ]));
 
         $user->save();
 

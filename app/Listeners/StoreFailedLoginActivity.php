@@ -42,17 +42,16 @@ class StoreFailedLoginActivity
             'ip_address' => request()->ip()
         ]);
 
-        $this->logService->log(new UserLoginLogEvent(
-            actor: null,
-            data: [
+        $this->logService->log((new UserLoginLogEvent())
+            ->asExecute()
+            ->withSource(config('app.name'))
+            ->withFailed(true, $user?->id ? 'invalid_password' : 'invalid_email')
+            ->withData([
                 'user_id' => $user?->id,
                 'user_roles' => $user?->roles,
                 'user_email' => $user?->email ?? $event->credentials['email'],
                 'partial_password_hash' => substr(hash("sha256", $event->credentials['password']), 0, 16),
-            ],
-            failed: true,
-            failedReason: $user?->id ? 'invalid_password' : 'invalid_email'
-        ));
+            ]));
     }
 
     private function getLoginUser(Failed $event): ?User

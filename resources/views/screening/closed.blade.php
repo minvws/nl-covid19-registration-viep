@@ -9,10 +9,7 @@
 @section('content')
     <article>
         <div>
-            <p class="explanation">This screening is closed. You can only reopen it if it has been rejected. In that case, it will be reset to new.</p>
-            <br>
-            <br>
-            <br>
+            <p class="explanation" role="group" aria-label="{{__('explanation') }}">This screening is closed. You can only reopen it if it has been rejected. In that case, it will be reset to new.</p>
 
             <x-screening-table-readonly :screening="$screening" />
 

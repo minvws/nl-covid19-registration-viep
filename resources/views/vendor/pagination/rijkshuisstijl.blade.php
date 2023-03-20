@@ -1,6 +1,6 @@
 @if ($paginator->hasPages())
     <div class="pagination">
-        <p class="">
+        <p class="nota-bene">
             {!! __('Showing') !!}
             <span class="">{{ $paginator->firstItem() }}</span>
             {!! __('to') !!}

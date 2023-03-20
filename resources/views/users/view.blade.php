@@ -8,13 +8,13 @@
             <h1>{{__('View user')}} {{ $user->email }}</h1>
 
             @if (isset($user->active) && !$user->active)
-                <div class="warning">
+                <div class="warning" role="group" aria-label="{{__('warning') }}">
                     {{__('This user is inactive')}}
                 </div>
             @endif
 
             @if ($user::hasSuspiciousActivityProperty() && $user->suspicious_activity >= 1)
-                <div class="warning">
+                <div class="warning" role="group" aria-label="{{__('warning') }}">
                     {{__('This account is marked as suspicious')}}
                 </div>
             @endif
@@ -128,7 +128,7 @@
                         <legend>{{__('Features')}}</legend>
                     </fieldset>
                     @foreach ($availableFeatures as $feature)
-                        <div>
+                        <div class="checkbox">
                             <input
                                     type="checkbox"
                                     id="feature-{{$feature['name']}}"

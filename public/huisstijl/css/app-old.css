@@ -1,19 +1,18 @@
-@import 'manon-ruby-red.css'; /* v.3.0.2 */
 
 /* Overrides on Manon */
-template {
+/*template {
     display: none;
-}
+}*/
 
 /* Actions */
-section > div .actions,
+/*section > div .actions,
 article > div .actions {
   display: flex;
   align-content: center;
   justify-content: flex-end;
-}
+}*/
 
-section > div .actions > *,
+/*section > div .actions > *,
 article > div .actions > * {
   margin-left: 1rem;
-}
+}*/

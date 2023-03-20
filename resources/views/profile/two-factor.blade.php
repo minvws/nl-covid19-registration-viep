@@ -18,7 +18,7 @@
             @else
                 <p>{{ __('2 factor security is not activated for your account') }}</p>
             @endif
-            <a class="button secondary" href="{{ route("profile.generate-recovery-codes")}}">{{__('Generate new recovery codes')}}</a>
+            <a class="button ghost" href="{{ route("profile.generate-recovery-codes")}}">{{__('Generate new recovery codes')}}</a>
         </div>
     </article>
 @endsection

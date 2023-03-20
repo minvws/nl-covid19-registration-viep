@@ -1,4 +1,5 @@
 <table>
+    <h2>@lang('History')</h2>
     <caption>@lang('History'):</caption>
     <thead>
         <tr>
