@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Exceptions\UserException;
+use App\Exceptions\AmpException;
 use App\Models\AbstractUser;
 use App\Models\HasAmpCode;
 use App\Models\User;
@@ -53,12 +53,9 @@ class AmpService
             $csvContent = $this->csvService->generate($user);
             $result = $this->sftpUpload->uploadFile($user->ampcode . ".csv", $csvContent);
             $this->logEvent($user, $result);
-            if ($result === false) {
-                throw UserException::ampUploadFailure('FTP upload failed');
-            }
         } catch (\Exception $e) {
             $this->logEvent($user, false, $e);
-            throw UserException::ampUploadFailure($e->getMessage());
+            throw AmpException::uploadFailure($e->getMessage());
         }
     }
 

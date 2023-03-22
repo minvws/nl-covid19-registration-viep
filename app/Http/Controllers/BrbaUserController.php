@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\AmpException;
 use App\Exceptions\UserException;
 use App\Http\Requests\BrbaUserAddressRequest;
 use App\Http\Requests\BrbaUserRequest;
@@ -243,17 +244,30 @@ class BrbaUserController extends BaseController
      * @param Request $request
      * @param string $id
      *
-     * @return Application|Factory|View
+     * @return Application|Factory|View|RedirectResponse
      */
     public function reset(Request $request, string $id)
     {
         $user = BrbaUser::findOrFail($id);
-        $password = $this->userService->resetPassword(
-            $user->email,
-            $request->request->getBoolean('change_pwd'),
-            $request->request->getBoolean('change_2fa'),
-            $request->request->getBoolean('upload_amp')
-        );
+
+        if ($request->get('upload_amp', false) && ! $user->hasAddress()) {
+            Session::flash('message', __('User has no address, cannot upload to AMP'));
+            Session::flash('class', 'error');
+            return back()->withInput();
+        }
+
+        try {
+            $password = $this->userService->resetPassword(
+                $user->email,
+                $request->request->getBoolean('change_pwd', false),
+                $request->request->getBoolean('change_2fa', false),
+                $request->request->getBoolean('upload_amp', false)
+            );
+        } catch (AmpException $e) {
+            Session::flash('message', $e->getMessage());
+            Session::flash('class', 'error');
+            return back()->withInput();
+        }
 
         // Reload user from DB, as 2fa might have changed
         $user = $user->fresh();

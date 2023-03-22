@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Exceptions\AmpException;
 use App\Exceptions\UserException;
 use App\Models\AbstractUser;
 use App\Models\HasPasswordField;
@@ -102,6 +103,10 @@ class UserGeneratorService
 
             DB::rollback();
             throw $e;
+        }
+
+        if ($sendToAmp && ! $this->ampService->canSend($user)) {
+              throw AmpException::uploadFailure("prerequisites not met");
         }
 
         if ($sendToAmp && $this->ampService->canSend($user)) {

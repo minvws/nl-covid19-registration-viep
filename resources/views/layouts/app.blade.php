@@ -73,7 +73,7 @@
                 </div>
             </nav>
             @auth
-            
+
             @endif
         </div>
     </section>

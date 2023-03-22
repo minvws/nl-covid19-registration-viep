@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\AmpException;
 use App\Exceptions\UserException;
 use App\Http\Requests\ViepUserAccountRequest;
 use App\Http\Requests\ViepUserAddressRequest;
@@ -302,7 +303,7 @@ class ViepUserController extends BaseController
      * @param Request $request
      * @param string $id
      *
-     * @return Application|Factory|View
+     * @return Application|Factory|View|RedirectResponse
      *
      * @throws IncompatibleWithGoogleAuthenticatorException|InvalidCharactersException|SecretKeyTooShortException
      */
@@ -311,12 +312,24 @@ class ViepUserController extends BaseController
         /** @var AbstractUser $user */
         $user = User::findOrFail($id);
 
-        $password = $this->userGeneratorService->resetCredentials(
-            $user,
-            $request->request->getBoolean('change_pwd', false),
-            $request->request->getBoolean('change_2fa', false),
-            $request->request->getBoolean('upload_amp', false)
-        );
+        if ($request->get('upload_amp', false) && ! $user->hasAddress()) {
+            Session::flash('message', __('User has no address, cannot upload to AMP'));
+            Session::flash('class', 'error');
+            return back()->withInput();
+        }
+
+        try {
+            $password = $this->userGeneratorService->resetCredentials(
+                $user,
+                $request->request->getBoolean('change_pwd', false),
+                $request->request->getBoolean('change_2fa', false),
+                $request->request->getBoolean('upload_amp', false)
+            );
+        } catch (AmpException $e) {
+            Session::flash('message', $e->getMessage());
+            Session::flash('class', 'error');
+            return back()->withInput();
+        }
 
         if ($request->request->getBoolean('upload_amp', false)) {
             Session::flash('message', __('Login credentials have been reset and have been uploaded to AMP'));

@@ -20,14 +20,6 @@ class UserException extends HttpException
     /**
      * @return self
      */
-    public static function ampUploadFailure(string $message): self
-    {
-        return new self(Response::HTTP_INTERNAL_SERVER_ERROR, 'failed to upload CSV to AMP: ' . $message);
-    }
-
-    /**
-     * @return self
-     */
     public static function notFound(?string $uuid): self
     {
         return new self(Response::HTTP_NOT_FOUND, 'User not found: ' . $uuid);
