@@ -8,6 +8,7 @@
         <div class="actions">
             <a class="button" href="{{ route("users.brba.create")}}">{{__('Create new user')}}</a>
             <a class="button ghost" href="{{ route("users.brba.import_csv")}}">{{__('Import CSV')}}</a>
+            <a class="button ghost" href="{{ route("pdf.brba.overview")}}">{{__('Batch download PDF')}}</a>
         </div>
 
         <section class="filter">
