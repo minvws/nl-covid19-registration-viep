@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     'code' => env('AMP_CODE', 'xxxx'),
     'sftp' => [
-        'mock' => env('AMP_SFTP_MOCK', true),
+        'mock' => env('AMP_SFTP_MOCK', false),
         'enabled' => env('AMP_SFTP_ENABLED', false),
         'host' => env('AMP_SFTP_HOST', ''),
         'port' => env('AMP_SFTP_PORT', 22),

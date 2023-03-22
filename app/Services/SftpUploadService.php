@@ -46,6 +46,7 @@ class SftpUploadService
         try {
             $this->client->login($this->username, $this->password);
             $result = $this->client->put($this->basepath . $filename, $content, SFTP::SOURCE_STRING);
+            Log::info('SFTP upload of $filename : ' . ($result ? 'success' : 'failed'));
         } catch (\Exception $e) {
             Log::error('SFTP upload failed: ' . $e->getMessage());
             $result = false;
