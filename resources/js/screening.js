@@ -16,7 +16,7 @@ const getPropFrom = (obj, prop) => {
     props[k] = p.replace(']', '');
   });
 
-  return props.reduce(function(p,prop) { return p[prop] }, obj);
+  return props.reduce(function(p,prop) { return p[prop] || "" }, obj);
 }
 
 export const initScreening = () => {

@@ -91,7 +91,7 @@
 
     @if(Session::has('message'))
         <p class="{{ Session::get('class', 'confirmation') }} no-print" role="group" aria-label="{{__('confirmation') }}">
-            <span>{{__('Confirmation') }}:</span> {{ Session::get('message') }}
+            <span>{{ Session::get('class', 'confirmation') }}:</span> {{ Session::get('message') }}
         </p>
     @endif
 

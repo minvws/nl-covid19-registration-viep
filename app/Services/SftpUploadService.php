@@ -46,12 +46,17 @@ class SftpUploadService
         try {
             $this->client->login($this->username, $this->password);
             $result = $this->client->put($this->basepath . $filename, $content, SFTP::SOURCE_STRING);
-            Log::info('SFTP upload of $filename : ' . ($result ? 'success' : 'failed'));
+            if (!$result) {
+                $errorMsg = $this->client->getLastError();
+                Log::error("AMP SFTP upload of $filename failed: " . $errorMsg);
+                return false;
+            }
         } catch (\Exception $e) {
-            Log::error('SFTP upload failed: ' . $e->getMessage());
-            $result = false;
+            Log::error("AMP SFTP upload of $filename failed: " . $e->getMessage());
+            return false;
         }
 
-        return $result;
+        Log::info("AMP SFTP upload of $filename succeeded");
+        return true;
     }
 }

@@ -53,8 +53,16 @@ class AmpService
             $csvContent = $this->csvService->generate($user);
             $result = $this->sftpUpload->uploadFile($user->ampcode . ".csv", $csvContent);
             $this->logEvent($user, $result);
+            if (!$result) {
+                throw AmpException::uploadFailure("Upload failed");
+            }
         } catch (\Exception $e) {
             $this->logEvent($user, false, $e);
+            if ($e instanceof AmpException) {
+                // If it's already an AMP exception, just rethrow it. Otherwise, we might end up with
+                // double message texts.
+                throw $e;
+            }
             throw AmpException::uploadFailure($e->getMessage());
         }
     }
