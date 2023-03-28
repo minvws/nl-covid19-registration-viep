@@ -44,12 +44,13 @@ class SftpUploadService
         }
 
         try {
-            $this->client->login($this->username, $this->password);
+            $result = $this->client->login($this->username, $this->password);
+            if (!$result) {
+                throw new \Exception('connection or login failed');
+            }
             $result = $this->client->put($this->basepath . $filename, $content, SFTP::SOURCE_STRING);
             if (!$result) {
-                $errorMsg = $this->client->getLastError();
-                Log::error("AMP SFTP upload of $filename failed: " . $errorMsg);
-                return false;
+                throw new \Exception('PUT request failed');
             }
         } catch (\Exception $e) {
             Log::error("AMP SFTP upload of $filename failed: " . $e->getMessage());

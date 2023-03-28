@@ -142,7 +142,10 @@ class Screening extends Model
     {
         $enrichedOrganisations = [];
         foreach (data_get($this->request_data, 'organisations') as $organisation) {
-            if ($organisation['kvk_info'] !== null) {
+            if (
+                data_get($organisation, 'kvk_info') !== null &&
+                data_get($organisation['kvk_info'], 'branches') !== null
+            ) {
                 $enrichedOrganisations[] = $organisation;
                 continue;
             }
