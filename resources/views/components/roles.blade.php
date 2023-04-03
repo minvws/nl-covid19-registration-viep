@@ -82,16 +82,4 @@
 </div>
 @endif
 
-@if (in_array(\App\Role::AUDITOR, $attributes->get('availableRoles')))
-<div class="checkbox">
-    <div class="horizontal-view">
-        <input @if ($disabled) disabled @endif type="checkbox" id="auditor_role" value="{{\App\Role::AUDITOR}}" name="roles[]" @if (isset($user) && $user->hasRole(\App\Role::AUDITOR)) checked @endif />
-        <div>
-            <label for="auditor_role">{{__('Has role: Auditor')}} @if (\App\Role::isSupportingRole(\App\Role::AUDITOR))<small>({{__("Auditor")}})</small>@endif</label>
-            <span class="nota-bene">{{__('This user can do auditing')}}</span>
-        </div>
-    </div>
-</div>
-@endif
-
 

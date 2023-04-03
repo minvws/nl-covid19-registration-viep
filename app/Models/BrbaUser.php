@@ -175,7 +175,6 @@ class BrbaUser extends AbstractUser implements
 
     public static $availableRoles = [
         Role::ADMIN,
-        Role::AUDITOR,
     ];
 
     public function credentials(): HasOne

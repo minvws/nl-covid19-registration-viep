@@ -48,7 +48,6 @@ class ApiService implements ApiServiceInterface
             'name' => $brbaUser->name,
             'email' => $brbaUser->email,
             'is_admin' => $brbaUser->hasRole(Role::ADMIN),
-            'is_auditor' => $brbaUser->hasRole(Role::AUDITOR),
             'agb_code' => $brbaUser->agbcode,
             'password' => $brbaUser->credentials->password,
             'two_factor_secret' => decrypt($brbaUser->two_factor_secret ?? ''),
@@ -76,7 +75,6 @@ class ApiService implements ApiServiceInterface
         $data = [
             'name' => $user->name,
             'is_admin' => $user->hasRole(Role::ADMIN),
-            'is_auditor' => $user->hasRole(Role::AUDITOR),
             'agb_code' => $user->agbcode,
         ];
 
@@ -248,9 +246,6 @@ class ApiService implements ApiServiceInterface
         $roles = [];
         if ($data['is_admin']) {
             $roles[] = Role::ADMIN;
-        }
-        if ($data['is_auditor']) {
-            $roles[] = Role::AUDITOR;
         }
         $user->roles = $roles;
 

@@ -81,7 +81,6 @@ jobs:
         DB_USERNAME: postgres
         DB_PASSWORD: postgres
         DB_SSLMODE: prefer
-        PUBKEY_CLIENT: ${{ secrets.PUBKEY_CLIENT }}
         CERTIFICATE_RECIPIENT: ${{ github.workspace }}/ontvanger.pem
         CERTIFICATE_TEST: ${{ github.workspace }}/ontvanger.pem
         CERTIFICATE_HSM_TEST: ${{ github.workspace }}/hsm.pem
@@ -90,5 +89,5 @@ jobs:
         KEY_HSM_TEST: ${{ github.workspace }}/hsm.key
         KEY_YUBI_TEST: ${{ github.workspace }}/yubi.key
         KEY_TEST: ${{ github.workspace }}/ontvanger.key
-        LOCAL_KEY: ${{ secrets.LOCAL_KEY }}
+        DATABASE_AT_REST_KEY: ${{ secrets.DATABASE_AT_REST_KEY }}
       run: vendor/bin/phpunit --coverage-clover viep_php_clover.xml

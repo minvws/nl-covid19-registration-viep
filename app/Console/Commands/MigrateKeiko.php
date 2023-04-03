@@ -178,8 +178,8 @@ class MigrateKeiko extends Command
 
         $this->key = base64_decode(
             $this->ask(
-                'Please enter keiko NACL_FIELDS_KEY encoded in Base64, leave blank to use LOCAL_KEY:',
-                env('LOCAL_KEY')
+                'Please enter keiko NACL_FIELDS_KEY encoded in Base64, leave blank to use DATABASE_AT_REST_KEY:',
+                env('DATABASE_AT_REST_KEY')
             )
         );
 
@@ -203,9 +203,6 @@ class MigrateKeiko extends Command
             $roles = [];
             if ($locationAdministrator->is_admin) {
                 $roles[] = Role::ADMIN;
-            }
-            if ($locationAdministrator->is_auditor) {
-                $roles[] = Role::AUDITOR;
             }
 
             try {

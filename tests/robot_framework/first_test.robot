@@ -20,7 +20,6 @@ Suite Teardown  VIEP Suite Teardown
 ...     extra_hire=extra_hire_role
 ...     hpk=hpk_role
 ...     screening=screening_role
-...     auditor=auditor_role
 
 ${base_url}   localhost:8000
 
@@ -74,7 +73,6 @@ Download and verify pdf after creating brba user
 # a user without role can be created and they can register vaccinations
 | Register brba user with norole                  | Register BRBA User With Role | norole             |  New user created 
 | Register brba user with admin                   | Register BRBA User With Role | admin              |  New user created
-| Register brba user with auditor                 | Register BRBA User With Role | auditor            |  New user created 
 
 Sync HPK code
   [Tags]  Test

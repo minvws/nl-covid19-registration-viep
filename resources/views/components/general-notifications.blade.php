@@ -14,15 +14,17 @@
         <p>{!! $notification->translated_description !!}</p>
 
         @if ($notification->needs_confirmation)
-        <form method="POST" class="line-form general-notification-form" action="{{ route('general-notifications.markRead') }}">
+        <form method="POST" class="inline general-notification-form" action="{{ route('general-notifications.markRead') }}">
             @error('resolvedIds')
             <p class="error" role="group" aria-label="{{__('error') }}">{{ $message }}</p>
             @enderror
 
             <div class="required">
                 <x-required />
-                <input class="field_resolved" id="resolved-checkbox-notification-{{ $notification->id }}" type="checkbox" name="{{ $notification->id }}">
-                <label class="field_resolved_label" for="resolved-checkbox-notification-{{ $notification->id }}">{{ __('I have read this message') }}</label>
+                <div class="horizontal-view">
+                    <input class="field_resolved" id="resolved-checkbox-notification-{{ $notification->id }}" type="checkbox" name="{{ $notification->id }}">
+                    <label class="field_resolved_label" for="resolved-checkbox-notification-{{ $notification->id }}">{{ __('I have read this message') }}</label>
+                </div>
             </div>
 
             <x-button disabled>{{ __('Mark as read') }}</x-button>

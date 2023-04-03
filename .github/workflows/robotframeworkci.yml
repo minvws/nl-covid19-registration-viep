@@ -77,8 +77,6 @@ jobs:
       run: openssl req -new -x509 -subj /CN=Ontvanger -keyout yubi.key -out yubi.pem -nodes
     - name: Build FE
       run: npm ci && npm run build
-    - name: Set EC env
-      run: echo "PUBKEY_CLIENT=$(cat ec.pub)" >> $GITHUB_ENV
     - name: Run Laravel Server
       env:
         APP_DEBUG: false
@@ -89,8 +87,6 @@ jobs:
         DB_USERNAME: postgres
         DB_PASSWORD: postgres
         DB_SSLMODE: prefer
-        PUBKEY_CLIENT: ${{ env.PUBKEY_CLIENT }}
-        ZKVI_PUBKEY_CLIENT: ${{ env.PUBKEY_CLIENT }}
         CERTIFICATE_RECIPIENT: ${{ github.workspace }}/ontvanger.pem
         CERTIFICATE_TEST: ${{ github.workspace }}/ontvanger.pem
         CERTIFICATE_HSM_TEST: ${{ github.workspace }}/hsm.pem

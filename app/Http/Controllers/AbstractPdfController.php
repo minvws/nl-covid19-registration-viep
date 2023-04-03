@@ -37,6 +37,11 @@ abstract class AbstractPdfController extends BaseController
     {
         $newUsers = $this->userClass::whereNull('downloaded_at')->whereNotNull('uuid')->get();
 
+        // Remove all users who do not have a credentials entry
+        $newUsers = $newUsers->filter(function ($user) {
+             return $user->credentials;
+        });
+
         return view('pdf/overview')
             ->with('userClass', $this->userClass)
             ->with('route', $this->route)

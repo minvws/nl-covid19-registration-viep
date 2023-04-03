@@ -740,7 +740,7 @@ main article > div {
   --header-navigation-gap: 2rem;
   --header-navigation-justify-content: flex-start;
   --header-navigation-align-items: center;
-  --header-navigation-min-height: 4rem;
+  --header-navigation-min-height: 0;
   --header-navigation-width: 100%;
   --header-navigation-padding-top: 0;
   --header-navigation-padding-right: 0;
@@ -750,6 +750,10 @@ main article > div {
   --header-navigation-background-color: var(--application-base-accent-color);
   --header-navigation-text-color: var(--application-base-accent-color-text-color);
   --header-navigation-max-width: 100%;
+  --header-navigation-border-width: 0;
+  --header-navigation-border-style: solid;
+  --header-navigation-border-color: transparent;
+  --header-navigation-border-radius: 0;
   /* Content wrapper - Usualy a div to match main content alignment */
   --header-navigation-content-wrapper-padding-top: 0;
   --header-navigation-content-wrapper-padding-right: 0;
@@ -763,25 +767,52 @@ main article > div {
   --header-navigation-list-justify-content: var(--header-navigation-justify-content);
   --header-navigation-list-align-items: var(--header-navigation-align-items);
   --header-navigation-list-text-color: var(--header-navigation-text-color, var(--application-base-accent-color-text-color));
+  --header-navigation-list-width: 100%;
   /* List item */
   --header-navigation-list-item-text-color: var(--header-navigation-list-text-color, var(--application-base-accent-color-text-color));
   --header-navigation-list-item-justify-content: var(--header-navigation-justify-content);
   --header-navigation-list-item-align-items: var(--header-navigation-align-items);
   /* Link */
-  --header-navigation-link-text-decoration: none;
   --header-navigation-link-justify-content: center;
   --header-navigation-link-align-items: center;
   --header-navigation-link-padding-top: 0;
   --header-navigation-link-padding-right: 0;
   --header-navigation-link-padding-bottom: 0;
   --header-navigation-link-padding-left: 0;
+  --header-navigation-link-min-height: 0;
+  --header-navigation-link-text-decoration: none;
   --header-navigation-link-text-color: var(--header-navigation-text-color, black);
-  /* Link visited */
-  --header-navigation-link-visited-text-color: var(--header-navigation-link-text-color);
+  --header-navigation-link-font-size: var(--text-set-font-size);
+  --header-navigation-link-line-height: var(--text-set-line-height);
+  --navigation-link-font-weight: var(--text-set-font-weight);
+  --header-navigation-link-border-width: 0;
+  --header-navigation-link-border-style: solid;
+  --header-navigation-link-border-color: transparent;
+  --header-navigation-link-border-radius: 0;
   /* Link hover */
-  --header-navigation-link-hover-text-decoration: underline;
+  --header-navigation-link-hover-text-decoration: none;
   --header-navigation-link-hover-background-color: transparent;
   --header-navigation-link-hover-text-color: var(--header-navigation-text-color);
+  --header-navigation-link-hover-border-width: var(--header-navigation-link-border-width);
+  --header-navigation-link-hover-border-style: var(--header-navigation-link-border-style);
+  --header-navigation-link-hover-border-color: transparent;
+  --header-navigation-link-hover-border-radius: var(--header-navigation-link-border-radius);
+  --header-navigation-link-hover-font-weight: normal;
+  /* Link visited */
+  --header-navigation-link-visited-text-color: var(--header-navigation-link-text-color);
+  /* Link visited hover */
+  --header-navigation-link-visited-hover-text-decoration: var(--header-navigation-link-hover-text-decoration);
+  --header-navigation-link-visited-hover-background-color: var(--header-navigation-link-hover-background-color);
+  --header-navigation-link-visited-hover-text-color: var(--header-navigation-link-hover-text-color);
+  /* Link active */
+  --header-navigation-link-active-text-decoration: var(--header-navigation-link-hover-text-decoration);
+  --header-navigation-link-active-background-color: var(--header-navigation-link-hover-background-color);
+  --header-navigation-link-active-text-color: var(--header-navigation-link-hover-text-color);
+  --header-navigation-link-active-border-width: var(--header-navigation-link-border-width);
+  --header-navigation-link-active-border-style: var(--header-navigation-link-border-style);
+  --header-navigation-link-active-border-color: transparent;
+  --header-navigation-link-active-border-radius: var(--header-navigation-link-border-radius);
+  --header-navigation-link-active-font-weight: normal;
   /* Button */
   --header-navigation-button-justify-content: var(--button-base-justify-content, center);
   --header-navigation-button-align-self: center;
@@ -792,6 +823,7 @@ main article > div {
   --header-navigation-button-border-width: var(--button-base-border-width, 0);
   --header-navigation-button-border-style: var(--button-base-border-style, solid);
   --header-navigation-button-border-color: var(--button-base-border-color, black);
+  --header-navigation-button-border-radius: var(--button-base-border-radius, 0);
   --header-navigation-button-padding-top: 0;
   --header-navigation-button-padding-right: 0;
   --header-navigation-button-padding-bottom: 0;
@@ -799,12 +831,43 @@ main article > div {
   --header-navigation-button-font-size: var(--button-base-font-size, var(--application-base-font-size));
   --header-navigation-button-line-height: var(--button-base-line-height, var(--application-base-line-height));
   --header-navigation-button-font-weight: var(--button-base-font-weight, var(--application-base-font-weight));
-  --header-navigation-button-border-radius: var(--button-base-border-radius, 0);
+  /* Button hover */
+  --header-navigation-button-hover-background-color: var(--header-navigation-button-background-color);
+  --header-navigation-button-hover-text-color: var(--header-navigation-button-text-color);
+  --header-navigation-button-hover-border-width: var(--header-navigation-button-border-width);
+  --header-navigation-button-hover-border-style: var(--header-navigation-button-border-style);
+  --header-navigation-button-hover-border-color: var(--header-navigation-button-border-color);
+  --header-navigation-button-hover-border-radius: var(--header-navigation-button-border-radius);
 }
 
 /*---------------------------------------------------------------*/
 /*----------------- header-navigation.scss ----------------------*/
 /*---------------------------------------------------------------*/
+body > header nav ul li a[aria-current=page],
+body > header nav ol li a[aria-current=page], body > header nav ul li[aria-current=page] > a,
+body > header nav ol li[aria-current=page] > a {
+  text-decoration: var(--header-navigation-link-active-text-decoration);
+  background-color: var(--header-navigation-link-active-background-color);
+  color: var(--header-navigation-link-active-text-color);
+  border-width: var(--header-navigation-link-active-border-width);
+  border-style: var(--header-navigation-link-active-border-style);
+  border-color: var(--header-navigation-link-active-border-color);
+  border-radius: var(--header-navigation-link-active-border-radius);
+  font-weight: var(--header-navigation-link-active-font-weight);
+}
+
+body > header nav ul li a[aria-current=page]:hover,
+body > header nav ol li a[aria-current=page]:hover, body > header nav ul li[aria-current=page] > a:hover,
+body > header nav ol li[aria-current=page] > a:hover {
+  text-decoration: var(--header-navigation-link-active-hover-text-decoration);
+  background-color: var(-header-navigation-link-active-hover-background-color);
+  color: var(--header-navigation-link-active-hover-text-color);
+  border-width: var(--header-navigation-link-hover-border-width);
+  border-style: var(--header-navigation-link-hover-border-style);
+  border-color: var(--header-navigation-link-hover-border-color);
+  border-radius: var(--header-navigation-link-hover-border-radius);
+}
+
 body > header {
   width: 100%;
   box-sizing: border-box;
@@ -826,13 +889,17 @@ body > header nav {
   padding-bottom: var(--header-navigation-padding-bottom);
   padding-left: var(--header-navigation-padding-left);
   max-width: var(--header-navigation-max-width);
+  border-width: var(--header-navigation-border-width);
+  border-style: var(--header-navigation-border-style);
+  border-color: var(--header-navigation-border-color);
+  border-radius: var(--header-navigation-border-radius);
 }
 
-body > header nav > button,
-body > header nav > a.button,
-body > header nav > input[type=button],
-body > header nav > input[type=submit],
-body > header nav > input[type=reset] {
+body > header nav button,
+body > header nav a.button,
+body > header nav input[type=button],
+body > header nav input[type=submit],
+body > header nav input[type=reset] {
   justify-content: var(--header-navigation-button-justify-content);
   align-self: var(--header-navigation-button-align-self);
   min-width: var(--header-navigation-button-min-width);
@@ -852,21 +919,20 @@ body > header nav > input[type=reset] {
   padding-left: var(--header-navigation-button-padding-left);
 }
 
-body > header nav > button:visited,
-body > header nav > a.button:visited,
-body > header nav > input[type=button]:visited,
-body > header nav > input[type=submit]:visited,
-body > header nav > input[type=reset]:visited {
+body > header nav button:visited,
+body > header nav a.button:visited,
+body > header nav input[type=button]:visited,
+body > header nav input[type=submit]:visited,
+body > header nav input[type=reset]:visited {
   color: var(--header-navigation-button-text-color);
 }
 
-body > header nav > button:hover,
-body > header nav > a.button:hover,
-body > header nav > input[type=button]:hover,
-body > header nav > input[type=submit]:hover,
-body > header nav > input[type=reset]:hover {
+body > header nav button:hover,
+body > header nav a.button:hover,
+body > header nav input[type=button]:hover,
+body > header nav input[type=submit]:hover,
+body > header nav input[type=reset]:hover {
   text-decoration: var(--header-navigation-link-hover-text-decoration);
-  color: inherit;
   background-color: var(--header-navigation-link-hover-background-color);
   color: var(--header-navigation-link-hover-text-color);
 }
@@ -881,7 +947,7 @@ body > header nav ol {
   flex-wrap: wrap;
   padding: 0;
   color: var(--header-navigation-list-text-color);
-  width: 100%;
+  width: var(--header-navigation-list-width);
   margin: 0;
 }
 
@@ -895,11 +961,7 @@ body > header nav ol li {
 }
 
 body > header nav ul li a,
-body > header nav ul li a.button,
-body > header nav ol li a,
-body > header nav ol li a.button {
-  color: var(--header-navigation-link-text-color);
-  text-decoration: var(--header-navigation-link-text-decoration);
+body > header nav ol li a {
   display: flex;
   justify-content: var(--header-navigation-link-justify-content);
   align-items: var(--header-navigation-link-align-items);
@@ -907,23 +969,41 @@ body > header nav ol li a.button {
   padding-right: var(--header-navigation-link-padding-right);
   padding-bottom: var(--header-navigation-link-padding-bottom);
   padding-left: var(--header-navigation-link-padding-left);
+  min-height: var(--header-navigation-link-min-height);
+  height: 100%;
+  text-decoration: var(--header-navigation-link-text-decoration);
+  color: var(--header-navigation-link-text-color);
+  font-size: var(--header-navigation-link-font-size);
+  line-height: var(--header-navigation-link-line-height);
+  font-weight: var(--header-navigation-link-font-weight);
+  border-width: var(--header-navigation-link-border-width);
+  border-style: var(--header-navigation-link-border-style);
+  border-color: var(--header-navigation-link-border-color);
+  border-radius: var(--header-navigation-link-border-radius);
+  /* aria current on a */
 }
 
 body > header nav ul li a:visited,
-body > header nav ul li a.button:visited,
-body > header nav ol li a:visited,
-body > header nav ol li a.button:visited {
+body > header nav ol li a:visited {
   color: var(--header-navigation-link-visited-text-color);
 }
 
+body > header nav ul li a:visited:hover,
+body > header nav ol li a:visited:hover {
+  text-decoration: var(--header-navigation-link-visited-hover-text-decoration);
+  background-color: var(--header-navigation-link-visited-hover-background-color);
+  color: var(--header-navigation-link-visited-hover-text-color);
+}
+
 body > header nav ul li a:hover,
-body > header nav ul li a.button:hover,
-body > header nav ol li a:hover,
-body > header nav ol li a.button:hover {
-  text-decoration: var(--header-navigation-link-hover-text-decoration);
-  color: inherit;
+body > header nav ol li a:hover {
   background-color: var(--header-navigation-link-hover-background-color);
   color: var(--header-navigation-link-hover-text-color);
+  border-width: var(--header-navigation-link-hover-border-width);
+  border-style: var(--header-navigation-link-hover-border-style);
+  border-color: var(--header-navigation-link-hover-border-color);
+  border-radius: var(--header-navigation-link-hover-border-radius);
+  font-weight: var(--header-navigation-link-hover-font-weight);
 }
 
 /*---------------------------------------------------------------*/
@@ -1156,7 +1236,7 @@ h6 > a {
 /*----------------------------------------------------------------------------------*/
 :root {
   /* Link */
-  --link-background-color: unset;
+  --link-background-color: transparent;
   --link-text-color: #0000c2;
   --link-hover-text-color: #000088;
   /* Visted link */
@@ -3557,6 +3637,7 @@ form.help > fieldset .help-button {
   position: absolute;
   top: var(--form-help-button-top);
   right: var(--form-help-button-right, auto);
+  font-size: 0;
   padding-top: var(--form-help-button-padding-top);
   padding-right: var(--form-help-button-padding-right);
   padding-bottom: var(--form-help-button-padding-bottom);
@@ -3566,6 +3647,7 @@ form.help > fieldset .help-button {
   border-style: var(--form-help-button-border-style);
   border-color: var(--form-help-button-border-color);
   border-radius: var(--form-help-button-border-radius);
+  margin: 0;
   min-width: 0;
   width: var(--form-help-button-width);
   min-height: 0;
@@ -3601,6 +3683,15 @@ form.help fieldset {
   max-width: 100%;
   min-width: 0;
   gap: 0;
+}
+
+form.help fieldset .help-button {
+  gap: 0;
+  margin: 0;
+}
+
+form.help fieldset .help-button:before {
+  margin: 0;
 }
 
 /*---------------------------------------------------------------*/
@@ -5155,6 +5246,7 @@ ul.tiles > li > section,
   font-size: 0;
   padding: 0;
   min-height: 0;
+  border: 0;
 }
 
 /*---------------------------------------------------------------*/
@@ -5589,6 +5681,7 @@ table.nowrap td a,
   --header-navigation-padding-right: var(--content-padding-right);
   --header-navigation-padding-bottom: 0;
   --header-navigation-padding-left: var(--content-padding-right);
+  --header-navigation-min-height: 4rem;
   /* Visual styling */
   --header-navigation-background-color: var(--application-base-accent-color);
   /* Content wrapper */
@@ -5603,8 +5696,8 @@ table.nowrap td a,
   /* Menu items */
   --header-navigation-list-item-justify-content: center;
   /* Link */
-  --header-navigation-link-padding-right: 0;
-  --header-navigation-link-padding-left: 0;
+  --header-navigation-link-padding-right: 0.5rem;
+  --header-navigation-link-padding-left: 0.5rem;
   /* Visited link */
   --header-navigation-link-visited-text-color: var(--header-navigation-text-color);
   /* Link hover */
@@ -6308,7 +6401,7 @@ nav ol li:before {
   min-width: 1.5rem;
   height: 1.5rem;
   min-height: 1.5rem;
-  margin-left: -3rem;
+  margin-left: -2.5rem;
   margin-right: 1rem;
   position: relative;
   top: -0.4rem;
@@ -6334,137 +6427,6 @@ nav ol li:before {
 }
 
 /* Temporary manon overrides (Until they have been added to manon) */
-/* footer.scss */
-/* Add to manon as footer variant */
-body > footer > div {
-  display: flex;
-  flex-wrap: wrap;
-  flex-direction: row;
-  gap: var(--layout-two-thirds-one-third-gap);
-  width: 100%;
-}
-body > footer > div > * {
-  width: 100%;
-}
-@media (min-width: 42rem) {
-  body > footer > div {
-    gap: var(--layout-two-thirds-one-third-breakpoint-1-gap);
-  }
-  body > footer > div > * {
-    width: 33.33%;
-  }
-  body > footer > div > *:nth-child(odd) {
-    width: calc(66.66% - var(--layout-two-thirds-one-third-gap));
-  }
-}
-
-/* emphasized-first-paragraph.scss */
-main > section > div > h1 + p a,
-main > section > div > h1 + p span,
-main > article > div > h1 + p a,
-main > article > div > h1 + p span, main > section > div > h1 + p,
-main > article > div > h1 + p, main > section > h1 + p a,
-main > section > h1 + p span,
-main > article > h1 + p a,
-main > article > h1 + p span, main > section > h1 + p,
-main > article > h1 + p {
-  font-size: var(--emphasized-font-size);
-  font-weight: var(--emphasized-font-weight);
-  line-height: var(--emphasized-line-height);
-}
-
-main > section,
-main > article {
-  /* With content wrapper */
-}
-/* navigation-tabs.scss */
-/* Add these fixes to manon */
-body > header nav button,
-body > header nav a.button,
-body > header nav input[type=button],
-body > header nav input[type=submit],
-body > header nav input[type=reset] {
-  align-self: center;
-}
-body > header nav li > a:before {
-  content: none;
-}
-
-/* layout-authentication.scss */
-/* Add these fixes to manon */
-section.layout-authentication,
-article.layout-authentication,
-header nav.layout-authentication,
-footer.layout-authentication,
-div.layout-authentication,
-form.layout-authentication {
-  margin: auto;
-  padding-top: var(--layout-authentication-padding-top);
-  padding-right: var(--layout-authentication-padding-right);
-  padding-bottom: var(--layout-authentication-padding-bottom);
-  padding-left: var(--layout-authentication-padding-left);
-}
-@media (min-width: 24rem) {
-  section.layout-authentication,
-  article.layout-authentication,
-  header nav.layout-authentication,
-  footer.layout-authentication,
-  div.layout-authentication,
-  form.layout-authentication {
-    padding-top: var(--layout-authentication-breakpoint-1-padding-top);
-    padding-right: var(--layout-authentication-breakpoint-1-padding-right);
-    padding-bottom: var(--layout-authentication-breakpoint-1-padding-bottom);
-    padding-left: var(--layout-authentication-breakpoint-1-padding-left);
-  }
-}
-@media (min-width: 42rem) {
-  section.layout-authentication,
-  article.layout-authentication,
-  header nav.layout-authentication,
-  footer.layout-authentication,
-  div.layout-authentication,
-  form.layout-authentication {
-    padding-top: var(--layout-authentication-breakpoint-2-padding-top);
-    padding-right: var(--layout-authentication-breakpoint-2-padding-right);
-    padding-bottom: var(--layout-authentication-breakpoint-2-padding-bottom);
-    padding-left: var(--layout-authentication-breakpoint-2-padding-left);
-  }
-}
-
-:root {
-  --layout-authentication-padding-top: 1rem;
-  --layout-authentication-padding-right: 1.5rem;
-  --layout-authentication-padding-bottom: 1rem;
-  --layout-authentication-padding-left: 1.5rem;
-  --layout-authentication-breakpoint-1-padding-top: var(--layout-authentication-padding-top);
-  --layout-authentication-breakpoint-1-padding-right: var(--layout-authentication-padding-right);
-  --layout-authentication-breakpoint-1-padding-bottom: var(--layout-authentication-padding-bottom);
-  --layout-authentication-breakpoint-1-padding-left: var(--layout-authentication-padding-left);
-  --layout-authentication-breakpoint-2-padding-top: 3rem;
-  --layout-authentication-breakpoint-2-padding-right: 3.5rem;
-  --layout-authentication-breakpoint-2-padding-bottom: 3rem;
-  --layout-authentication-breakpoint-2-padding-left: 3.5rem;
-}
-
-/* navigation-message-counter.scss */
-/* Add these fixes to manon */
-body > header nav .message-counter {
-  margin-left: 0.5rem;
-}
-body > header nav li:hover .message-counter {
-  background-color: var(--ruby-red-background-color);
-  color: var(--ruby-red-text-color);
-}
-
-/* article-section.scss */
-/* Add these fixes to manon */
-main article section {
-  padding-top: var(--section-content-wrapper-padding-top);
-  padding-right: var(--section-content-wrapper-padding-right);
-  padding-bottom: var(--section-content-wrapper-padding-bottom);
-  padding-left: var(--section-content-wrapper-padding-left);
-}
-
 /* actions.scss */
 /* Add these fixes to manon */
 .actions {
@@ -6499,21 +6461,97 @@ main article section {
   }
 }
 
-/* group-choice-list.scss */
+/* article-section.scss */
 /* Add these fixes to manon */
-@media screen and (min-width: 32rem) {
-  form.horizontal-view > fieldset.grouped-choice-list legend {
-    margin-bottom: -2rem;
-    top: 0;
-    max-width: 33.33%;
-    position: absolute;
-    padding-right: 1rem;
-    box-sizing: border-box;
+main article section {
+  padding-top: var(--section-content-wrapper-padding-top);
+  padding-right: var(--section-content-wrapper-padding-right);
+  padding-bottom: var(--section-content-wrapper-padding-bottom);
+  padding-left: var(--section-content-wrapper-padding-left);
+}
+
+/* Button */
+button:focus,
+a.button:focus,
+input[type=button]:focus,
+input[type=submit]:focus,
+input[type=reset]:focus {
+  outline: initial;
+}
+
+/* emphasized-first-paragraph.scss */
+main > section > div > h1 + p a,
+main > section > div > h1 + p span,
+main > article > div > h1 + p a,
+main > article > div > h1 + p span, main > section > div > h1 + p,
+main > article > div > h1 + p, main > section > h1 + p a,
+main > section > h1 + p span,
+main > article > h1 + p a,
+main > article > h1 + p span, main > section > h1 + p,
+main > article > h1 + p {
+  font-size: var(--emphasized-font-size);
+  font-weight: var(--emphasized-font-weight);
+  line-height: var(--emphasized-line-height);
+}
+
+main > section,
+main > article {
+  /* With content wrapper */
+}
+/* Filters */
+.filter > div button:after {
+  margin-left: 0.5rem;
+}
+
+/* Footer meta data */
+footer .meta {
+  width: 100%;
+  margin: 0;
+  margin-top: 3rem;
+  border-top: 1px solid var(--footer-text-color);
+}
+
+/* footer.scss */
+/* Add to manon as footer variant */
+body > footer > div {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: row;
+  gap: var(--layout-two-thirds-one-third-gap);
+  width: 100%;
+}
+body > footer > div > * {
+  width: 100%;
+}
+@media (min-width: 42rem) {
+  body > footer > div {
+    gap: var(--layout-two-thirds-one-third-breakpoint-1-gap);
   }
-  form.horizontal-view > fieldset.grouped-choice-list label {
-    width: 100%;
-    margin: 0;
+  body > footer > div > * {
+    width: 33.33%;
   }
+  body > footer > div > *:nth-child(odd) {
+    width: calc(66.66% - var(--layout-two-thirds-one-third-gap));
+  }
+}
+
+/* Form help */
+.help-button {
+  font-size: 0;
+}
+
+form.help > fieldset .help-button {
+  gap: 0;
+  margin: 0;
+}
+form.help > fieldset .help-button:before {
+  margin: 0;
+}
+
+/* form-inline.scss */
+/* Add these fixes to manon */
+form.inline {
+  gap: 0;
 }
 
 /* form.scss */
@@ -6651,148 +6689,21 @@ form.horizontal-view > fieldset .checkbox input {
   }
 }
 
-/* Form help */
-.help-button {
-  font-size: 0;
-}
-
-form.help > fieldset .help-button {
-  gap: 0;
-  margin: 0;
-}
-form.help > fieldset .help-button:before {
-  margin: 0;
-}
-
-main > *:last-child {
-  padding-bottom: 0;
-}
-main > *:last-child.background-color-offset {
-  padding-bottom: var(--page-whitespace-bottom);
-  margin-bottom: calc(0rem - var(--page-whitespace-bottom)); /* visually countering the default padding on main. */
-}
-
-main > *:first-child {
-  padding-top: 0;
-}
-main > *:first-child.background-color-offset {
-  padding-top: var(--page-whitespace-top);
-  margin-top: calc(0rem - var(--page-whitespace-top)); /* visually countering the default padding on main. */
-}
-
-/* page-meta.scss */
-/* Add this component to manon */
-.page-meta {
-  background-color: var(--grey-1);
-  width: 100%;
-  display: flex;
-  justify-content: flex-end;
-  align-items: flex-end;
-  padding: 0.25rem 1rem;
-  box-sizing: border-box;
-  flex-wrap: wrap;
-  color: #000;
-  min-height: 1.5rem;
-}
-.page-meta > div {
-  width: auto;
-  padding: 0;
-}
-.page-meta > div > p,
-.page-meta > div > span {
-  margin-top: 0;
-  margin-bottom: 0;
-}
-.page-meta .language {
-  display: flex;
-  flex-direction: row;
-  gap: 1rem;
-}
-
-/* table.scss */
-/* Add this exception to manon */
-table th a,
-table th a:visited {
-  color: var(--ruby-red-text-color);
-}
-table th a:hover,
-table th a:visited:hover {
-  color: var(--ruby-red-text-color);
-}
-table th a:focus,
-table th a:visited:focus {
-  outline-color: white;
-}
-
-/* Filters */
-.filter > div button:after {
-  margin-left: 0.5rem;
-}
-
-/* Tabs */
-.tabs {
-  width: 100%;
-}
-.tabs li {
-  margin-bottom: -1px; /* Temporary, this should be the negative value of the border width */
-}
-.tabs li a[aria-current=page] {
-  border-width: var(--tabs-item-active-border-width);
-  border-style: var(--tabs-item-active-border-style);
-  border-color: var(--tabs-item-active-border-color);
-  color: var(--tabs-item-active-text-color);
-}
-
-main section div form > fieldset > *,
-form > fieldset > fieldset {
-  margin-top: var(--form-fieldset-fields-margin-top);
-}
-
-/* radio.scss */
-form.horizontal-view > fieldset > div input[type=radio] {
-  margin: 0;
-  margin-right: var(--form-radio-margin-right);
-}
-form.horizontal-view > fieldset > div input[type=radio] + label {
-  margin-top: 0;
-}
-
-/* header-navigation.scss */
+/* group-choice-list.scss */
 /* Add these fixes to manon */
-body > header nav ul,
-body > header nav ol {
-  width: auto;
-}
-body > header nav ul a,
-body > header nav ol a {
-  height: 100%;
-}
-
-/* links.scss */
-/* Add to manon */
-a:active, a.active {
-  outline: 1px dotted #fff;
-  outline-offset: 0; /* Adding some spacing between the content and the outline */
-  z-index: 1; /* Laying the focussed area on top of any follow up messages */
-}
-
-/* visually-hidden */
-.visually-hidden,
-.sr-only {
-  clip-path: polygon(0px 0px, 0px 0px, 0px 0px, 0px 0px);
-  white-space: nowrap;
-  overflow: hidden;
-  width: 0;
-  height: 0;
-  max-width: 0;
-  max-height: 0;
-  /* Overwriting any specifics that might have been set.    */
-  /* !important is used here to solve any specificity issues */
-  min-width: 0 !important;
-  min-height: 0 !important;
-  border: 0 !important;
-  padding: 0 !important;
-  position: absolute !important;
+@media screen and (min-width: 32rem) {
+  form.horizontal-view > fieldset.grouped-choice-list legend {
+    margin-bottom: -2rem;
+    top: 0;
+    max-width: 33.33%;
+    position: absolute;
+    padding-right: 1rem;
+    box-sizing: border-box;
+  }
+  form.horizontal-view > fieldset.grouped-choice-list label {
+    width: 100%;
+    margin: 0;
+  }
 }
 
 /*---------------------------------------------------------------------------*/
@@ -7008,6 +6919,106 @@ body > header nav ol li a.button:visited:hover {
   }
 }
 
+/* header-navigation.scss */
+/* Add these fixes to manon */
+body > header nav ul,
+body > header nav ol {
+  width: auto;
+}
+body > header nav ul a,
+body > header nav ol a {
+  height: 100%;
+}
+
+/* Input */
+input:focus {
+  outline-offset: 0;
+}
+
+/* layout-authentication.scss */
+/* Add these fixes to manon */
+section.layout-authentication,
+article.layout-authentication,
+header nav.layout-authentication,
+footer.layout-authentication,
+div.layout-authentication,
+form.layout-authentication {
+  margin: auto;
+  padding-top: var(--layout-authentication-padding-top);
+  padding-right: var(--layout-authentication-padding-right);
+  padding-bottom: var(--layout-authentication-padding-bottom);
+  padding-left: var(--layout-authentication-padding-left);
+}
+@media (min-width: 24rem) {
+  section.layout-authentication,
+  article.layout-authentication,
+  header nav.layout-authentication,
+  footer.layout-authentication,
+  div.layout-authentication,
+  form.layout-authentication {
+    padding-top: var(--layout-authentication-breakpoint-1-padding-top);
+    padding-right: var(--layout-authentication-breakpoint-1-padding-right);
+    padding-bottom: var(--layout-authentication-breakpoint-1-padding-bottom);
+    padding-left: var(--layout-authentication-breakpoint-1-padding-left);
+  }
+}
+@media (min-width: 42rem) {
+  section.layout-authentication,
+  article.layout-authentication,
+  header nav.layout-authentication,
+  footer.layout-authentication,
+  div.layout-authentication,
+  form.layout-authentication {
+    padding-top: var(--layout-authentication-breakpoint-2-padding-top);
+    padding-right: var(--layout-authentication-breakpoint-2-padding-right);
+    padding-bottom: var(--layout-authentication-breakpoint-2-padding-bottom);
+    padding-left: var(--layout-authentication-breakpoint-2-padding-left);
+  }
+}
+
+:root {
+  --layout-authentication-padding-top: 1rem;
+  --layout-authentication-padding-right: 1.5rem;
+  --layout-authentication-padding-bottom: 1rem;
+  --layout-authentication-padding-left: 1.5rem;
+  --layout-authentication-breakpoint-1-padding-top: var(--layout-authentication-padding-top);
+  --layout-authentication-breakpoint-1-padding-right: var(--layout-authentication-padding-right);
+  --layout-authentication-breakpoint-1-padding-bottom: var(--layout-authentication-padding-bottom);
+  --layout-authentication-breakpoint-1-padding-left: var(--layout-authentication-padding-left);
+  --layout-authentication-breakpoint-2-padding-top: 3rem;
+  --layout-authentication-breakpoint-2-padding-right: 3.5rem;
+  --layout-authentication-breakpoint-2-padding-bottom: 3rem;
+  --layout-authentication-breakpoint-2-padding-left: 3.5rem;
+}
+
+/* links.scss */
+/* Add to manon */
+a:active, a.active {
+  outline: 1px dotted #fff;
+  outline-offset: 0; /* Adding some spacing between the content and the outline */
+  z-index: 1; /* Laying the focussed area on top of any follow up messages */
+}
+
+main > *:first-child {
+  padding-top: 0;
+}
+main > *:first-child.background-color-offset {
+  padding-top: var(--page-whitespace-top);
+  margin-top: calc(0rem - var(--page-whitespace-top)); /* visually countering the default padding on main. */
+}
+
+main > *:last-child {
+  padding-bottom: 0;
+}
+main > *:last-child.background-color-offset {
+  padding-bottom: var(--page-whitespace-bottom);
+  margin-bottom: calc(0rem - var(--page-whitespace-bottom)); /* visually countering the default padding on main. */
+}
+
+main:focus {
+  outline: none;
+}
+
 /* Menu toggle */
 .menu_toggle {
   order: 1;
@@ -7041,30 +7052,131 @@ body > header nav ol li a.button:visited:hover {
   border-color: transparent;
 }
 
-/* Footer meta data */
-footer .meta {
+/* navigation-message-counter.scss */
+/* Add these fixes to manon */
+body > header nav .message-counter {
+  margin-left: 0.5rem;
+}
+body > header nav li:hover .message-counter {
+  background-color: var(--ruby-red-background-color);
+  color: var(--ruby-red-text-color);
+}
+
+/* navigation-tabs.scss */
+/* Add these fixes to manon */
+body > header nav button,
+body > header nav a.button,
+body > header nav input[type=button],
+body > header nav input[type=submit],
+body > header nav input[type=reset] {
+  align-self: center;
+}
+body > header nav li > a:before {
+  content: none;
+}
+
+/* page-meta.scss */
+/* Add this component to manon */
+.page-meta {
+  background-color: var(--grey-1);
   width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  padding: 0.25rem 1rem;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  color: #000;
+  min-height: 1.5rem;
+}
+.page-meta > div {
+  width: auto;
+  padding: 0;
+}
+.page-meta > div > p,
+.page-meta > div > span {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.page-meta .language {
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+}
+
+/* page-notification.scss */
+/* Add these fixes to manon */
+body > main section:first-child.error, body > main section:first-child.warning, body > main section:first-child.explanation, body > main section:first-child.confirmation, body > main section:first-child.system {
+  margin-top: calc(var(--page-whitespace-top) * -1);
+  padding-top: 3rem;
+}
+body > main section:first-child.error div, body > main section:first-child.warning div, body > main section:first-child.explanation div, body > main section:first-child.confirmation div, body > main section:first-child.system div {
+  gap: 1rem;
+}
+body > main section:first-child.error div.required, body > main section:first-child.warning div.required, body > main section:first-child.explanation div.required, body > main section:first-child.confirmation div.required, body > main section:first-child.system div.required {
+  gap: 0;
+}
+
+/* radio.scss */
+form.horizontal-view > fieldset > div input[type=radio] {
   margin: 0;
-  margin-top: 3rem;
-  border-top: 1px solid var(--footer-text-color);
+  margin-right: var(--form-radio-margin-right);
+}
+form.horizontal-view > fieldset > div input[type=radio] + label {
+  margin-top: 0;
 }
 
-main:focus {
-  outline: none;
+main section div form > fieldset > *,
+form > fieldset > fieldset {
+  margin-top: var(--form-fieldset-fields-margin-top);
 }
 
-/* Input */
-input:focus {
-  outline-offset: 0;
+/* table.scss */
+/* Add this exception to manon */
+table th a,
+table th a:visited {
+  color: var(--ruby-red-text-color);
+}
+table th a:hover,
+table th a:visited:hover {
+  color: var(--ruby-red-text-color);
+}
+table th a:focus,
+table th a:visited:focus {
+  outline-color: white;
 }
 
-/* Button */
-button:focus,
-a.button:focus,
-input[type=button]:focus,
-input[type=submit]:focus,
-input[type=reset]:focus {
-  outline: initial;
+/* Tabs */
+.tabs {
+  width: 100%;
+}
+.tabs li {
+  margin-bottom: -1px; /* Temporary, this should be the negative value of the border width */
+}
+.tabs li a[aria-current=page] {
+  border-width: var(--tabs-item-active-border-width);
+  border-style: var(--tabs-item-active-border-style);
+  border-color: var(--tabs-item-active-border-color);
+  color: var(--tabs-item-active-text-color);
+}
+
+/* visually-hidden */
+.visually-hidden,
+.sr-only {
+  clip-path: polygon(0px 0px, 0px 0px, 0px 0px, 0px 0px);
+  white-space: nowrap;
+  overflow: hidden;
+  width: 0;
+  height: 0;
+  max-width: 0;
+  max-height: 0;
+  /* Overwriting any specifics that might have been set.    */
+  /* !important is used here to solve any specificity issues */
+  min-width: 0 !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  padding: 0 !important;
+  position: absolute !important;
 }
 
 /* Rijksoverheid theme */

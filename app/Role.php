@@ -35,9 +35,6 @@ final class Role
     // Users that can only read data, not write
     public const READONLY = "READONLY";
 
-    // Users that can do BRBA audits
-    public const AUDITOR = 'BRBA_AUDITOR';
-
     /**
      * @var string[] List of all roles for easy filtering
      */
@@ -49,7 +46,6 @@ final class Role
         Role::HPK_CODE_MANAGEMENT,
         Role::GENERAL_NOTIFICATIONS_MANAGEMENT,
         Role::SCREENING,
-        Role::AUDITOR,
     ];
 
     /**
