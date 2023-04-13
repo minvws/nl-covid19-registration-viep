@@ -140,23 +140,23 @@ class Screening extends Model
      */
     public function addKvkInfo(): void
     {
-        $enrichedOrganisations = [];
+        $enrichedOrgs = [];
         foreach (data_get($this->request_data, 'organisations') as $organisation) {
             if (
                 data_get($organisation, 'kvk_info') !== null &&
                 data_get($organisation['kvk_info'], 'branches') !== null
             ) {
-                $enrichedOrganisations[] = $organisation;
+                $enrichedOrgs[] = $organisation;
                 continue;
             }
 
             $organisation['kvk_info'] = resolve(KvkClientInterface::class)
                 ->getProfile($organisation['commerce_number'], true) ?? [];
-            $enrichedOrganisations[] = $organisation;
+            $enrichedOrgs[] = $organisation;
         }
 
         $newRequestData = $this->request_data;
-        $newRequestData['organisations'] = $enrichedOrganisations;
+        $newRequestData['organisations'] = $enrichedOrgs;
         $this->request_data = $newRequestData;
     }
 

@@ -7,6 +7,9 @@ namespace App\Listeners;
 use Illuminate\Database\Events\SchemaLoaded;
 use Illuminate\Support\Facades\Artisan;
 
+/**
+ * @SuppressWarnings(PHPMD.LongClassName)
+ */
 class CreateMigrationsTableAfterSchemaLoadedListener
 {
     /**
@@ -24,6 +27,8 @@ class CreateMigrationsTableAfterSchemaLoadedListener
      *
      * @param  SchemaLoaded $event
      * @return void
+     *
+     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
     public function handle(SchemaLoaded $event): void
     {

@@ -85,7 +85,7 @@
                     </form>
                 </div>
 
-                {!! $hpkCodes->appends(\Request::except('page'))->render() !!}
+                {!! $hpkCodes->appends(\Request::except('page', '_token'))->render() !!}
             @endif
 
             <table>

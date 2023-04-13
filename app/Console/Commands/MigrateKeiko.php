@@ -15,6 +15,8 @@ use Illuminate\Database\Connection;
 
 /**
  * Intended for single time use only when launching production VIEP
+ *
+ * @SuppressWarnings(PHPMD.LongVariable)
  */
 class MigrateKeiko extends Command
 {
@@ -206,7 +208,7 @@ class MigrateKeiko extends Command
             }
 
             try {
-                [$user, $password] = $this->userGeneratorService->createNewUser(
+                [$user, ] = $this->userGeneratorService->createNewUser(
                     class: BrbaUser::class,
                     email: $locationAdministrator->email,
                     name: $locationAdministrator->fullname,
@@ -246,6 +248,10 @@ class MigrateKeiko extends Command
 
     /**
      * @return mixed
+     *
+     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     * @SuppressWarnings(PHPMD.NPathComplexity)
+     * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
      */
     private function handleScreenings()
     {

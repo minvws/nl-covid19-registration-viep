@@ -65,7 +65,7 @@
             </table>
         </div>
 
-        {!! $users->appends(\Request::except('page'))->render() !!}
+        {!! $users->appends(\Request::except('page', '_token'))->render() !!}
 
     </div>
 </article>

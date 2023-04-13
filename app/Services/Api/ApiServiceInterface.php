@@ -56,9 +56,9 @@ interface ApiServiceInterface
 
     public function rejectAccountJob(string $id, string $email): bool;
 
-    public function updateOrganisation(string $id, string $agb_code, string $label): bool;
+    public function updateOrganisation(string $id, string $agbCode, string $label): bool;
 
-    public function createOrganisation(string $agb_code, string $label): bool;
+    public function createOrganisation(string $agbCode, string $label): bool;
 
     public function createGeneralNotification(GeneralNotification $generalNotification): bool;
 

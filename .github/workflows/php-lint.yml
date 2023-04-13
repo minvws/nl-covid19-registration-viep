@@ -146,3 +146,25 @@ jobs:
       max-parallel: 3
       matrix:
         php-versions: [ '8.0', '8.1', '8.2' ]
+
+  php-linting-phpmd:
+    needs:
+      - composer-install
+    runs-on: ubuntu-20.04
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/cache@v3
+        with:
+          path: vendor/
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+      - name: Install PHP
+        uses: shivammathur/setup-php@master
+        with:
+          php-version: ${{ matrix.php-versions }}
+      - name: Mess detection
+        run: vendor/bin/phpmd app/ text ruleset.phpmd.xml
+    strategy:
+      max-parallel: 3
+      matrix:
+        php-versions: [ '8.0', '8.1', '8.2' ]

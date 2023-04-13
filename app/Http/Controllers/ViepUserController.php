@@ -33,6 +33,10 @@ use PragmaRX\Google2FA\Exceptions\IncompatibleWithGoogleAuthenticatorException;
 use PragmaRX\Google2FA\Exceptions\InvalidCharactersException;
 use PragmaRX\Google2FA\Exceptions\SecretKeyTooShortException;
 
+/**
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods)
+ */
 class ViepUserController extends BaseController
 {
     protected SftpUploadService $sftpUploadService;
@@ -60,12 +64,12 @@ class ViepUserController extends BaseController
         $builder = User::query()->sortable();
 
         /** @var string|null $filter */
-        $filter = $request->request->get('filter');
+        $filter = $request->get('filter');
         if (!is_null($filter)) {
             $builder = $this->addSearchFilter($builder, $filter);
         }
 
-        $pagelength = $request->get('pagelength', 50);
+        $pagelength = $request->get('pagelength', 5);
         $users = $builder->paginate((int)$pagelength);
 
         return view('users.viep.overview')
@@ -90,8 +94,6 @@ class ViepUserController extends BaseController
      */
     public function store(ViepUserRequest $request)
     {
-        $input = $request->all();
-
         try {
             list($user, $password) = $this->userRequestService->createNewUserFromRequest(
                 User::class,
@@ -207,8 +209,6 @@ class ViepUserController extends BaseController
      */
     public function roles(ViepUserRolesRequest $request, string $id): RedirectResponse
     {
-        $input = $request->all();
-
         /** @var AbstractUser $user */
         $user = User::findOrFail($id);
         $user->roles = $request->get('roles');
@@ -239,8 +239,6 @@ class ViepUserController extends BaseController
      */
     public function account(ViepUserAccountRequest $request, string $id): RedirectResponse
     {
-        $input = $request->all();
-
         /** @var AbstractUser $user */
         $user = User::findOrFail($id);
         $user->name = $request->get('account')['name'] ?? 'Unknown user';
@@ -273,8 +271,6 @@ class ViepUserController extends BaseController
      */
     public function address(ViepUserAddressRequest $request, string $id): RedirectResponse
     {
-        $input = $request->all();
-
         $user = User::findOrFail($id);
         /** @var User $user */
         $user->address = $request->get('address');

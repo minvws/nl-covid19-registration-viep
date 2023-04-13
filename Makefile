@@ -46,6 +46,7 @@ test: ## Runs tests
 	php artisan security-check:now
 	vendor/bin/phpstan analyse
 	vendor/bin/phpcs
+	vendor/bin/phpmd app text phpmd.xml
 	yarn lint
 	yarn test
 	vendor/bin/psalm
@@ -56,6 +57,7 @@ test-php: ## Test PHP
 	php artisan security-check:now
 	vendor/bin/phpstan analyse
 	vendor/bin/phpcs
+	vendor/bin/phpmd app text phpmd.xml
 	vendor/bin/psalm
 
 test-js: ## Test Javascript/CSS

@@ -7,7 +7,6 @@ namespace App\Models;
 use App\Models\Casts\LowerCast;
 use App\Models\Traits\HasUuidField;
 use App\Role;
-use App\Services\Api\ApiServiceInterface;
 use Illuminate\Auth\Authenticatable;
 use Illuminate\Auth\MustVerifyEmail;
 use Illuminate\Auth\Passwords\CanResetPassword;
@@ -33,6 +32,7 @@ use MinVWS\Logging\Laravel\Contracts\LoggableUser;
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property string|null $agbcode
+ * @property string|null $org_name
  * @property object|null $organisation
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
@@ -188,17 +188,6 @@ class BrbaUser extends AbstractUser implements
     public function histories(): History|MorphMany
     {
         return $this->morphMany(History::class, 'historable');
-    }
-
-    public function getOrganisationAttribute(): object|null
-    {
-        if ($this->agbcode) {
-            /** @var ApiServiceInterface $apiService */
-            $apiService = \App::make(ApiServiceInterface::class);
-            return $apiService->getOrganisation($this->agbcode);
-        } else {
-            return null;
-        }
     }
 
     /**

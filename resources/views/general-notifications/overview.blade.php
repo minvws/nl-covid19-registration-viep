@@ -124,7 +124,7 @@
             </p>
         @endif
 
-        {!! $generalNotifications->appends(\Request::except('page'))->render() !!}
+        {!! $generalNotifications->appends(\Request::except('page', '_token'))->render() !!}
 
     </div></article>
 @endsection

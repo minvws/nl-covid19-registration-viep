@@ -22,7 +22,7 @@
         <x-language />
     </section>
 
-    <a href="/" class="ro-logo" aria-label="{{__('Rijksoverheid logo, go to the KES homepage')}}">
+    <a href="/" class="ro-logo" aria-label="{{__('Rijksoverheid logo, go to the VIEP homepage')}}">
         <img src="/huisstijl/img/ro-logo.svg" alt="Logo Rijksoverheid">
         Rijksoverheid
     </a>

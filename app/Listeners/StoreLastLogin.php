@@ -23,6 +23,8 @@ class StoreLastLogin
      *
      * @param  \Illuminate\Auth\Events\Login $event
      * @return void
+     *
+     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
     public function handle(Login $event)
     {

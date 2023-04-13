@@ -36,6 +36,8 @@ class SmimeCast implements CastsInboundAttributes
      * @param mixed $value
      * @param array $attributes
      * @return mixed|string
+     *
+     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
     public function set($model, $key, $value, $attributes)
     {

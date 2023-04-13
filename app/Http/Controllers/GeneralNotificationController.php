@@ -22,18 +22,21 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use MinVWS\Logging\Laravel\LogService;
 
+/**
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
+ */
 class GeneralNotificationController
 {
-    protected GeneralNotificationService $generalNotificationService;
+    protected GeneralNotificationService $notificationService;
     protected ApiServiceInterface $apiService;
     protected LogService $logService;
 
     public function __construct(
-        GeneralNotificationService $generalNotificationService,
+        GeneralNotificationService $notificationService,
         ApiServiceInterface $apiService,
         LogService $logService
     ) {
-        $this->generalNotificationService = $generalNotificationService;
+        $this->notificationService = $notificationService;
         $this->apiService = $apiService;
         $this->logService = $logService;
     }
@@ -107,7 +110,8 @@ class GeneralNotificationController
     public function update(GeneralNotificationRequest $request, GeneralNotification $notification): RedirectResponse
     {
         $notification->update($request->validated());
-        if ($notification = $notification->fresh()) {
+        $notification = $notification->fresh();
+        if ($notification) {
             $this->apiService->updateGeneralNotification($notification);
         }
 
@@ -130,7 +134,8 @@ class GeneralNotificationController
     public function patch(GeneralNotificationPatchRequest $request, GeneralNotification $notification): RedirectResponse
     {
         $notification->update($request->validated());
-        if ($notification = $notification->fresh()) {
+        $notification = $notification->fresh();
+        if ($notification) {
             $this->apiService->updateGeneralNotification($notification);
         }
 
@@ -178,7 +183,7 @@ class GeneralNotificationController
         /** @var User $user */
         $user = Auth::user();
 
-        $this->generalNotificationService->markReadFromRequest($user, $request);
+        $this->notificationService->markReadFromRequest($user, $request);
 
         return response()->noContent();
     }

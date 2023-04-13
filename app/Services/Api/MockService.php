@@ -8,6 +8,9 @@ use App\Models\BrbaUser;
 use App\Models\GeneralNotification;
 use Cache;
 
+/**
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods)
+ */
 class MockService implements ApiServiceInterface
 {
     protected const BRBA_SYNC_KEY = 'brba_sync_since';
@@ -74,7 +77,15 @@ class MockService implements ApiServiceInterface
     {
     }
 
-    // Populates a BrbaUser model with data from the BRBA API
+    /**
+     * Populates a BrbaUser model with data from the BRBA API
+     *
+     * @param BrbaUser $user
+     * @param array $data
+     * @return void
+     *
+     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+     */
     protected function populate(BrbaUser $user, array $data): void
     {
     }
@@ -178,12 +189,12 @@ class MockService implements ApiServiceInterface
         return true;
     }
 
-    public function updateOrganisation(string $id, string $agb_code, string $label): bool
+    public function updateOrganisation(string $id, string $agbCode, string $label): bool
     {
         return true;
     }
 
-    public function createOrganisation(string $agb_code, string $label): bool
+    public function createOrganisation(string $agbCode, string $label): bool
     {
         return true;
     }

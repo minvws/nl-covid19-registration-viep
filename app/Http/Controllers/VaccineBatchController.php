@@ -193,6 +193,8 @@ class VaccineBatchController extends BaseController
      * @return Application|Factory|View|\Illuminate\Http\RedirectResponse
      * @throws \GuzzleHttp\Exception\GuzzleException
      * @throws \JsonException
+     *
+     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
      */
     public function importCsv(Request $request)
     {

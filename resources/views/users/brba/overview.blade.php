@@ -50,7 +50,7 @@
                     </td>
                     <td>{{ $user->email }}</td>
                     <td>{{ $user->agbcode }}</td>
-                    <td>{{ optional($user->organisation)->label }}</td>
+                    <td>{{ $user->org_name }}</td>
                     <td>
                         @foreach ($user->roles as $role)
                             <span>{{ $role }}</span>
@@ -69,7 +69,7 @@
             </table>
         </div>
 
-        {!! $users->appends(\Request::except('page'))->render() !!}
+        {!! $users->appends(\Request::except('page', '_token'))->render() !!}
 
     </div></article>
 @endsection

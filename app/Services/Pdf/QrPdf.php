@@ -39,6 +39,8 @@ class QrPdf extends TCPDF
 
     /**
      * @return void
+     *
+     * @SuppressWarnings(PHPMD.CamelCaseMethodName)
      */
     public function Footer()
     {

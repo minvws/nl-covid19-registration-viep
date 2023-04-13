@@ -13,6 +13,8 @@ use PragmaRX\Google2FA\Support\Constants;
  * Unfortunately Google Authenticator ignores the algorithm parameter.
  *
  * @package App\Providers
+ *
+ * @SuppressWarnings(PHPMD.LongVariable)
  */
 class Google2FA extends \PragmaRX\Google2FA\Google2FA
 {

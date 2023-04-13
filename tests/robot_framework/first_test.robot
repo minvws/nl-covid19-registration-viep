@@ -55,24 +55,24 @@ Delete a notification
 
 Download and verify pdf after creating brba user
     [Tags]  nuri
-    When Register BRBA User With Role  norole  user created
+    When Register BRBA User With Role  norole  Nieuwe gebruiker aangemaakt
     Then I download and verify the pdf
     
 
 
 
 | * Test Case *                                     |                              | * role *         |  * html_message *
-| Register viep user with norole                    | Register VIEP User With Role | norole           |  You can not create a user without roles
-| Register viep user with admin                     | Register VIEP User With Role | admin            |  New user created
-| Register viep user with viep user management      | Register VIEP User With Role | specimen         |  New user created
-| Register viep user with brba user management      | Register VIEP User With Role | registrator      |  New user created
-| Register viep user with brba password reset       | Register VIEP User With Role | extra_hire       |  You cannot create a user with only supporting roles
-| Register viep user with notification management   | Register VIEP User With Role | hpk              |  New user created
-| Register viep user with screening                 | Register VIEP User With Role | screening        |  New user created 
+| Register viep user with norole                    | Register VIEP User With Role | norole           |  U kunt geen gebruiker aanmaken zonder rollen
+| Register viep user with admin                     | Register VIEP User With Role | admin            |  Nieuwe gebruiker aangemaakt
+| Register viep user with viep user management      | Register VIEP User With Role | specimen         |  Nieuwe gebruiker aangemaakt
+| Register viep user with brba user management      | Register VIEP User With Role | registrator      |  Nieuwe gebruiker aangemaakt
+| Register viep user with brba password reset       | Register VIEP User With Role | extra_hire       |  U kunt geen gebruiker aanmaken met alleen ondersteunende rollen
+| Register viep user with notification management   | Register VIEP User With Role | hpk              |  Nieuwe gebruiker aangemaakt
+| Register viep user with screening                 | Register VIEP User With Role | screening        |  Nieuwe gebruiker aangemaakt
 
 # a user without role can be created and they can register vaccinations
-| Register brba user with norole                  | Register BRBA User With Role | norole             |  New user created 
-| Register brba user with admin                   | Register BRBA User With Role | admin              |  New user created
+| Register brba user with norole                  | Register BRBA User With Role | norole             |  Nieuwe gebruiker aangemaakt
+| Register brba user with admin                   | Register BRBA User With Role | admin              |  Nieuwe gebruiker aangemaakt
 
 Sync HPK code
   [Tags]  Test
@@ -180,13 +180,13 @@ Register BRBA User With Role
     Fill text  id=create-remark  some comment
     Click      "Verzenden" 
     Get Text   //body  *=    ${html_message}  Geen correcte melding gevonden na aanmaken van nieuwe gebruiker met rol: ${role}
-    Get Text   //body  *=    Name
-    Get Text   //body  *=    Email
-    Get Text   //body  *=    Initial password
+    Get Text   //body  *=    Naam
+    Get Text   //body  *=    E-mailadres
+    Get Text   //body  *=    Initieel wachtwoord
     Get Text   //body  *=    QR Code
     Get Text   //body  *=    2 factor herstelcodes
-    Get Text   //body  *=    Print Document
-    Get Text   //body  *=    Download PDF
+    Get Text   //body  *=    Document afdrukken
+    Get Text   //body  *=    PDF downloaden
 
 I download and verify the pdf    
     ${pdf_location}     Set Variable    ${OUTPUT DIR}/bewijs.pdf

@@ -25,9 +25,9 @@ class Locale
      */
     public function handle(Request $request, Closure $next)
     {
-        $raw_locale = $request->session()->get('locale');
-        if (in_array($raw_locale, Config::get('app.locales'))) {
-            $locale = $raw_locale;
+        $rawLocale = $request->session()->get('locale');
+        if (in_array($rawLocale, Config::get('app.locales'))) {
+            $locale = $rawLocale;
         } else {
             $locale = Config::get('app.locale');
         }

@@ -52,17 +52,17 @@ class CsvService
             'authorisation' => self::AUTHORISATION,
         ];
 
-        $f = fopen('php://memory', 'r+');
-        if ($f === false) {
+        $file = fopen('php://memory', 'r+');
+        if ($file === false) {
             throw new \Exception("Cannot create CSV file");
         }
 
-        fputcsv($f, array_keys($fields));
-        fputcsv($f, $fields);
+        fputcsv($file, array_keys($fields));
+        fputcsv($file, $fields);
 
-        rewind($f);
-        $csv = stream_get_contents($f);
-        fclose($f);
+        rewind($file);
+        $csv = stream_get_contents($file);
+        fclose($file);
 
         return is_string($csv) ? $csv : "";
     }

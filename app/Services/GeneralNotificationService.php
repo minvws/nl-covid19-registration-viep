@@ -11,6 +11,7 @@ use App\Models\User;
 /**
  * Class GeneralNotificationService
  *
+ * @SuppressWarnings(PHPMD.LongVariable)
  */
 class GeneralNotificationService
 {

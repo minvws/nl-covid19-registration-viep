@@ -61,11 +61,13 @@ class Handler extends ExceptionHandler
      * Register the exception handling callbacks for the application.
      *
      * @return void
+     *
+     * @SuppressWarnings(PHPMD.UndefinedVariable)
      */
     public function register(): void
     {
         // Render any http exceptions with a dedicated HTTP error page.
-        $this->renderable(function (HttpExceptionInterface $e, $request) {
+        $this->renderable(function (HttpExceptionInterface $e) {
             return response()->view('errors.http', [
                 'title' => Response::$statusTexts[$e->getStatusCode()] ?? ("unknown error: " . $e->getStatusCode()),
                 'message' => $e->getMessage(),
@@ -73,7 +75,7 @@ class Handler extends ExceptionHandler
             ], $e->getStatusCode());
         });
 
-        $this->reportable(function (Throwable $e) {
+        $this->reportable(function () {
             // Http error
         });
     }

@@ -57,9 +57,10 @@ class UserService
         // Send new roles to API
         if ($activate) {
             $this->apiService->activate($user);
-        } else {
-            $this->apiService->deactivate($user);
+            return;
         }
+
+        $this->apiService->deactivate($user);
     }
 
     public function resetPassword(string $email, bool $resetPwd, bool $reset2fa, bool $sendToAmp): string

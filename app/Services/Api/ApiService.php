@@ -13,6 +13,11 @@ use GuzzleHttp\Exception\GuzzleException;
 use Log;
 use Symfony\Component\Uid\Uuid;
 
+/**
+ * Class ApiService
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods)
+ */
 class ApiService implements ApiServiceInterface
 {
     protected Client $client;
@@ -31,7 +36,7 @@ class ApiService implements ApiServiceInterface
     {
         try {
             // @TODO: make sure we have a /ping or /health endpoint
-            $response = $this->client->get('/users', [
+            $this->client->get('/users', [
                 'http_errors' => false,
             ]);
 
@@ -199,6 +204,7 @@ class ApiService implements ApiServiceInterface
 
         // Iterate pages until we get an empty page
         $page = 1;
+
         do {
             $response = $this->client->get('/users', [
                 'http_errors' => false,
@@ -230,7 +236,9 @@ class ApiService implements ApiServiceInterface
                 }
                 $this->populate($user, $data);
             }
-        } while (count($result['entries']) !== 0);
+            // phpmd won't let us use count($result['entries']) directly
+            $cnt = count($result['entries']);
+        } while ($cnt !== 0);
 
         Cache::put(self::BRBA_SYNC_KEY, $now);
     }
@@ -242,6 +250,7 @@ class ApiService implements ApiServiceInterface
         $user->email = $data['email'];
         $user->agbcode = $data['agb_code'] ?? null;
         $user->active = $data['active'];
+        $user->org_name = $data['organisation']['name'] ?? null;
 
         $roles = [];
         if ($data['is_admin']) {
@@ -422,13 +431,13 @@ class ApiService implements ApiServiceInterface
         return $response->getStatusCode() == 200;
     }
 
-    public function updateOrganisation(string $id, string $agb_code, string $label): bool
+    public function updateOrganisation(string $id, string $agbCode, string $label): bool
     {
         $response = $this->client->post("/organisation/entry/{$id}", [
             'http_errors' => false,
             'json' => [
                 'label' => $label,
-                'agb_code' => $agb_code,
+                'agb_code' => $agbCode,
             ],
         ]);
 
@@ -444,14 +453,14 @@ class ApiService implements ApiServiceInterface
         return $response->getStatusCode() == 200;
     }
 
-    public function createOrganisation(string $agb_code, string $label): bool
+    public function createOrganisation(string $agbCode, string $label): bool
     {
         $response = $this->client->post("/organisation", [
             'http_errors' => false,
             'json' => [
                 'id' => (string)Uuid::v4(),
                 'label' => $label,
-                'agb_code' => $agb_code,
+                'agb_code' => $agbCode,
             ],
         ]);
 

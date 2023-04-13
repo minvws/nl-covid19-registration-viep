@@ -30,9 +30,11 @@
     "jorijn/laravel-security-checker": "^2.2",
     "laravel-lang/lang": "^12.0",
     "laravel/sail": "^1.0.1",
+    "minvws/laravel-translation-check": "^0.0.1",
     "mockery/mockery": "^1.4.4",
     "nunomaduro/collision": "^6.1",
     "nunomaduro/larastan": "^2.1",
+    "phpmd/phpmd": "^2.13",
     "phpunit/phpunit": "^9.5.10",
     "slevomat/coding-standard": "^8.1",
     "spatie/laravel-ignition": "^1.0",
@@ -79,7 +81,7 @@
   },
   "config": {
     "platform": {
-        "php": "8.0.2"
+      "php": "8.0.2"
     },
     "optimize-autoloader": true,
     "preferred-install": "dist",
@@ -92,9 +94,13 @@
   "minimum-stability": "dev",
   "prefer-stable": true,
   "repositories": [
-      {
-          "type": "vcs",
-          "url":  "git@github.com:minvws/nl-rdo-laravel-logging.git"
-      }
+    {
+      "type": "vcs",
+      "url": "git@github.com:minvws/nl-rdo-laravel-logging.git"
+    },
+    {
+      "type": "vcs",
+      "url": "git@github.com:minvws/nl-rdo-laravel-translation.git"
+    }
   ]
 }

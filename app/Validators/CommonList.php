@@ -20,8 +20,8 @@ class CommonList
      */
     public function __construct()
     {
-        $f = file(base_path('resources/upgraded-common-passwords.txt'), FILE_IGNORE_NEW_LINES);
-        $this->commons =  $f !== false ? $f : [];
+        $commons = file(base_path('resources/upgraded-common-passwords.txt'), FILE_IGNORE_NEW_LINES);
+        $this->commons =  $commons !== false ? $commons : [];
     }
 
     /**
@@ -30,6 +30,8 @@ class CommonList
      * @param mixed $param
      * @param Validator $validator
      * @return bool
+     *
+     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
     public function check($field, $value, $param, Validator $validator): bool
     {

@@ -21,7 +21,6 @@ class PdfService
         $pdf->SetAuthor('Inge8');
 
 
-        $fontPath = base_path('resources/font') . '/Roboto-Regular.ttf';
         $pdf->AddFont('roboto', '', base_path('resources/font/roboto'), '');
         $pdf->SetFont('roboto', '', 14, '', false);
 
@@ -106,7 +105,7 @@ class PdfService
 
     protected function printAddress(QrPdf $pdf, AbstractUser $user): void
     {
-        $lh = 7;
+        $lineHeight = 7;
         $xoff = 34;
         $yoff = 32;
 
@@ -121,15 +120,15 @@ class PdfService
         ];
         $data = array_merge($data, $user->address ?? []);
 
-        $pdf->SetXY($xoff, $yoff + (0 * $lh));
+        $pdf->SetXY($xoff, $yoff + (0 * $lineHeight));
         $pdf->Write(0, $user->name ?? '', '', false, 'L', true, 0, false, false, 0);
-        $pdf->SetXY($xoff, $yoff + (1 * $lh));
+        $pdf->SetXY($xoff, $yoff + (1 * $lineHeight));
         $pdf->Write(0, $data['location'] ?? '', '', false, 'L', true, 0, false, false, 0);
-        $pdf->SetXY($xoff, $yoff + (2 * $lh));
+        $pdf->SetXY($xoff, $yoff + (2 * $lineHeight));
         $pdf->Write(0, $data['street'] . " " . $data['housenr'], '', false, 'L', true, 0, false, false, 0);
-        $pdf->SetXY($xoff, $yoff + (3 * $lh));
+        $pdf->SetXY($xoff, $yoff + (3 * $lineHeight));
         $pdf->Write(0, $data['zipcode'] . " " . $data['city'], '', false, 'L', true, 0, false, false, 0);
-        $pdf->SetXY($xoff, $yoff + (4 * $lh));
+        $pdf->SetXY($xoff, $yoff + (4 * $lineHeight));
         $pdf->Write(0, $data['country'], '', false, 'L', true, 0, false, false, 0);
     }
 }

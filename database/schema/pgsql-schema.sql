@@ -363,32 +363,22 @@ ALTER TABLE ONLY public.general_notification_user
   ADD CONSTRAINT general_notification_user_user_id_foreign FOREIGN KEY (user_id) REFERENCES public.users(id);
 
 GRANT SELECT,INSERT,REFERENCES,DELETE,UPDATE ON TABLE public.general_notification_user TO viep;
-
 -- Datum : 12-01-2023
 -- Wie : Joshua
 -- Waarom : Changed the 'response_data' status to 'field_checks'
 
 -- --------------------------------------------------------------------
-alter table screening
-  rename column response_data to field_checks;
 
 alter table screening
-  add todo_checks json;
+    rename column response_data to field_checks;
 
--- Datum : 19-01-2023
--- Wie : Mario
--- Waarom : UUID needed for synchronisation from Viep to H4
+alter table screening
+    add todo_checks json;
 
--- --------------------------------------------------------------------
+-- Wie : Mario Nujic
+-- Waarom : Added Uuid to general notifications for sync > H4
+-- Datum : 20-01-2023
 ALTER TABLE general_notifications add column uuid UUID;
-
--- Datum : 25-01-2023
--- Wie : Mario
--- Waarom : Polymorphic history table
-
--- --------------------------------------------------------------------
-drop table screening_history;
-
 create table histories
 (
   id              serial
@@ -409,7 +399,18 @@ alter table histories owner to viep_dba;
 grant all on histories to viep;
 grant all on sequence histories_id_seq to viep;
 
--- Datum  : 20-02-2023
+-- Datum : 25-01-2023
+-- Wie : Mario
+-- Waarom : Polymorphic history table
+
+drop table screening_history;
+-- Wie : Joshua Thijssen
+-- Waarom : Nullable user id
+-- Datum : 06-03-2023
+
+alter table public.histories
+    alter column user_id drop not null;
+-- Datum  : 22-03-2023
 -- Waarom : Multilingual general notifications
 -- Wie    : Mario
 

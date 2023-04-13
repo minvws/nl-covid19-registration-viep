@@ -30,6 +30,10 @@ use MinVWS\Logging\Laravel\Events\Logging\ActivateAccountLogEvent;
 use MinVWS\Logging\Laravel\Events\Logging\ResetCredentialsLogEvent;
 use MinVWS\Logging\Laravel\LogService;
 
+/**
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods)
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
+ */
 class BrbaUserController extends BaseController
 {
     protected SftpUploadService $sftpUploadService;
@@ -59,7 +63,7 @@ class BrbaUserController extends BaseController
         $builder = BrbaUser::query()->sortable();
 
         /** @var string|null $filter */
-        $filter = $request->request->get('filter');
+        $filter = $request->get('filter');
         if (!is_null($filter)) {
             $builder = $this->addSearchFilter($builder, $filter);
         }
@@ -396,6 +400,10 @@ class BrbaUserController extends BaseController
      * @throws \PragmaRX\Google2FA\Exceptions\InvalidCharactersException
      * @throws \PragmaRX\Google2FA\Exceptions\SecretKeyTooShortException
      * @throws \Throwable
+     *
+     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     * @SuppressWarnings(PHPMD.NPathComplexity)
+     * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
      */
     public function storeCsv(Request $request, UserGeneratorService $userGeneratorService)
     {
@@ -509,6 +517,7 @@ class BrbaUserController extends BaseController
             ->whereRaw('LOWER(email) LIKE ? ', [ $wildcardFilter ])
             ->orWhereRaw('LOWER(name) LIKE ? ', [ $wildcardFilter ])
             ->orWhereRaw('LOWER(agbcode) LIKE ? ', [ $wildcardFilter ])
+            ->orWhereRaw('LOWER(org_name) LIKE ? ', [ $wildcardFilter ])
             ->orWhereJsonContains('roles', strtoupper($filter));
     }
 }

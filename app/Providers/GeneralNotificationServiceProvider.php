@@ -26,7 +26,7 @@ class GeneralNotificationServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        $this->app->singleton("general-notifications", function ($app) {
+        $this->app->singleton("general-notifications", function () {
             return new GeneralNotificationService();
         });
     }

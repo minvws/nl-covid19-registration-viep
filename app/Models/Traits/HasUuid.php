@@ -39,7 +39,7 @@ trait HasUuid
      *
      * @return bool
      */
-    public function getIncrementing()
+    public function isIncrementing()
     {
         return !in_array($this->getKeyName(), $this->getUuidFields());
     }

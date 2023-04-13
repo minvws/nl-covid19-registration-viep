@@ -16,6 +16,9 @@ use MinVWS\Crypto\Laravel\Exceptions\CryptoException;
 use MinVWS\Crypto\Laravel\Factory;
 use MinVWS\Logging\Laravel\LogService;
 
+/**
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
+ */
 class ScreeningController extends BaseController
 {
     protected ApiServiceInterface $apiService;
@@ -52,7 +55,7 @@ class ScreeningController extends BaseController
         }
 
         /** @var string|null $filter */
-        $filter = $request->request->get('filter');
+        $filter = $request->get('filter');
         if (!is_null($filter)) {
             $builder = $this->addSearchFilter($builder, $filter);
         }
@@ -103,6 +106,7 @@ class ScreeningController extends BaseController
      * @param Request $request
      * @param string $id
      * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
+     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
     public function view(Request $request, string $id)
     {
@@ -288,6 +292,15 @@ class ScreeningController extends BaseController
         }
     }
 
+    /**
+     * @param Request $request
+     * @param Screening $screening
+     * @return void
+     *
+     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     * @SuppressWarnings(PHPMD.NPathComplexity)
+     * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
+     */
     protected function updateFields(Request $request, Screening $screening): void
     {
         // We check and update each field manually
@@ -416,6 +429,7 @@ class ScreeningController extends BaseController
 
     protected function recursiveArrayDiffAssoc(array $array1, array $array2): array
     {
+        $difference = [];
         foreach ($array1 as $key => $value) {
             if (is_array($value)) {
                 if (!isset($array2[$key])) {
@@ -423,9 +437,9 @@ class ScreeningController extends BaseController
                 } elseif (!is_array($array2[$key])) {
                     $difference[$key] = $value;
                 } else {
-                    $new_diff = $this->recursiveArrayDiffAssoc($value, $array2[$key]);
-                    if ($new_diff) {
-                        $difference[$key] = $new_diff;
+                    $newDiff = $this->recursiveArrayDiffAssoc($value, $array2[$key]);
+                    if ($newDiff) {
+                        $difference[$key] = $newDiff;
                     }
                 }
             } elseif (!isset($array2[$key]) || $array2[$key] != $value) {
@@ -433,7 +447,7 @@ class ScreeningController extends BaseController
             }
         }
 
-        return !isset($difference) ? [] : $difference;
+        return $difference;
     }
 
     protected function checkDiffToString(array $checks, array $oldChecks): string

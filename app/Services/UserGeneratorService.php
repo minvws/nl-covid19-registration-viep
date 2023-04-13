@@ -20,6 +20,8 @@ use Ramsey\Uuid\Uuid;
 /**
  * Class UserGeneratorService
  * @package App\Services
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
 class UserGeneratorService
 {

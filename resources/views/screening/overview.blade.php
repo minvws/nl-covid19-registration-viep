@@ -82,7 +82,7 @@
                 </table>
             </div>
 
-            {!! $screenings->appends(\Request::except('page'))->render() !!}
+            {!! $screenings->appends(\Request::except('page', '_token'))->render() !!}
 
         </div></article>
 @endsection

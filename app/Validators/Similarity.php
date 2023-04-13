@@ -23,6 +23,8 @@ class Similarity
      * @param mixed $param
      * @param Validator $validator
      * @return bool
+     *
+     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
     public function check($field, $value, $param, Validator $validator): bool
     {

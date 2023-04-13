@@ -13,7 +13,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Diff configfiles
-        run: git diff main~1:viep.conf viep.conf > viep.conf.diff
+        run: git diff main~1:apache_vhost-viep.conf apache_vhost-viep.conf > apache_vhost-viep.conf.diff
       - name: Diff configfiles (2)
         run: git diff main~1:.env.example .env.example > env.conf.diff
       - name: Send mail

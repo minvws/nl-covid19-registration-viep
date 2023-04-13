@@ -24,6 +24,8 @@ class LowerCast implements CastsAttributes
      * @param mixed $value
      * @param array $attributes
      * @return string
+     *
+     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
     public function get($model, string $key, $value, array $attributes): string
     {
@@ -36,6 +38,8 @@ class LowerCast implements CastsAttributes
      * @param mixed $value
      * @param array $attributes
      * @return string
+     *
+     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
     public function set($model, string $key, $value, array $attributes): string
     {
