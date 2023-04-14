@@ -1,6 +1,5 @@
 <table>
-    <h2>@lang('History')</h2>
-    <caption>@lang('History'):</caption>
+    <caption>@lang('Screening history'):</caption>
     <thead>
         <tr>
             <th scope="col">@lang('By')</th>

@@ -89,7 +89,7 @@
             @endif
 
             <table>
-                <caption>@lang('History'):</caption>
+                <caption>@lang('Vaccine history'):</caption>
                 <thead>
                     <tr>
                         <th scope="col">@lang('By')</th>

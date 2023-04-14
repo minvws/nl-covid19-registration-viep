@@ -283,5 +283,8 @@
     "of": "van",
     "results": "resultaten",
     "pagination.previous": "Vorige",
-    "pagination.next": "Volgende"
+    "pagination.next": "Volgende",
+    "User overview": "Gebruikers overzicht",
+    "Vaccine history": "Vaccinatiegeschiedenis",
+    "Screening history": "Screeninggeschiedenis"
 }

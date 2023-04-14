@@ -284,5 +284,8 @@
     "of": "of",
     "results": "results",
     "pagination.previous": "Previous",
-    "pagination.next": "Next"
+    "pagination.next": "Next",
+    "User overview": "User overview",
+    "Vaccine history": "Vaccine history",
+    "Screening history": "Screening history"
 }

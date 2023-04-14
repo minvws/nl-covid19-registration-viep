@@ -24,7 +24,7 @@
 
         <div class="horizontal-scroll nowrap">
             <table>
-                <caption>Gebruikersoverzicht:</caption>
+                <caption>@lang('User overview'):</caption>
                 <thead>
                   <tr>
                     <th scope="col" nowrap> @sortablelink('name', __('Name')) </th>

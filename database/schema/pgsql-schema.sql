@@ -430,3 +430,8 @@ ALTER COLUMN description TYPE JSON USING to_json(description),
 UPDATE general_notifications
 SET title = CONCAT('{"nl":' , title, '}')::json,
         description = CONCAT('{"nl":' , description, '}')::json;
+-- Datum  : 13-04-2023
+-- Waarom : Adding organisation to user
+-- Wie    : Joshua Thijssen
+
+alter table public.brba_users add org_name varchar(255);

@@ -273,12 +273,20 @@ class BrbaUserController extends BaseController
             return back()->withInput();
         }
 
+        $changes = [];
+        if ($request->request->getBoolean('change_pwd')) {
+            $changes[] = 'password';
+        }
+        if ($request->request->getBoolean('change_2fa')) {
+            $changes[] = '2fa';
+        }
+
         // Reload user from DB, as 2fa might have changed
         $user = $user->fresh();
         if ($user) {
             $user->histories()->create([
                 'user_id' => auth()->user()->id ?? null,
-                'action' => 'BRBA user reset',
+                'action' => 'BRBA user reset (' . implode(', ', $changes) . ')',
                 'remark' => $request->get('remark'),
             ]);
         }
@@ -351,11 +359,20 @@ class BrbaUserController extends BaseController
         /** @var User $user */
         $user = BrbaUser::findOrFail($id);
 
-        $this->userService->updateAccount($user->email, $request->get('name'), $request->get('agbcode'));
+        $oldUser = $user->toArray();
+        $user = $this->userService->updateAccount($user->email, $request->get('name'), $request->get('agbcode'));
+
+        $changes = [];
+        if ($oldUser['name'] != $user->name) {
+            $changes[] = 'name';
+        }
+        if ($oldUser['agbcode'] != $user->agbcode) {
+            $changes[] = 'agbcode/organisation';
+        }
 
         $user->histories()->create([
             'user_id' => auth()->user()->id ?? null,
-            'action' => 'BRBA user updated',
+            'action' => 'BRBA user updated: ' . implode(', ', $changes),
             'remark' => $request->get('remark'),
         ]);
 
