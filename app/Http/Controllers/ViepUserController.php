@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Exceptions\AmpException;
-use App\Exceptions\UserException;
 use App\Http\Requests\ViepUserAccountRequest;
 use App\Http\Requests\ViepUserAddressRequest;
 use App\Http\Requests\ViepUserRequest;
@@ -112,7 +111,7 @@ class ViepUserController extends BaseController
                     'type' => 'viep',
                     'user_id' => $user->id,
                 ]));
-        } catch (UserException $exception) {
+        } catch (\Exception $exception) {
             Session::flash('message', $exception->getMessage());
             Session::flash('class', 'error');
 
