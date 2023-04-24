@@ -90,9 +90,11 @@
     <x-general-notifications />
 
     @if(Session::has('message'))
-        <p class="{{ Session::get('class', 'confirmation') }} no-print" role="group" aria-label="{{__('confirmation') }}">
-            <span>{{ Session::get('class', 'confirmation') }}:</span> {{ Session::get('message') }}
-        </p>
+        <section class="{{ Session::get('class', 'confirmation') }} no-print" role="group" aria-label="{{ __(Session::get('class', 'confirmation')) }}">
+            <div>
+                <span>{{  __(Session::get('class', 'confirmation')) }}:</span> {{ Session::get('message') }}
+            </div>
+        </section>
     @endif
 
     @yield('content')

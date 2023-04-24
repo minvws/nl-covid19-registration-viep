@@ -13,7 +13,6 @@ use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Session;
 
 class VaccineBatchController extends BaseController
 {
@@ -122,7 +121,7 @@ class VaccineBatchController extends BaseController
                     ->where('hpk_code', data_get($postedHpkCode, 'hpk_code'))->first();
 
                 $result = $this->apiService->createVaccineBatch($hpkCode);
-                if ($result) {
+                if ($result === true) {
                     $succeeded->push($hpkCode);
 
                     $history = History::create([
@@ -142,26 +141,24 @@ class VaccineBatchController extends BaseController
 
         if ($request->ajax()) {
             return response()->json(['succeeded' => $succeeded, 'failed' => $failed]);
-        } else {
-            if ($succeeded->count()) {
-                Session::flash('message', __('New vaccine batch(es) created'));
-            }
-            if ($failed->count()) {
-                Session::flash('message', __('Error creating vaccine batch(es)'));
-                Session::flash('class', 'error');
-            }
-            if ($succeeded->count() && $failed->count()) {
-                Session::flash(
-                    'message',
-                    __('Succeeded: :succeededCount vaccine batch(es). Failed: :failedCount vaccine batch(es).', [
-                        'succeededCount' => $succeeded->count(),
-                        'failedCount'    => $failed->count(),
-                    ])
-                );
-                Session::flash('class', 'warning');
-            }
-            return back();
         }
+
+        if ($succeeded->count() && $failed->count()) {
+            return back()->with(
+                'message',
+                __('Succeeded: :succeededCount vaccine batch(es). Failed: :failedCount vaccine batch(es).', [
+                    'succeededCount' => $succeeded->count(),
+                    'failedCount'    => $failed->count(),
+                ])
+            )->with('class', 'warning');
+        }
+        if ($succeeded->count()) {
+            return back()->with('message', __('New vaccine batch(es) created'));
+        }
+        if ($failed->count()) {
+            return back()->with('message', __('Error creating vaccine batch(es)'))->with('class', 'error');
+        }
+        return back();
     }
 
     /**
@@ -199,85 +196,115 @@ class VaccineBatchController extends BaseController
     public function importCsv(Request $request)
     {
         if ($request->hasFile('file')) {
-            /** @var resource $csvFile */
-            $csvFile = fopen($request->file->getRealPath(), 'r');
+            $vaccineBatches = $this->handleFile($request);
 
-            $vaccineBatches = [];
-            $validationErrors  = [];
-            $lineNumber = 0;
-            while (($vaccineBatch = fgetcsv($csvFile, 0, ';')) !== false) {
-                // Set the correct keys
-                $keyMap = ['hpk_code', 'product_name', 'lot_number', 'entry_date', 'expiration_date'];
-                $vaccineBatches[] = $vaccineBatch = array_combine($keyMap, $vaccineBatch);
+            /** @var Collection $succeeded */
+            $succeeded = collect([]);
+            /** @var Collection $failed */
+            $failed = collect([]);
 
-                $vaccineBatchErrors = \Validator::make(
-                    $vaccineBatch,
-                    (new VaccineBatchRequest())->rules(),
-                    (new VaccineBatchRequest())->messages(),
-                    (new VaccineBatchRequest())->attributes()
-                )->errors();
-
-                if ($vaccineBatchErrors->any()) {
-                    $validationErrors[$lineNumber] = $vaccineBatchErrors->all();
+            $apiValidationErrors = [];
+            foreach ($vaccineBatches as $lineNumber => $vaccineBatch) {
+                try {
+                    $result = $this->apiService->createVaccineBatch($vaccineBatch);
+                } catch (\GuzzleHttp\Exception\GuzzleException) {
+                    $result = false;
                 }
 
-                $lineNumber++;
+                if ($result === true) {
+                    $succeeded->push($vaccineBatch);
+
+                    $history = History::create([
+                        'user_id' => auth()->user()->id ?? null,
+                        'action'  => 'Vaccine batch ('
+                            . data_get($vaccineBatch, 'hpk_code') . ','
+                            . data_get($vaccineBatch, 'lot_number') . ') created (CSV import)',
+                        'remark'  => $request->get('remark')
+                    ]);
+                    $history->historable_type = 'App\Models\VaccineBatch';
+                    $history->save();
+                } elseif (is_array($result)) {
+                    // Api validation error
+                    $apiValidationErrors[$lineNumber] = collect(array($result))->flatten();
+                    $failed->push($vaccineBatch);
+                } else {
+                    $failed->push($vaccineBatch);
+                }
             }
-            fclose($csvFile);
 
-            if (!$validationErrors) {
-                /** @var Collection $succeeded */
-                $succeeded = collect([]);
-                /** @var Collection $failed */
-                $failed = collect([]);
-
-                foreach ($vaccineBatches as $vaccineBatch) {
-                    try {
-                        $result = $this->apiService->createVaccineBatch($vaccineBatch);
-                    } catch (\GuzzleHttp\Exception\GuzzleException) {
-                        $result = false;
-                    }
-
-                    if ($result) {
-                        $succeeded->push($vaccineBatch);
-
-                        $history = History::create([
-                            'user_id' => auth()->user()->id ?? null,
-                            'action' => 'Vaccine batch ('
-                                . data_get($vaccineBatch, 'hpk_code') . ','
-                                . data_get($vaccineBatch, 'lot_number') . ') created (CSV import)',
-                            'remark' => $request->get('remark')
-                        ]);
-                        $history->historable_type = 'App\Models\VaccineBatch';
-                        $history->save();
-                    } else {
-                        $failed->push($vaccineBatch);
-                    }
-                }
-
-                if ($succeeded->count()) {
-                    Session::flash('message', __('New vaccine batch(es) created'));
-                }
-                if ($failed->count()) {
-                    Session::flash('message', __('Error creating vaccine batch(es)'));
-                    Session::flash('class', 'error');
-                }
-                if ($succeeded->count() && $failed->count()) {
-                    Session::flash(
-                        'message',
-                        __('Succeeded: :succeededCount vaccine batch(es). Failed: :failedCount vaccine batch(es).', [
-                            'succeededCount' => $succeeded->count(),
-                            'failedCount'    => $failed->count(),
-                        ])
-                    );
-                    Session::flash('class', 'warning');
-                }
-
-                return back();
-            } else {
-                return back()->withErrors($validationErrors, 'importValidation');
+            if ($succeeded->count()) {
+                session()->flash('message', __('New vaccine batch(es) created'));
             }
+            if ($failed->count()) {
+                session()->flash('message', __('Error creating vaccine batch(es)'));
+                session()->flash('class', 'error');
+            }
+            if ($succeeded->count() && $failed->count()) {
+                session()->flash(
+                    'message',
+                    __('Succeeded: :succeededCount vaccine batch(es). Failed: :failedCount vaccine batch(es).', [
+                        'succeededCount' => $succeeded->count(),
+                        'failedCount'    => $failed->count(),
+                    ])
+                );
+                session()->flash('class', 'warning');
+            }
+
+            if ($apiValidationErrors) {
+                $this->returnWithErrors($apiValidationErrors);
+            }
+            return back();
         }
         return view('vaccine-batches.import-csv');
+    }
+
+    /**
+     * @param Request $request
+     *
+     * @return array
+     */
+    private function handleFile(Request $request): array
+    {
+        /** @var resource $csvFile */
+        $csvFile = fopen($request->file->getRealPath(), 'r');
+
+        $vaccineBatches = [];
+        $validationErrors  = [];
+        $lineNumber = 0;
+        while (($vaccineBatch = fgetcsv($csvFile, 0, ';')) !== false) {
+            // Set the correct keys
+            $keyMap = ['hpk_code', 'product_name', 'lot_number', 'entry_date', 'expiration_date'];
+            $vaccineBatches[] = $vaccineBatch = array_combine($keyMap, $vaccineBatch);
+
+            $vaccineBatchErrors = \Validator::make(
+                $vaccineBatch,
+                (new VaccineBatchRequest())->rules(),
+                (new VaccineBatchRequest())->messages(),
+                (new VaccineBatchRequest())->attributes()
+            )->errors();
+
+            if ($vaccineBatchErrors->any()) {
+                $validationErrors[$lineNumber] = $vaccineBatchErrors->all();
+            }
+
+            $lineNumber++;
+        }
+        fclose($csvFile);
+
+        if ($validationErrors) {
+            $this->returnWithErrors($validationErrors);
+        }
+
+        return $vaccineBatches;
+    }
+
+    /**
+     * @param array $validationErrors
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    private function returnWithErrors(array $validationErrors): \Illuminate\Http\RedirectResponse
+    {
+        return back()->withErrors($validationErrors, 'importValidation');
     }
 }

@@ -14,7 +14,7 @@ class ResetApiCache extends Command
      *
      * @var string
      */
-    protected $signature = 'cache:api:reset {key}';
+    protected $signature = 'cache:api:reset {key?}';
 
     /**
      * The console command description.
@@ -41,14 +41,14 @@ class ResetApiCache extends Command
      */
     public function handle()
     {
-        $this->apiService->resetCacheKeys(strval($this->argument('key')));
-
-        $key = $this->argument('key') ?? "all keys";
-        if (is_array($key)) {
-            $key = "";
+        $key = $this->argument('key');
+        if (!is_string($key)) {
+            $key = null;
         }
 
-        $this->info("Api cache reset for " . $key);
+        $this->apiService->resetCacheKeys($key);
+
+        $this->info("Api cache reset for " . ($key ?: "all keys"));
 
         return 0;
     }

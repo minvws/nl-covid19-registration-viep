@@ -42,7 +42,7 @@ interface ApiServiceInterface
      * @return bool
      * @throws \GuzzleHttp\Exception\GuzzleException
      */
-    public function createVaccineBatch(array $vaccineBatch): bool;
+    public function createVaccineBatch(array $vaccineBatch): bool|array;
 
     public function fetchAccountJobs(): array;
 

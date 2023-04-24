@@ -75,7 +75,7 @@ class Handler extends ExceptionHandler
             ], $e->getStatusCode());
         });
 
-        $this->reportable(function () {
+        $this->reportable(function (Throwable $e) {
             // Http error
         });
     }

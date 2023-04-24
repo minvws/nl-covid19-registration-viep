@@ -73,39 +73,6 @@
       </tr>
 
     <thead>
-    <tr><th colspan=4>Meta data</th></tr>
-    </thead>
-
-    <tr>
-          <th>IP Address</th>
-          <td>
-              {{$screening->request_data['metadata']['ip'] ?? ''}}<br>
-          </td>
-          <td>
-              <label>
-                  <select name="checks[meta_ip]">
-                      <option value=""></option>
-                      <option value="accept">Accepted</option>
-                      <option value="not_checked">Not Checked</option>
-                  </select>
-              </label>
-          </td>
-      </tr>
-    <tr>
-          <th>User agent</th>
-          <td>{{$screening->request_data['metadata']['useragent'] ?? ''}}</td>
-          <td>
-              <label>
-                  <select name="checks[meta_ua]">
-                      <option value=""></option>
-                      <option value="accept">Accepted</option>
-                      <option value="not_checked">Not Checked</option>
-                  </select>
-              </label>
-          </td>
-      </tr>
-
-    <thead>
     <tr><th colspan=4>Aflever informatie</th></tr>
     </thead>
 

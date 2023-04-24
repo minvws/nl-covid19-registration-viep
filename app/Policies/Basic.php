@@ -23,7 +23,17 @@ class Basic extends Policy
             ->addDirective(Directive::SCRIPT, Keyword::SELF)
             ->addDirective(Directive::STYLE, Keyword::SELF)
             ->addDirective(Directive::FRAME_ANCESTORS, Keyword::NONE)
-            ->addNonceForDirective(Directive::SCRIPT)
-            ->addNonceForDirective(Directive::STYLE);
+            ->addDirective(Directive::FONT, Keyword::SELF)
+        ;
+
+        if (config('app.debug')) {
+            $this->addDirective(Directive::FONT, 'data:')
+                ->addDirective(Directive::SCRIPT, Keyword::UNSAFE_INLINE)
+                ->addDirective(Directive::STYLE, Keyword::UNSAFE_INLINE)
+            ;
+        } else {
+            $this->addNonceForDirective(Directive::SCRIPT)
+                ->addNonceForDirective(Directive::STYLE);
+        }
     }
 }

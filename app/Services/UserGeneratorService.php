@@ -12,8 +12,8 @@ use App\Role;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Laravel\Fortify\RecoveryCode;
-use Log;
 use Minvws\HorseBattery\HorseBattery;
 use Ramsey\Uuid\Uuid;
 

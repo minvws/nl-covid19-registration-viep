@@ -20,7 +20,7 @@
                 <tbody>
 @foreach ($organisations as $org)
                   <tr>
-                    <td>{{ $org->label }}</td>
+                    <td title="{{ $org->label }}">{{ \Illuminate\Support\Str::limit($org->label, 42) }}</td>
                     <td>{{ $org->agb_code }}</td>
                     <td>{{ $org->user_count }}</td>
                     <td>{{ $org->admin_count }}</td>

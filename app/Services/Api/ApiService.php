@@ -7,10 +7,10 @@ namespace App\Services\Api;
 use App\Models\BrbaUser;
 use App\Models\GeneralNotification;
 use App\Role;
-use Cache;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
-use Log;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -288,17 +288,29 @@ class ApiService implements ApiServiceInterface
     /**
      * @param array $vaccineBatch
      *
-     * @return bool
+     * @return bool|array
      * @throws \GuzzleHttp\Exception\GuzzleException
      */
-    public function createVaccineBatch(array $vaccineBatch): bool
+    public function createVaccineBatch(array $vaccineBatch): bool|array
     {
         $response = $this->client->post('/vaccine-batches', [
             'http_errors' => false,
             'json'        => $vaccineBatch
         ]);
 
+        if ($response->getStatusCode() === 422) {
+            // Validation error
+            $validationErrors = json_decode($response->getBody()->getContents(), true);
+            Log::warning('Could not create vaccine batch in API', [
+                'http_code' => $response->getStatusCode(),
+                'response' => $validationErrors,
+            ]);
+
+            return $validationErrors;
+        }
+
         if ($response->getStatusCode() !== 200) {
+            // Api error
             $jsonErrors = json_decode($response->getBody()->getContents());
             Log::warning('Could not create vaccine batch in API', [
                 'http_code' => $response->getStatusCode(),

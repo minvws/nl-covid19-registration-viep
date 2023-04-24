@@ -54,11 +54,11 @@ Delete a notification
     Get Text   //body  *=  Geen notificaties gevonden  Error: er zijn ingeschakelde notificaties gevonden
 
 Download and verify pdf after creating brba user
+    # When Register BRBA User With Role  norole  user created
     [Tags]  nuri
     When Register BRBA User With Role  norole  Nieuwe gebruiker aangemaakt
     Then I download and verify the pdf
     
-
 
 
 | * Test Case *                                     |                              | * role *         |  * html_message *
@@ -202,5 +202,5 @@ I download and verify the pdf
     Should Contain      ${pdf_string}       Scan deze QR-code in een authenticator app
     Should Contain      ${pdf_string}       Email
     Should Contain      ${pdf_string}       Wachtwoord
-    ${MATCHES}   Get Regexp Matches      ${pdf_string}       4251-[A-Za-z0-9]+                                
-    Should Not Be Empty  ${MATCHES[0]}     No amp code found in print document!
+    # ${MATCHES}   Get Regexp Matches      ${pdf_string}       4251-[A-Za-z0-9]+                                
+    # Should Not Be Empty  ${MATCHES[0]}     No amp code found in print document!

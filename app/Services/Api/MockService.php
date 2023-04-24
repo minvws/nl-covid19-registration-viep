@@ -6,7 +6,7 @@ namespace App\Services\Api;
 
 use App\Models\BrbaUser;
 use App\Models\GeneralNotification;
-use Cache;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
@@ -112,10 +112,10 @@ class MockService implements ApiServiceInterface
     /**
      * @param array $vaccineBatch
      *
-     * @return bool
+     * @return bool|array
      * @throws \GuzzleHttp\Exception\GuzzleException
      */
-    public function createVaccineBatch(array $vaccineBatch): bool
+    public function createVaccineBatch(array $vaccineBatch): bool|array
     {
         return true;
     }

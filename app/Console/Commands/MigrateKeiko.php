@@ -309,6 +309,9 @@ class MigrateKeiko extends Command
                 $requestData['organisations'][$key] = $organisation;
             }
 
+            // Remove legacy data
+            unset($requestData['bsn']);
+
             $screening = new Screening([
                 'name' => $requestData['name'],
                 'email' => $requestData['email'],

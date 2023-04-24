@@ -14,26 +14,25 @@
             <div class="tabs">
                 <ul>
                     <li>
-                        <a id="overviewButton" href="{{route('screening.overview')}}" aria-current="page">All ({{$counts['all']}})</a>
-                    </li>
-
-                    <li>
-                        <a id="newButton" href="{{route('screening.overview')}}?state=new">New ({{$counts['new']}})</a>
+                        <a id="overviewButton" href="{{route('screening.overview')}}" @if(request()->query('state', 'all') === 'all') aria-current="page" @endif>All ({{$counts['all']}})</a>
                     </li>
                     <li>
-                        <a id="firstButton" href="{{route('screening.overview')}}?state=first">First ({{$counts['first']}})</a>
+                        <a id="newButton" href="{{route('screening.overview', ['state' => 'new'])}}" @if(request()->query('state') === 'new') aria-current="page" @endif>New ({{$counts['new']}})</a>
                     </li>
                     <li>
-                        <a id="secondButton" href="{{route('screening.overview')}}?state=second">Second ({{$counts['second']}})</a>
+                        <a id="firstButton" href="{{route('screening.overview', ['state' => 'first'])}}" @if(request()->query('state') === 'first') aria-current="page" @endif>First ({{$counts['first']}})</a>
                     </li>
                     <li>
-                        <a id="rejectedButton" href="{{route('screening.overview')}}?state=rejected">Rejected ({{$counts['rejected']}})</a>
+                        <a id="secondButton" href="{{route('screening.overview', ['state' => 'second'])}}" @if(request()->query('state') === 'second') aria-current="page" @endif>Second ({{$counts['second']}})</a>
                     </li>
                     <li>
-                        <a id="approvedButton" href="{{route('screening.overview')}}?state=approved">Approved ({{$counts['approved']}})</a>
+                        <a id="rejectedButton" href="{{route('screening.overview', ['state' => 'rejected'])}}" @if(request()->query('state') === 'rejected') aria-current="page" @endif>Rejected ({{$counts['rejected']}})</a>
                     </li>
                     <li>
-                        <a id="rescreenButton" href="{{route('screening.overview')}}?state=rescreen">Rescreen ({{$counts['rescreen']}})</a>
+                        <a id="approvedButton" href="{{route('screening.overview', ['state' => 'approved'])}}" @if(request()->query('state') === 'approved') aria-current="page" @endif>Approved ({{$counts['approved']}})</a>
+                    </li>
+                    <li>
+                        <a id="rescreenButton" href="{{route('screening.overview', ['state' => 'rescreen'])}}" @if(request()->query('state') === 'rescreen') aria-current="page" @endif>Rescreen ({{$counts['rescreen']}})</a>
                     </li>
                 </ul>
             </div>

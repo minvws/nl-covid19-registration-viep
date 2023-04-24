@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use Log;
+use Illuminate\Support\Facades\Log;
 use phpseclib3\Net\SFTP;
 
 /**

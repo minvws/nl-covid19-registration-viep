@@ -14,13 +14,13 @@ use App\Models\User;
 use App\Services\SftpUploadService;
 use App\Services\UserGeneratorService;
 use App\Services\UserRequestService;
-use Auth;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\ValidationException;
 use MinVWS\Logging\Laravel\Events\Logging\AccountChangeLogEvent;
@@ -68,7 +68,7 @@ class ViepUserController extends BaseController
             $builder = $this->addSearchFilter($builder, $filter);
         }
 
-        $pagelength = $request->get('pagelength', 5);
+        $pagelength = $request->get('pagelength', 50);
         $users = $builder->paginate((int)$pagelength);
 
         return view('users.viep.overview')
