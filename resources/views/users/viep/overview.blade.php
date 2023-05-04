@@ -11,7 +11,7 @@
 
         <section class="filter">
             <div>
-                <button aria-expanded="false" data-show-filters-label="Toon filters">Toon filters</button>
+                <button aria-expanded="false" data-show-filters-label="{{__('Show filters')}}">{{__('Show filters')}}</button>
             </div>
 
             <form action="" method="POST" hidden>

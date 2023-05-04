@@ -10,7 +10,7 @@
     <article>
         <div>
           <section>
-            <p class="explanation" role="group" aria-label="{{__('explanation') }}"><span>{{__('explanation') }}:</span> This screening is new. You can move it to first screening or reject it directly.</p>
+            <p class="explanation" role="group" aria-label="{{__('explanation') }}"><span>{{__('explanation') }}:</span> {{__('This screening is new. You can move it to first screening or reject it directly.')}}</p>
 
             <x-screening-table-readonly :screening="$screening" />
 
@@ -18,17 +18,17 @@
             <form method="post" action="{{route('screening.update', ['id' => $screening->id])}}" class="inline">
                 @csrf
                 <input type="hidden" name="new_state" value="{{\App\Models\Screening::FIRST}}">
-                <input type="submit" value="Move request to first screening">
+                <input type="submit" value="{{__('Move request to first screening')}}">
             </form>
 
             <form method="post" action="{{route('screening.update', ['id' => $screening->id])}}" class="horizontal-view">
                 @csrf
                 <div>
-                  <label for="rejection-reason">Reason for rejection</label>
-                  <textarea name="remark" placeholder="Reason for rejection" id="rejection-reason"></textarea>
+                  <label for="rejection-reason">{{__('Reason for rejection')}}</label>
+                  <textarea name="remark" placeholder="{{__('Reason for rejection')}}" id="rejection-reason"></textarea>
                   <input type="hidden" name="new_state" value="{{\App\Models\Screening::REJECTED}}">
                 </div>
-                <input type="submit" value="Reject request">
+                <input type="submit" value="{{__('Reject request')}}">
             </form>
           </section>
 

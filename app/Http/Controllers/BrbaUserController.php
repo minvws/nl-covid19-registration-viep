@@ -252,6 +252,7 @@ class BrbaUserController extends BaseController
      */
     public function reset(Request $request, string $id)
     {
+        /** @var User $user */
         $user = BrbaUser::findOrFail($id);
 
         if ($request->get('upload_amp', false) && ! $user->hasAddress()) {

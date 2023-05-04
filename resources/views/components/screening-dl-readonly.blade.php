@@ -2,27 +2,27 @@
     <p>Globale informatie</p>
     <dl>
         <div>
-            <dt>Naam</dt>
+            <dt>{{ __('Name') }}</dt>
             <dd>{{ $screening->name }}</dd>
         </div>
 
         <div>
-            <dt>Email</dt>
+            <dt>{{ __('Email') }}</dt>
             <dd>{{ $screening->email }}</dd>
         </div>
 
         <div>
-            <dt>Telefoon</dt>
+            <dt>{{ __('Phone') }}</dt>
             <dd>{{ $screening->request_data['phone'] ?? '' }}</dd>
         </div>
 
         <div>
-            <dt>Organisation</dt>
+            <dt>{{ __('Organisation') }}</dt>
             <dd>{{ $screening->organisation }}</dd>
         </div>
 
         <div>
-            <dt>Aanmelddatum</dt>
+            <dt>{{ __('Signup date') }}</dt>
             <dd>{{ $screening->created_at->format('d-m-Y h:i:s') }}</dd>
         </div>
     </dl>
@@ -30,24 +30,24 @@
 
 <section>
 
-    <p>Aflever informatie</p>
+    <p>{{ __('Delivery information') }}</p>
     <dl>
         <div>
-            <dt>Naam</dt>
+            <dt>{{ __('Name') }}</dt>
             <dd>{{ $screening->request_data['delivery_name'] ?? '' }}</dd>
         </div>
 
         <div>
-            <dt>Zipcode</dt>
+            <dt>{{ __('Postalcode') }}</dt>
             <dd>{{ $screening->request_data['delivery_zipcode'] ?? '' }}</dd>
         </div>
         <div>
-            <dt>Huis nummer</dt>
+            <dt>{{ __('House number') }}</dt>
             <dd>{{ $screening->request_data['delivery_house_number'] ?? '' }}</dd>
         </div>
 
         <div>
-            <dt>BAG Result</dt>
+            <dt>{{ __('BAG result') }}</dt>
             <dd>{{ $screening->request_data['delivery_bag_result']['omschrijving'] ?? '' }}</dd>
         </div>
 
@@ -57,30 +57,30 @@
 @foreach ($screening->request_data['organisations'] ?? [] as $org)
     <section>
 
-        <p>Organisation</p>
+        <p>{{ __('Organisation') }}</p>
         <dl>
             <div>
-                <dt>Naam</dt>
+                <dt>{{ __('Name') }}</dt>
                 <dd>{{ $org['practice_name'] ?? '' }}</dd>
             </div>
             <div>
-                <dt>Phone number</dt>
+                <dt>{{ __('Phone number') }}</dt>
                 <dd>{{ $org['practice_phone'] ?? '' }}</dd>
             </div>
             <div>
-                <dt>Commerce number</dt>
+                <dt>{{ __('Commerce number') }}</dt>
                 <dd>{{ $org['commerce_number'] ?? '' }}</dd>
             </div>
             <div>
-                <dt>Zipcode</dt>
+                <dt>{{ __('Postalcode') }}</dt>
                 <dd>{{ $org['zipcode'] ?? '' }}</dd>
             </div>
             <div>
-                <dt>House number</dt>
+                <dt>{{ __('House number') }}</dt>
                 <dd>{{ $org['house_number'] ?? '' }}</dd>
             </div>
             <div>
-                <dt>BAG</dt>
+                <dt>{{ __('BAG') }}</dt>
                 <dd>{{ $org['bag_info']['omschrijving'] ?? '' }}</dd>
             </div>
 
@@ -91,11 +91,11 @@
 
             @if($org['kvk_info'])
                 <div>
-                    <dt>Number</dt>
+                    <dt>{{ __('Number') }}</dt>
                     <dd>{{ $org['kvk_info']['_embedded']['hoofdvestiging']['kvkNummer'] ?? '' }}</dd>
                 </div>
                 <div>
-                    <dt>Type</dt>
+                    <dt>{{ __('Type') }}</dt>
                     <dd>{{ $org['kvk_info']['_embedded']['eigenaar']['rechtsvorm'] ?? '' }}</dd>
                 </div>
                 <div>
@@ -115,16 +115,16 @@
                 @foreach ($org['kvk_info']['branches']['vestigingen'] ?? [] as $vestiging)
                     <div>
                         <dt>@if($vestiging['indHoofdvestiging'] === "Ja")
-                                Hoofdvestiging
+                                {{ __('Main branch') }}
                             @else
-                                Vestiging
+                                {{ __('Branch') }}
                             @endif</dt>
                         <dd></dd>
-                        <dt>Vestigingsnummer</dt>
+                        <dt>{{ __('Branch number') }}</dt>
                         <dd>{{ $vestiging['vestigingsnummer'] ?? '' }}</dd>
-                        <dt>Handelsnaam</dt>
+                        <dt>{{ __('Tradename') }}</dt>
                         <dd>{{ $vestiging['eersteHandelsnaam'] ?? '' }}</dd>
-                        <dt>Adres</dt>
+                        <dt>{{ __('Address') }}</dt>
                         <dd>{{ $vestiging['volledigAdres'] ?? '' }}</dd>
                     </div>
                 @endforeach

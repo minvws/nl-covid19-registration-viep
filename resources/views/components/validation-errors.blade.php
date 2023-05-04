@@ -1,6 +1,6 @@
 @if ($errors->any())
     <div {{ $attributes->merge(['class' => 'error']) }}>
-        <span>foutmelding:</span>
+        <span>{{__('error:')}}</span>
         <ul>
             @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>

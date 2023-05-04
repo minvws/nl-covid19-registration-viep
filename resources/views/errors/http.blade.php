@@ -4,7 +4,7 @@
     <section class="layout-authentication">
         <div>
             <div class="warning" role="group" aria-label="{{__('warning') }}">
-                <span>Waarschuwing:</span>
+                <span>{{__('warning:')}}</span>
                 <h1>{{$title}}</h1>
                 <p>{{__("Something went wrong. Please contact our support desk at helpdesk@brba.nl")}}</p>
 

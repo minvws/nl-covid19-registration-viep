@@ -13,12 +13,12 @@
 
         <section class="filter">
             <div>
-                <button aria-expanded="false" data-show-filters-label="Toon filters">Toon filters</button>
+                <button aria-expanded="false" data-show-filters-label="{{__('Show filters')}}Toon filters">{{__('Show filters')}}</button>
             </div>
 
             <form action="" method="POST" hidden>
                 @csrf
-                <label for="filter">{{__('Keyword')}} <br><small>{{__('You can filter on name, email or roles like "ADMIN"')}}</small></label>
+                <label for="filter">{{__('Keyword')}} <br><small>{{__('You can filter on name, email or roles like "ADMIN" or even AGB codes')}}</small></label>
                 <input id="filter" name="filter" placeholder="{{__('E.g search by username')}}" type="text" value="{{Request::get('filter')}}">
                 <button type="submit">{{__("Filter")}}</button>
             </form>

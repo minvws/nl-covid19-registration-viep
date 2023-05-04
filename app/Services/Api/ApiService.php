@@ -101,20 +101,28 @@ class ApiService implements ApiServiceInterface
 
     public function getOrganisations(): array
     {
-        $response = $this->client->get('/organisations', [
-            'http_errors' => false,
-        ]);
+        try {
+            $response = $this->client->get('/organisations', [
+                'http_errors' => false,
+            ]);
 
-        if ($response->getStatusCode() !== 200) {
+            if ($response->getStatusCode() !== 200) {
+                Log::warning('Could not get organisations from API', [
+                    'http_code' => $response->getStatusCode(),
+                    'response' => $response->getBody()->getContents(),
+                ]);
+
+                return [];
+            }
+
+            return json_decode($response->getBody()->getContents(), false, flags: JSON_THROW_ON_ERROR);
+        } catch (GuzzleException $e) {
             Log::warning('Could not get organisations from API', [
-                'http_code' => $response->getStatusCode(),
-                'response' => $response->getBody()->getContents(),
+                'exception' => $e->getMessage(),
             ]);
 
             return [];
         }
-
-        return json_decode($response->getBody()->getContents(), false, flags: JSON_THROW_ON_ERROR);
     }
 
     public function getOrganisation(string $agbCode): object|null
@@ -178,69 +186,77 @@ class ApiService implements ApiServiceInterface
     // Fetches a single user from the BRBA API and updates it in the local database
     public function syncBrbaUser(BrbaUser $user): void
     {
-        $response = $this->client->get('/user/' . urlencode($user->email), [
-            'http_errors' => false,
-        ]);
-
-        if ($response->getStatusCode() !== 200) {
-            Log::warning('Could not get user from API', [
-                'user' => $user->email,
-                'http_code' => $response->getStatusCode(),
-                'response' => $response->getBody()->getContents(),
+        try {
+            $response = $this->client->get('/user/' . urlencode($user->email), [
+                'http_errors' => false,
             ]);
 
-            return;
-        }
+            if ($response->getStatusCode() !== 200) {
+                Log::warning('Could not get user from API', [
+                    'user' => $user->email,
+                    'http_code' => $response->getStatusCode(),
+                    'response' => $response->getBody()->getContents(),
+                ]);
 
-        $data = json_decode($response->getBody()->getContents(), true, flags: JSON_THROW_ON_ERROR);
-        $this->populate($user, $data);
+                return;
+            }
+
+            $data = json_decode($response->getBody()->getContents(), true, flags: JSON_THROW_ON_ERROR);
+            $this->populate($user, $data);
+        } catch (GuzzleException) {
+            // fallthrough. This is fine.
+        }
     }
 
     // Fetches all new users from the BRBA API and creates them in the local database
     public function syncNewBrbaUpdates(): void
     {
-        $now = time();
-        $since = Cache::get(self::BRBA_SYNC_KEY, 0);
+        try {
+            $now = time();
+            $since = Cache::get(self::BRBA_SYNC_KEY, 0);
 
-        // Iterate pages until we get an empty page
-        $page = 1;
+            // Iterate pages until we get an empty page
+            $page = 1;
 
-        do {
-            $response = $this->client->get('/users', [
-                'http_errors' => false,
-                'query' => [
-                    'since' => $since,
-                    'page' => $page,
-                ],
-            ]);
-
-            // Next page
-            $page++;
-
-            if ($response->getStatusCode() != 200) {
-                Log::warning("Could not get users from API", [
-                    'since' => $since,
-                    'page' => $page,
-                    'http_code' => $response->getStatusCode(),
-                    'response' => $response->getBody()->getContents(),
+            do {
+                $response = $this->client->get('/users', [
+                    'http_errors' => false,
+                    'query' => [
+                        'since' => $since,
+                        'page' => $page,
+                    ],
                 ]);
 
-                break;
-            }
+                // Next page
+                $page++;
 
-            $result = json_decode($response->getBody()->getContents(), true, flags: JSON_THROW_ON_ERROR);
-            foreach ($result['entries'] as $data) {
-                $user = BrbaUser::whereEmail($data['email'])->first();
-                if (!$user) {
-                    $user = new BrbaUser();
+                if ($response->getStatusCode() != 200) {
+                    Log::warning("Could not get users from API", [
+                        'since' => $since,
+                        'page' => $page,
+                        'http_code' => $response->getStatusCode(),
+                        'response' => $response->getBody()->getContents(),
+                    ]);
+
+                    break;
                 }
-                $this->populate($user, $data);
-            }
-            // phpmd won't let us use count($result['entries']) directly
-            $cnt = count($result['entries']);
-        } while ($cnt !== 0);
 
-        Cache::put(self::BRBA_SYNC_KEY, $now);
+                $result = json_decode($response->getBody()->getContents(), true, flags: JSON_THROW_ON_ERROR);
+                foreach ($result['entries'] as $data) {
+                    $user = BrbaUser::whereEmail($data['email'])->first();
+                    if (!$user) {
+                        $user = new BrbaUser();
+                    }
+                    $this->populate($user, $data);
+                }
+                // phpmd won't let us use count($result['entries']) directly
+                $cnt = count($result['entries']);
+            } while ($cnt !== 0);
+
+            Cache::put(self::BRBA_SYNC_KEY, $now);
+        } catch (GuzzleException) {
+            // fallthrough. This is fine.
+        }
     }
 
     // Populates a BrbaUser model with data from the BRBA API
@@ -269,20 +285,25 @@ class ApiService implements ApiServiceInterface
      */
     public function getVaccineBatches(): array
     {
-        $response = $this->client->get('/vaccine-batches', [
-            'http_errors' => false,
-        ]);
-
-        if ($response->getStatusCode() !== 200) {
-            Log::warning('Could not get vaccine batches from API', [
-                'http_code' => $response->getStatusCode(),
-                'response' => $response->getBody()->getContents(),
+        try {
+            $response = $this->client->get('/vaccine-batches', [
+                'http_errors' => false,
             ]);
 
+            if ($response->getStatusCode() !== 200) {
+                Log::warning('Could not get vaccine batches from API', [
+                    'http_code' => $response->getStatusCode(),
+                    'response' => $response->getBody()->getContents(),
+                ]);
+
+                return [];
+            }
+
+            return json_decode($response->getBody()->getContents(), true, flags: JSON_THROW_ON_ERROR);
+        } catch (GuzzleException) {
+            Log::warning('Could not get vaccine batches from API');
             return [];
         }
-
-        return json_decode($response->getBody()->getContents(), true, flags: JSON_THROW_ON_ERROR);
     }
 
     /**
@@ -325,70 +346,92 @@ class ApiService implements ApiServiceInterface
 
     public function fetchAccountJobs(): array
     {
-        if ($this->jobsCache) {
-            return $this->jobsCache;
-        }
-
         try {
+            if ($this->jobsCache) {
+                return $this->jobsCache;
+            }
+
             $response = $this->client->get('/account_jobs', [
                 'http_errors' => false,
                 'query' => [],
             ]);
+
+            if ($response->getStatusCode() != 200) {
+                Log::warning('Could not get account jobs from API', [
+                    'http_code' => $response->getStatusCode(),
+                    'response' => $response->getBody()->getContents(),
+                ]);
+
+                return [];
+            }
+
+            $this->jobsCache = json_decode($response->getBody()->getContents(), false, flags: JSON_THROW_ON_ERROR);
+
+            return $this->jobsCache;
         } catch (GuzzleException $e) {
-            Log::warning('Connection to API failed', [
-                'response' => $e->getMessage(),
-            ]);
-
-            return [];
-        }
-
-        if ($response->getStatusCode() != 200) {
             Log::warning('Could not get account jobs from API', [
-                'http_code' => $response->getStatusCode(),
-                'response' => $response->getBody()->getContents(),
+                'exception' => $e,
             ]);
+
             return [];
         }
-
-        $this->jobsCache = json_decode($response->getBody()->getContents(), false, flags: JSON_THROW_ON_ERROR);
-        return $this->jobsCache;
     }
 
     public function fetchAccountJob(string $id): ?\stdClass
     {
-        $response = $this->client->get("/account_jobs/entry/{$id}", [
-            'http_errors' => false,
-            'query' => [],
-        ]);
+        try {
+            $response = $this->client->get("/account_jobs/entry/{$id}", [
+                'http_errors' => false,
+                'query' => [],
+            ]);
 
-        if ($response->getStatusCode() != 200) {
+            if ($response->getStatusCode() != 200) {
+                Log::warning('Could not get account job from API', [
+                    'account-job-id' => $id,
+                    'http_code' => $response->getStatusCode(),
+                    'response' => $response->getBody()->getContents(),
+                ]);
+
+                return null;
+            }
+
+            return json_decode($response->getBody()->getContents(), false, flags: JSON_THROW_ON_ERROR);
+        } catch (GuzzleException $e) {
             Log::warning('Could not get account job from API', [
                 'account-job-id' => $id,
-                'http_code' => $response->getStatusCode(),
-                'response' => $response->getBody()->getContents(),
+                'exception' => $e,
             ]);
+
             return null;
         }
-
-        return json_decode($response->getBody()->getContents(), false, flags: JSON_THROW_ON_ERROR);
     }
+
 
     public function fetchAccountJobsHistory(): array
     {
-        $response = $this->client->get('/account_jobs/history', [
-            'http_errors' => false,
-            'query' => [],
-        ]);
-
-        if ($response->getStatusCode() != 200) {
-            Log::warning('Could not get account jobs history from API', [
-                'http_code' => $response->getStatusCode(),
-                'response' => $response->getBody()->getContents(),
+        try {
+            $response = $this->client->get('/account_jobs/history', [
+                'http_errors' => false,
+                'query' => [],
             ]);
+
+            if ($response->getStatusCode() != 200) {
+                Log::warning('Could not get account jobs history from API', [
+                    'http_code' => $response->getStatusCode(),
+                    'response' => $response->getBody()->getContents(),
+                ]);
+
+                return [];
+            }
+
+            return json_decode($response->getBody()->getContents(), false, flags: JSON_THROW_ON_ERROR);
+        } catch (GuzzleException $e) {
+            Log::warning('Could not get account jobs history from API', [
+                'exception' => $e,
+            ]);
+
             return [];
         }
-
-        return json_decode($response->getBody()->getContents(), false, flags: JSON_THROW_ON_ERROR);
     }
 
     public function resetCacheKeys(string $key = null): void
@@ -579,26 +622,34 @@ class ApiService implements ApiServiceInterface
      */
     public function fetchAccountRequests(): array
     {
-        $now = time();
-        $since = Cache::get(self::ACCOUNT_REQUEST_SYNC_KEY, 0);
+        try {
+            $now = time();
+            $since = Cache::get(self::ACCOUNT_REQUEST_SYNC_KEY, 0);
 
-        $response = $this->client->get('/account_requests?since=' . $since, [
-            'http_errors' => false,
-            'query' => [],
-        ]);
+            $response = $this->client->get('/account_requests?since=' . $since, [
+                'http_errors' => false,
+                'query' => [],
+            ]);
 
-        if ($response->getStatusCode() != 200) {
+            if ($response->getStatusCode() != 200) {
+                Log::warning('Could not get account requests from API', [
+                    'since' => $since,
+                    'http_code' => $response->getStatusCode(),
+                    'response' => $response->getBody()->getContents(),
+                ]);
+
+                return [];
+            }
+
+            Cache::put(self::ACCOUNT_REQUEST_SYNC_KEY, $now);
+
+            return json_decode($response->getBody()->getContents(), false, flags: JSON_THROW_ON_ERROR);
+        } catch (GuzzleException $e) {
             Log::warning('Could not get account requests from API', [
-                'since' => $since,
-                'http_code' => $response->getStatusCode(),
-                'response' => $response->getBody()->getContents(),
+                'exception' => $e->getMessage(),
             ]);
 
             return [];
         }
-
-        Cache::put(self::ACCOUNT_REQUEST_SYNC_KEY, $now);
-
-        return json_decode($response->getBody()->getContents(), false, flags: JSON_THROW_ON_ERROR);
     }
 }

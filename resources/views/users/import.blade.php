@@ -14,7 +14,7 @@
 
 
         <div class="explanation" role="group" aria-label="{{__('explanation') }}">
-            <span>Toelichting:</span>
+            <span>{{__('Explanation:')}}</span>
             <h2>{{__('Quickstart')}}</h2>
             <ol>
                 <li>{{__('Upload your file in CSV or Microsoft Excel format')}}</li>

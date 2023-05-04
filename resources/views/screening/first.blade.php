@@ -10,7 +10,7 @@
 
     <article>
         <div>
-            <p class="explanation" role="group" aria-label="{{__('explanation') }}">This screening is first screening page. You can move it to second screening or reject it directly.</p>
+            <p class="explanation" role="group" aria-label="{{__('explanation') }}">{{__('This screening is first screening page. You can move it to second screening or reject it directly.')}}</p>
 
             <x-screening-table :screening="$screening" />
 
@@ -21,16 +21,16 @@
                 <div role="group">
                     <form class="js_state_change" method="post" action="{{route('screening.update', ['id' => $screening->id])}}">
                         @csrf
-                        <textarea name="remark" placeholder="Reason for rejection"></textarea>
+                        <textarea name="remark" placeholder="{{__('Reason for rejection')}}"></textarea>
                         <input type="hidden" name="new_state" value="{{\App\Models\Screening::REJECTED}}">
-                        <input type="submit" value="Reject request">
+                        <input type="submit" value="{{__('Reject request')}}">
                     </form>
                 </div>
                 <div role="group">
                   <form method="post" class="js_state_change" action="{{route('screening.update', ['id' => $screening->id])}}">
                       @csrf
                       <input type="hidden" name="new_state" value="{{\App\Models\Screening::SECOND}}">
-                      <input type="submit" value="Accept request for second screening">
+                      <input type="submit" value="{{__('Accept request for second screening')}}">
                   </form>
                 </div>
             </div>

@@ -14,32 +14,32 @@
             <div class="tabs">
                 <ul>
                     <li>
-                        <a id="overviewButton" href="{{route('screening.overview')}}" @if(request()->query('state', 'all') === 'all') aria-current="page" @endif>All ({{$counts['all']}})</a>
+                        <a id="overviewButton" href="{{route('screening.overview')}}" @if(request()->query('state', 'all') === 'all') aria-current="page" @endif>{{__('All')}} ({{$counts['all']}})</a>
                     </li>
                     <li>
-                        <a id="newButton" href="{{route('screening.overview', ['state' => 'new'])}}" @if(request()->query('state') === 'new') aria-current="page" @endif>New ({{$counts['new']}})</a>
+                        <a id="newButton" href="{{route('screening.overview', ['state' => 'new'])}}" @if(request()->query('state') === 'new') aria-current="page" @endif>{{__('New')}} ({{$counts['new']}})</a>
                     </li>
                     <li>
-                        <a id="firstButton" href="{{route('screening.overview', ['state' => 'first'])}}" @if(request()->query('state') === 'first') aria-current="page" @endif>First ({{$counts['first']}})</a>
+                        <a id="firstButton" href="{{route('screening.overview', ['state' => 'first'])}}" @if(request()->query('state') === 'first') aria-current="page" @endif>{{__('First')}} ({{$counts['first']}})</a>
                     </li>
                     <li>
-                        <a id="secondButton" href="{{route('screening.overview', ['state' => 'second'])}}" @if(request()->query('state') === 'second') aria-current="page" @endif>Second ({{$counts['second']}})</a>
+                        <a id="secondButton" href="{{route('screening.overview', ['state' => 'second'])}}" @if(request()->query('state') === 'second') aria-current="page" @endif>{{__('Second')}} ({{$counts['second']}})</a>
                     </li>
                     <li>
-                        <a id="rejectedButton" href="{{route('screening.overview', ['state' => 'rejected'])}}" @if(request()->query('state') === 'rejected') aria-current="page" @endif>Rejected ({{$counts['rejected']}})</a>
+                        <a id="rejectedButton" href="{{route('screening.overview', ['state' => 'rejected'])}}" @if(request()->query('state') === 'rejected') aria-current="page" @endif>{{__('Rejected')}} ({{$counts['rejected']}})</a>
                     </li>
                     <li>
-                        <a id="approvedButton" href="{{route('screening.overview', ['state' => 'approved'])}}" @if(request()->query('state') === 'approved') aria-current="page" @endif>Approved ({{$counts['approved']}})</a>
+                        <a id="approvedButton" href="{{route('screening.overview', ['state' => 'approved'])}}" @if(request()->query('state') === 'approved') aria-current="page" @endif>{{__('Approved')}} ({{$counts['approved']}})</a>
                     </li>
                     <li>
-                        <a id="rescreenButton" href="{{route('screening.overview', ['state' => 'rescreen'])}}" @if(request()->query('state') === 'rescreen') aria-current="page" @endif>Rescreen ({{$counts['rescreen']}})</a>
+                        <a id="rescreenButton" href="{{route('screening.overview', ['state' => 'rescreen'])}}" @if(request()->query('state') === 'rescreen') aria-current="page" @endif>{{__('Rescreen')}} ({{$counts['rescreen']}})</a>
                     </li>
                 </ul>
             </div>
 
             <section class="filter">
                 <div>
-                    <button aria-expanded="false" data-show-filters-label="Toon filters">Toon filters</button>
+                    <button aria-expanded="false" data-show-filters-label="{{__('Show filters')}}">{{__('Show filters')}}</button>
                 </div>
 
                 <form action="" method="POST" hidden>

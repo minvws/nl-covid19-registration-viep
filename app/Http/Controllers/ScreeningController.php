@@ -110,6 +110,7 @@ class ScreeningController extends BaseController
      */
     public function view(Request $request, string $id)
     {
+        /** @var Screening $screen */
         $screen = Screening::findOrFail((int)$id);
 
         switch ($screen->status) {
