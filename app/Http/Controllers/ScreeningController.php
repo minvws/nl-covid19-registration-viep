@@ -364,8 +364,8 @@ class ScreeningController extends BaseController
             if ($fields['org'][$idx]['practice_name'] != ($org['practice_name'] ?? '')) {
                 $changes .= sprintf(
                     "Organisation name changed from %s to %s\n",
-                    $org['practice_name'],
-                    $fields['org'][$idx]['practice_name']
+                    $org['practice_name'] ?? '',
+                    $fields['org'][$idx]['practice_name'] ?? ''
                 );
 
                 // Store the name of the first organisation directly in the screening

@@ -23,7 +23,7 @@
         "@minvws/manon": "3.0.1",
         "axios": "^1.4",
         "better-npm-audit": "^3.7.3",
-        "eslint": "^8.39.0",
+        "eslint": "^8.40.0",
         "eslint-config-prettier": "^8.8.0",
         "eslint-plugin-compat": "^4.1.4",
         "eslint-plugin-prettier": "^4.2.1",
