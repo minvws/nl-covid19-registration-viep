@@ -49,9 +49,6 @@
             </div>
 
             <x-history-table :historable="$screening" />
-
-            <x-screening-raw-data :screening="$screening" />
-
         </div>
     </article>
 @endsection

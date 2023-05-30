@@ -35,11 +35,6 @@
           <section>
             <x-history-table :historable="$screening" />
           </section>
-
-          <section>
-            <x-screening-raw-data :screening="$screening" />
-          </section>
-
         </div>
     </article>
 @endsection

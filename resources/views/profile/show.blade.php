@@ -32,6 +32,9 @@
                 action="{{ route('profile.update_password') }}"
             >
                 @csrf
+
+                <input type="hidden" name="email" value="{{ auth()->user()->email }}">
+
                 <div>
                     <label for="current_password">{{ __('Current Password') }}</label>
                     <div>
@@ -41,7 +44,7 @@
                             name="current_password"
                             type="password"
                             required
-                            autocomplete="current_password"
+                            autocomplete="current-password"
                             aria-describedby="current_password_error"
                         >
                         <x-input-error for="current_password" id="current_password_error" />
@@ -57,7 +60,7 @@
                             name="password"
                             type="password"
                             required
-                            autocomplete="password"
+                            autocomplete="new-password"
                             aria-describedby="password_error"
                         >
                         <x-input-error for="password" id="password_error" />
@@ -73,7 +76,7 @@
                              name="password_confirmation"
                              type="password"
                              required
-                             autocomplete="password_confirmation"
+                             autocomplete="new-password"
                              aria-describedby="password_confirmation_error"
                          >
                         <x-input-error for="password_confirmation" id="password_confirmation_error" />

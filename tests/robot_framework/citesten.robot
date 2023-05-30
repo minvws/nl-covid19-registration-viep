@@ -24,6 +24,17 @@ Suite Teardown  VIEP Suite Teardown
 ${base_url}   localhost:8000
 
 * Test Cases *
+Create new organization
+    [Tags]  org
+    Go To     http://localhost:8000/brba/organisation
+    debug
+    Click    "Nieuwe organisatie aanmaken"
+    Fill Text    id=label    org1
+    Fill Text    id=agb_code    Test123
+    Click    "Aanmaken"
+    Get Text   //body  *=  Created organisation
+
+
 Create a notification
     [Tags]  notifications
     Go To        ${base_url}/general-notifications/create
@@ -55,7 +66,7 @@ Delete a notification
 
 Download and verify pdf after creating brba user
     # When Register BRBA User With Role  norole  user created
-    [Tags]  nuri
+    [Tags]  pdf
     When Register BRBA User With Role  norole  Nieuwe gebruiker aangemaakt
     Then I download and verify the pdf
     
@@ -84,7 +95,7 @@ Sync HPK code
   Should Be True  ${hkpcode_count}==${vaccinebatches_count}  hpkcode count on hpkcode.nl is ${hkpcode_count}, vaccinebatches_count is ${vaccinebatches_count}, they should be equal
   
 Import HPK csv
-  [Tags]  Test2
+  [Tags]  csv
   Go To  ${base_url}/vaccineBatches/importCsv
   Wait Until Network Is Idle
   Upload File By Selector   id=fileSelect   ${EXECDIR}/public/hpk_codes.csv
@@ -145,6 +156,7 @@ Register VIEP User With Role
         IF  "${user_email}"=="default@example.com"  
       ${user_email}   Set Variable  ${role}@example.com
     END  
+    debug
     Fill text  id=name      ${role}
     Fill text  id=email     ${user_email}
     Fill text  id=location  Amsterdam

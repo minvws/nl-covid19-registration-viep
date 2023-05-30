@@ -11,9 +11,6 @@
             <x-screening-table :screening="$screening" :readonly=true />
 
             <x-history-table :historable="$screening" />
-
-            <x-screening-raw-data :screening="$screening" />
-
         </div>
     </article>
 @endsection

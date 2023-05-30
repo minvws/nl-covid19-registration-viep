@@ -8,7 +8,6 @@ Library     PostgreSQLDB
 Library     Process
 Library     String
 Library     RPA.PDF
-
 Force Tags      E2E
 Suite Setup     VIEP Suite Setup
 Suite Teardown  VIEP Suite Teardown
@@ -27,14 +26,43 @@ ${username}       %{VIEP_USERNAME}
 ${password}       %{VIEP_PASSWORD}
 ${otp_secret}     %{OTP_SECRET_VIEP}
 ${kvk_hoofdvestiging_ikea}    33166333
+${string}     id=newButton
 
 * Test Cases *
-#TODO create screening flow testcase with new design
-# Filling in doctors form should add to screening
-#   Get current new screening
-#   Fill doctors form
-#   Check screening
-  
+Add new User to Screening
+    [Tags]    newFlow    screening
+    Set number of new's
+    Fill doctors form
+    Get number of new's
+    Should Be Equal As Integers    ${newBefore +1}    ${newAfter}
+    
+Screening Rejected flow
+    [Tags]  rejectedflow    screening
+    Fill doctors form
+    Set number of rejections 
+    Reject the first new user
+    Get number of rejections
+    Should Be Equal As Integers     ${rejectionBefore +1}    ${RejectedAfter} 
+
+Move to first screening
+    [Tags]    firstFlow    screening
+    Set number of first
+    Get number of first
+    Should Be Equal As Integers     ${firstBefore +1}    ${firstAfter}
+
+Move to second screening  
+    [Tags]    secondFlow    screening
+    Set number of second
+    Accept and check for moving to second form 
+    Get number of second
+    Should Be Equal As Integers    ${secondBefore +1}    ${secondAfter}
+    
+Screening Approved flow
+    [Tags]    approved    screening
+    Set number of approved
+    Approve the first user in second screening 
+    Get number of approved
+    Should Be Equal As Integers    ${approvedBefore +1}    ${approvedAfter}
 
 | * Test Case *                                     |                              | * role *         |  * html_message *
 | Register viep user with norole                    | Register VIEP User With Role | norole           |  U kunt geen gebruiker aanmaken zonder rollen
@@ -66,6 +94,7 @@ Sync HPK code
   ${vaccinebatches_count}  Get Text  \#vaccine-batches-overview>div.pagination>p>span:nth-child(3)
   Should Be True  ${vaccinebatches_count}>=${hkpcode_count}  hpkcode count on hpkcode.nl is ${hkpcode_count}, vaccinebatches_count is ${vaccinebatches_count}, it can not be less than hpkcode count
 
+
 Import HPK csv
   Go To  ${base_url}/vaccineBatches/importCsv
   Wait Until Network Is Idle
@@ -81,6 +110,7 @@ VIEP Suite Setup
 Login With Admin
     New Browser     chromium    headless=${headless}     args=["--ignore-certificate-errors"]
     New Page    ${base_url}
+    Set Browser Timeout  30s
     Fill Text   id=email        ${username}
     Fill Text   id=password     ${password}
     Click       " Inloggen "
@@ -199,6 +229,7 @@ Fill in the aanmelden form as organisation
 Fill doctors form 
     Go To    https://aanmelden.acc.brba.nl/arts
     Fill text   id=name  John
+    Fill text   id=bsn    123456789
     Fill text   id=email  ${username}
     Fill text   id=phone  0612345678
     Fill text   id=expected_vaccinations  1
@@ -211,7 +242,121 @@ Fill doctors form
     Fill text   id=zipcode  1054BW
     Fill text   id=house_number  74
     Fill text   id=practice_phone  0612345678
+    debug
     Click       id=submit
     Get Text    //body  *=  Bevestig aanvraag
     Click       "Bevestig aanvraag" 
     Get Text    //body  *=  Uw aanvraag is succesvol ingediend.
+
+Reject the first new user
+   Click    id=newButton
+   Click     xpath=//tr[1]/td/a[text()=" Details"]
+   Fill Text    id=rejection-reason    Rejected
+   Click        "Verzoek weigeren"
+   Click    css=[href="https://viep.acc.brba.nl/screening/overview"]
+
+Accept and check for moving to second form
+    Click    id=firstButton
+    Click    xpath=//*[@id="main-content"]/article/div/div[2]/table/tbody/tr[1]/td[7]/a
+    Select Options By     css=#screening-table > tbody:nth-child(2) > tr:nth-child(1) > td:nth-child(3) > select          index    1
+    Select Options By     css=#screening-table > tbody:nth-child(2) > tr:nth-child(2) > td:nth-child(3) > select          index    1
+    Select Options By     css=#screening-table > tbody:nth-child(2) > tr:nth-child(3) > td:nth-child(3) > select          index    1
+    Select Options By     css=#screening-table > tbody:nth-child(2) > tr:nth-child(4) > td:nth-child(3) > select          index    1
+    Select Options By     css=#screening-table > tbody:nth-child(2) > tr:nth-child(5) > td:nth-child(3) > select          index    1
+    Select Options By     css=#screening-table > tbody:nth-child(4) > tr:nth-child(1) > td:nth-child(3) > select          index    1
+    Select Options By     css=#screening-table > tbody:nth-child(4) > tr:nth-child(2) > td:nth-child(3) > select          index    1
+    Select Options By     css=#screening-table > tbody:nth-child(4) > tr:nth-child(3) > td:nth-child(3) > select          index    1
+    Select Options By     css=#screening-table > tbody:nth-child(4) > tr:nth-child(4) > td:nth-child(3) > select          index    1
+    Select Options By     css=#screening-table > tbody:nth-child(6) > tr:nth-child(1) > td:nth-child(3) > select          index    1
+    Select Options By     css=#screening-table > tbody:nth-child(6) > tr:nth-child(2) > td:nth-child(3) > select          index    1
+    Select Options By     css=#screening-table > tbody:nth-child(6) > tr:nth-child(3) > td:nth-child(3) > select          index    1
+    Select Options By     css=#screening-table > tbody:nth-child(6) > tr:nth-child(4) > td:nth-child(3) > select          index    1
+    Select Options By     css=#screening-table > tbody:nth-child(6) > tr:nth-child(5) > td:nth-child(3) > select          index    1
+    Select Options By     css=#screening-table > tbody:nth-child(6) > tr:nth-child(6) > td:nth-child(3) > select          index    1
+    Select Options By     css=#screening-table > tbody:nth-child(6) > tr:nth-child(7) > td:nth-child(3) > select          index    1
+    Fill Text    xpath=//*[@id="screening-table-form"]/textarea    Approved
+    Click    css=button[name="check_update"]
+    Click    xpath=//*[@id="screening-todo-form"]/table/tbody/tr[1]/td[1]/input[2]
+    Click    xpath=//*[@id="screening-todo-form"]/table/tbody/tr[2]/td[1]/input[2]
+    Click    xpath=//*[@id="screening-todo-form"]/table/tbody/tr[3]/td[1]/input[2]
+    Click    xpath=//*[@id="screening-todo-form"]/table/tbody/tr[4]/td[1]/input[2]
+    Click    xpath=//*[@id="screening-todo-form"]/table/tbody/tr[5]/td[1]/input[2]
+    Fill Text    xpath=//*[@id="screening-todo-form"]/table/tbody/tr[6]/td[2]/input    MOVE
+    Click    css=button[name="todo_update"]
+    Click    "Verzoek voor tweede screening accepteren"
+
+
+Set number of rejections
+    Go To     ${base_url}/screening/overview/
+    ${Number_Rejection}   Get Text    id=rejectedButton
+    ${Rejection_before}    Get Substring    ${Number_Rejection}    11  13
+    ${Rejection_before_as_integer}    Convert To Integer    ${Rejection_before}
+    Set Suite Variable    ${rejectionBefore}  ${Rejection_before_as_integer}
+      
+
+Get number of rejections  
+    ${Number_Rejection_after}   Get Text      id=rejectedButton
+    ${Rejected_after}    Get Substring    ${Number_Rejection_after}    11    13
+    Set Suite Variable  ${RejectedAfter}  ${Rejected_after}
+
+
+Set number of new's
+    Go To         ${base_url}/screening/overview/
+    ${nbefore}     Get Text     id=newButton
+    ${new_as_string}      Get Substring    ${nbefore}    7    9 
+    ${new_before_int}      Convert To Integer    ${new_as_string}
+    Set Suite Variable    ${newBefore}      ${new_before_int}  
+
+Get number of new's
+    Go To      ${base_url}/screening/overview/
+    ${nafter}    Get Text    id=newButton
+    ${new_after}    Get Substring    ${nafter}    7    9
+    Set Suite Variable    ${new_after}    ${newAfter}
+    
+Set number of first
+    Go To     ${base_url}/screening/overview/
+    ${1st_Before}    Get Text    id=firstButton
+    ${num_b}    Get Substring    ${1st_Before}    8    10
+    ${1st_Before_as_int}    Convert To Integer    ${num_b}
+    Set Suite Variable        ${firstBefore}     ${1st_Before_as_int}
+
+Get number of first
+    Click     id=newButton
+    Click     xpath=//tr[1]/td/a[text()=" Details"]
+    Click     css=[value="Verzoek naar eerste screening verplaatsen"]
+    Click    "Screenings"
+    ${num_a}    Get Text    id=firstButton
+    ${1st_after}    Get Substring    ${num_a}    8    10
+    Set Suite Variable        ${firstAfter}        ${1st_after}
+
+Set number of second
+    Go To     ${base_url}/screening/overview/
+    ${2nd_Before}    Get Text    id=secondButton
+    ${numm}    Get Substring    ${2nd_Before}    8    10
+    ${2nd_Before_as_int}    Convert To Integer    ${numm}
+    Set Suite Variable    ${secondBefore}       ${2nd_Before_as_int} 
+
+Get number of second
+    Go To     ${base_url}/screening/overview/
+    ${2nd_aft}    Get Text      id=secondButton  
+    ${2nd_After}    Get Substring    ${2nd_aft}    8    10
+    Set Suite Variable    ${secondAfter}    ${2nd_After}
+
+Set number of approved
+    Go To     ${base_url}/screening/overview/
+    ${Approve_b}    Get Text    id=approvedButton
+    ${ApproveS}    Get Substring    ${Approve_b}    13    15
+    ${Approve_as_int}    Convert To Integer    ${ApproveS}
+    Set Suite Variable    ${approvedBefore}     ${Approve_as_int}  
+
+Approve the first user in second screening 
+    Click        id=secondButton
+    debug
+    Click        xpath=//*[@id="main-content"]/article/div/div[2]/table/tbody/tr[1]/td[7]/a
+    Click        "Screening goedkeuren"
+
+Get number of approved
+    Go To     ${base_url}/screening/overview/  
+    ${Approved_aftS}    Get Text    id=approvedButton
+    ${Approved_after}    Get Substring    ${Approved_aftS}    13    15
+    Set Suite Variable    ${approvedAfter}    ${Approved_after}
