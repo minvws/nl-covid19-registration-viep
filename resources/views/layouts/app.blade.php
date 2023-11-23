@@ -38,7 +38,7 @@
                         <li><a href="/">{{__('Home')}}</a></li>
 
                         @role([\App\Role::BRBA_PASSWORD_RESET])
-                        <x-nav-item :route="'brba.accountjob.overview'">{{__('Reset requests')}}<span class="message-counter" aria-label="Nieuwe reset requests"><x-account-request-count/></span></x-nav-item>
+                        <x-nav-item :route="'brba.accountjob.overview'">{{__('Account requests')}}<span class="message-counter" aria-label="Nieuwe reset requests"><x-account-request-count/></span></x-nav-item>
                         @endrole
 
                         @role([\App\Role::SCREENING])
