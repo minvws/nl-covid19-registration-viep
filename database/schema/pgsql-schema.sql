@@ -435,3 +435,18 @@ SET title = CONCAT('{"nl":' , title, '}')::json,
 -- Wie    : Joshua Thijssen
 
 alter table public.brba_users add org_name varchar(255);
+-- Datum  : 24-04-2023
+-- Waarom : Remove BSN from screening data
+-- Wie    : Rick Lambrechts
+
+UPDATE screening 
+SET request_data = request_data::jsonb - 'bsn';
+-- Datum : 18-01-2024
+-- Waarom : Recreate screening_status_check with rescreen constrain
+-- Wie   : Steve Pronk
+
+ALTER TABLE screening
+    drop constraint screening_status_check,
+    add constraint screening_status_check
+        check ((status)::text = ANY
+            (ARRAY [('new'::character varying)::text, ('first'::character varying)::text, ('second'::character varying)::text, ('approved'::character varying)::text, ('rejected'::character varying)::text, ('rescreen'::character varying)::text]));
