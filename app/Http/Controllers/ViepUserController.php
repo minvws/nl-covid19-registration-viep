@@ -81,10 +81,12 @@ class ViepUserController extends BaseController
      */
     public function create()
     {
+        $ampUploadEnabled = $this->sftpUploadService->isEnabled() && config('feature-flag.amp_upload_enabled');
+
         return view('users.viep.create')
             ->with('hasDeliveryInformation', !empty($this->hasDeliveryInformation))
             ->with('availableRoles', User::$availableRoles)
-            ->with('ampUploadEnabled', $this->sftpUploadService->isEnabled())
+            ->with('ampUploadEnabled', $ampUploadEnabled)
         ;
     }
 
@@ -140,11 +142,13 @@ class ViepUserController extends BaseController
     {
         $user = User::findOrFail($id);
 
+        $ampUploadEnabled = $this->sftpUploadService->isEnabled() && config('feature-flag.amp_upload_enabled');
+
         return view('users.viep.edit')
             ->with('availableRoles', User::$availableRoles)
             ->with('hasDeliveryInformation', !empty($this->hasDeliveryInformation))
             ->with('user', $user)
-            ->with('ampUploadEnabled', $this->sftpUploadService->isEnabled())
+            ->with('ampUploadEnabled', $ampUploadEnabled)
         ;
     }
 

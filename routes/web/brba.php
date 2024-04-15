@@ -68,13 +68,15 @@ Route::middleware(['auth:web', 'password', 'active'])->group(function () {
                 ->name('brba.organisation.update');
         });
 
-        Route::middleware('role:' . Role::BRBA_PASSWORD_RESET)->group(function () {
-            Route::get('/brba/accountjob', [BrbaAccountJobController::class, 'overview'])
-                ->name('brba.accountjob.overview');
-            Route::post('/brba/accountjob/{id}/accept', [BrbaAccountJobController::class, 'accept'])
-                ->name('brba.accountjob.accept');
-            Route::post('/brba/accountjob/{id}/reject', [BrbaAccountJobController::class, 'reject'])
-                ->name('brba.accountjob.reject');
+        Route::middleware('config:feature-flag.brba_requests_enabled')->group(function () {
+            Route::middleware('role:' . Role::BRBA_PASSWORD_RESET)->group(function () {
+                Route::get('/brba/accountjob', [BrbaAccountJobController::class, 'overview'])
+                    ->name('brba.accountjob.overview');
+                Route::post('/brba/accountjob/{id}/accept', [BrbaAccountJobController::class, 'accept'])
+                    ->name('brba.accountjob.accept');
+                Route::post('/brba/accountjob/{id}/reject', [BrbaAccountJobController::class, 'reject'])
+                    ->name('brba.accountjob.reject');
+            });
         });
 
         Route::middleware('role:' . Role::HPK_CODE_MANAGEMENT)->group(function () {

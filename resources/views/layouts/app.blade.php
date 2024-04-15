@@ -37,13 +37,17 @@
                     <ul>
                         <li><a href="/">{{__('Home')}}</a></li>
 
+                        @if (config('feature-flag.brba_requests_enabled'))
                         @role([\App\Role::BRBA_PASSWORD_RESET])
                         <x-nav-item :route="'brba.accountjob.overview'">{{__('Account requests')}}<span class="message-counter" aria-label="Nieuwe reset requests"><x-account-request-count/></span></x-nav-item>
                         @endrole
+                        @endif
 
+                        @if (config('feature-flag.brba_screening_enabled'))
                         @role([\App\Role::SCREENING])
                         <x-nav-item :route="'screening.overview'">{{__('Screenings')}}<span class="message-counter" aria-label="Nieuwe screenings"><x-screening-count/></span></x-nav-item>
                         @endrole
+                        @endif
 
                         @role([\App\Role::HPK_CODE_MANAGEMENT])
                         <x-nav-item :route="'vaccineBatches.overview'">{{__('HPK Codes')}}</x-nav-item>

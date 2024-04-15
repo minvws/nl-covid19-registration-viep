@@ -81,11 +81,13 @@ class BrbaUserController extends BaseController
      */
     public function create()
     {
+        $ampUploadEnabled = $this->sftpUploadService->isEnabled() && config('feature-flag.amp_upload_enabled');
+
         return view('users.brba.create')
             ->with('hasDeliveryInformation', !empty($this->hasDeliveryInformation))
             ->with('availableRoles', BrbaUser::$availableRoles)
             ->with('organisations', $this->apiService->getOrganisations())
-            ->with('ampUploadEnabled', $this->sftpUploadService->isEnabled())
+            ->with('ampUploadEnabled', $ampUploadEnabled)
         ;
     }
 
@@ -136,12 +138,14 @@ class BrbaUserController extends BaseController
         // synchronize user data from BRBA, in case it has change in the meantime
         $this->apiService->syncBrbaUser($user);
 
+        $ampUploadEnabled = $this->sftpUploadService->isEnabled() && config('feature-flag.amp_upload_enabled');
+
         return view('users.brba.edit')
             ->with('availableRoles', BrbaUser::$availableRoles)
             ->with('hasDeliveryInformation', !empty($this->hasDeliveryInformation))
             ->with('organisations', $this->apiService->getOrganisations())
             ->with('user', $user)
-            ->with('ampUploadEnabled', $this->sftpUploadService->isEnabled())
+            ->with('ampUploadEnabled', $ampUploadEnabled)
         ;
     }
 

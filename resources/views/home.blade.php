@@ -38,9 +38,11 @@
                         @role([\App\Role::BRBA_PASSWORD_RESET])
                         <li><a href="{{ route('brba.accountjob.overview') }}">{{__('Password reset')}}</a></li>
                         @endrole
+                        @if (config('feature-flag.brba_screening_enabled'))
                         @role([\App\Role::SCREENING])
                         <li><a href="{{ route('screening.overview') }}">{{__('Screenings')}}</a></li>
                         @endrole
+                        @endif
                     </ul>
                 </nav>
             </div>
