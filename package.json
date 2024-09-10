@@ -17,20 +17,20 @@
     },
     "dependencies": {
         "base-64": "^1.0.0",
-        "libsodium-wrappers": "^0.7.13"
+        "libsodium-wrappers": "^0.7.15"
     },
     "devDependencies": {
         "@minvws/manon": "3.0.1",
-        "axios": "^1.6",
-        "better-npm-audit": "^3.7.3",
-        "eslint": "^8.57.0",
+        "axios": "^1.7",
+        "better-npm-audit": "^3.11.0",
+        "eslint": "^9.10.0",
         "eslint-config-prettier": "^9.1.0",
-        "eslint-plugin-compat": "^4.2.0",
-        "eslint-plugin-prettier": "^5.1.3",
+        "eslint-plugin-compat": "^6.0.0",
+        "eslint-plugin-prettier": "^5.2.1",
         "esprima": "^4.0.1",
         "laravel-mix": "^6.0.49",
         "lodash": "^4.17.19",
-        "postcss": "^8.4.38",
-        "sass": "^1.75.0"
+        "postcss": "^8.4.45",
+        "sass": "^1.78.0"
     }
 }
