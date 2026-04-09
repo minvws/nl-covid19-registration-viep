@@ -8,15 +8,15 @@ on:
 
 jobs:
   composer-install:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
 
     strategy:
       max-parallel: 3
       matrix:
-        php-versions: [ '8.0' ]
+        php-versions: [ '8.2' ]
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/cache@v3
+      - uses: actions/checkout@v6
+      - uses: actions/cache@v4
         with:
           path: vendor/
           key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
@@ -34,12 +34,12 @@ jobs:
   robot-tests:
     needs:
       - composer-install
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
 
     strategy:
       max-parallel: 3
       matrix:
-        php-versions: [ '8.0' ]
+        php-versions: [ '8.2' ]
     services:
       postgres:
         image: postgres:12.5
@@ -52,13 +52,13 @@ jobs:
         options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v6
     - name: Install PHP
       uses: shivammathur/setup-php@master
       with:
         php-version: ${{ matrix.php-versions }}
         extensions: xdebug, pgsql
-    - uses: actions/cache@v3
+    - uses: actions/cache@v4
       with:
         path: vendor/
         key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
@@ -77,6 +77,8 @@ jobs:
       run: openssl req -new -x509 -subj /CN=Ontvanger -keyout yubi.key -out yubi.pem -nodes
     - name: Build FE
       run: npm ci && npm run build
+    - name: Migrate and seed database
+      run: php artisan migrate:fresh --seed
     - name: Run Laravel Server
       env:
         APP_DEBUG: false
@@ -96,25 +98,23 @@ jobs:
         KEY_YUBI_TEST: ${{ github.workspace }}/yubi.key
         KEY_TEST: ${{ github.workspace }}/ontvanger.key
       run: php artisan serve > /dev/null 2>&1 &
-    - name: Migrate and seed database
-      run: php artisan migrate:fresh --seed
     - name: log .env
       run: cat .env
-    - name: Set up Python 3.8.5
-      uses: actions/setup-python@v4
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v6
       with:
-        python-version: "3.8.5"
+        python-version: "3.12"
     - name: Install Robot Framework dependencies
       run: |
         sudo apt-get install --reinstall libpq-dev
-        python -m pip install --upgrade pip
+        python -m pip install --upgrade "pip>=23.2.1"
         pip install -r tests/robot_framework/requirements.txt
         rfbrowser init
     - name: Execute tests (Robot Framework)
       run: |
         python -m robot -d tests/robot_framework/results -x outputxunit.xml -i CI -v headless:true tests/robot_framework
     - name: Upload RF test results
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v5
       if: always()
       with:
         name: reports

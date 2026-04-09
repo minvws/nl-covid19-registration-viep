@@ -25,9 +25,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
-use MinVWS\Logging\Laravel\Events\Logging\AccountChangeLogEvent;
-use MinVWS\Logging\Laravel\Events\Logging\ActivateAccountLogEvent;
-use MinVWS\Logging\Laravel\Events\Logging\ResetCredentialsLogEvent;
+use MinVWS\AuditLogger\Events\Logging\AccountChangeLogEvent;
+use MinVWS\AuditLogger\Events\Logging\ActivateAccountLogEvent;
+use MinVWS\AuditLogger\Events\Logging\ResetCredentialsLogEvent;
 use MinVWS\Logging\Laravel\LogService;
 
 /**

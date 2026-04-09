@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Casts\LowerCast;
+use App\Models\Traits\HasAdminCreatedByField;
 use App\Models\Traits\HasUuidField;
 use App\Role;
 use Illuminate\Auth\Authenticatable;
@@ -18,7 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\Access\Authorizable;
-use MinVWS\Logging\Laravel\Contracts\LoggableUser;
+use MinVWS\AuditLogger\Contracts\LoggableUser;
 
 /**
  * App\Models\User
@@ -61,7 +62,6 @@ use MinVWS\Logging\Laravel\Contracts\LoggableUser;
  * @method static \Illuminate\Database\Eloquent\Builder|User newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|User newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|User query()
- * @method static Builder|AbstractUser sortable($defaultParameters = null)
  * @method static \Illuminate\Database\Eloquent\Builder|User whereActive($value)
  * @method static \Illuminate\Database\Eloquent\Builder|User whereAddress($value)
  * @method static \Illuminate\Database\Eloquent\Builder|User whereAdminCreatedBy($value)
@@ -100,6 +100,7 @@ class User extends AbstractUser implements
     use CanResetPassword;
     use MustVerifyEmail;
     use HasUuidField;
+    use HasAdminCreatedByField;
     use HasFactory;
 
     /**
@@ -123,7 +124,7 @@ class User extends AbstractUser implements
     /**
      * The attributes that are mass assignable.
      *
-     * @var string[]
+     * @var list<string>
      */
     protected $fillable = [
         'name',
@@ -140,7 +141,7 @@ class User extends AbstractUser implements
     /**
      * The attributes that should be hidden for arrays.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     protected $hidden = [
         'password',
@@ -191,5 +192,28 @@ class User extends AbstractUser implements
     public function histories(): History|MorphMany
     {
         return $this->morphMany(History::class, 'historable');
+    }
+
+    public function getAuditId(): string
+    {
+        return $this->id;
+    }
+
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    /**
+     * @return array<string>
+     */
+    public function getRoles(): array
+    {
+        return $this->roles ?? [];
+    }
+
+    public function getEmail(): string
+    {
+        return $this->email;
     }
 }

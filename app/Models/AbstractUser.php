@@ -15,7 +15,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\App;
 use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
 use Laravel\Fortify\TwoFactorAuthenticatable;
-use MinVWS\Logging\Laravel\Contracts\LoggableUser;
+use MinVWS\AuditLogger\Contracts\LoggableUser;
 use Kyslik\ColumnSortable\Sortable;
 
 /**
@@ -70,7 +70,7 @@ abstract class AbstractUser extends Model implements LoggableUser
     /**
      * The attributes that are mass assignable.
      *
-     * @var string[]
+     * @var list<string>
      */
     protected $fillable = [];
 
@@ -83,7 +83,7 @@ abstract class AbstractUser extends Model implements LoggableUser
     /**
      * The attributes that should be hidden for arrays.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     protected $hidden = [
         'password',

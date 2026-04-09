@@ -36,7 +36,7 @@
 @use "@minvws/manon/article-content-wrapper";
 
 /* Navigation */
-@use "@minvws/manon/header-navigation";
+@use "../manon-override/manon-header-navigation-fix";
 @use "@minvws/manon/header-navigation-content-wrapper";
 
 /* Text */

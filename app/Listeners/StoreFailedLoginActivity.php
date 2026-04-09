@@ -7,7 +7,7 @@ namespace App\Listeners;
 use App\Models\User;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Support\Facades\Log;
-use MinVWS\Logging\Laravel\Events\Logging\UserLoginLogEvent;
+use MinVWS\AuditLogger\Events\Logging\UserLoginLogEvent;
 use MinVWS\Logging\Laravel\LogService;
 
 /**
@@ -49,7 +49,7 @@ class StoreFailedLoginActivity
             ->withData([
                 'user_id' => $user?->id,
                 'user_roles' => $user?->roles,
-                'user_email' => $user?->email ?? $event->credentials['email'],
+                'user_email' => $user->email ?? $event->credentials['email'],
                 'partial_password_hash' => substr(hash("sha256", $event->credentials['password']), 0, 16),
             ]));
     }

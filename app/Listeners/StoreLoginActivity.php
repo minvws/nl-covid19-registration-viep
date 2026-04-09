@@ -6,7 +6,7 @@ namespace App\Listeners;
 
 use App\Models\User;
 use Illuminate\Auth\Events\Login;
-use MinVWS\Logging\Laravel\Events\Logging\UserLoginLogEvent;
+use MinVWS\AuditLogger\Events\Logging\UserLoginLogEvent;
 use MinVWS\Logging\Laravel\LogService;
 
 /**

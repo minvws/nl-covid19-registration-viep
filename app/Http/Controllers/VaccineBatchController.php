@@ -37,8 +37,10 @@ class VaccineBatchController extends BaseController
     public function overview(Request $request)
     {
         try {
+            /** @var Collection<int, array<string, mixed>> $vaccineBatches */
             $vaccineBatches = collect($this->apiService->getVaccineBatches());
         } catch (\GuzzleHttp\Exception\GuzzleException) {
+            /** @var Collection<int, array<string, mixed>> $vaccineBatches */
             $vaccineBatches = collect([]);
             $apiError = true;
         }
@@ -50,20 +52,24 @@ class VaccineBatchController extends BaseController
         }
 
         /** @var Collection $hpkCodes */
-        $hpkCodes = $hpkCodes->map(function ($hpkCode) use (&$vaccineBatches) {
+        $hpkCodes = $hpkCodes->map(function ($hpkCode) use ($vaccineBatches) {
             $hpkCode = (object)$hpkCode;
             $hpkCode->is_synchronised = false;
 
-            $vaccineBatches->where('lot_number', $hpkCode->lot_number)
-                ->where('hpk_code', $hpkCode->hpk_code)
-                ->first(function ($vaccineBatch, $key) use ($vaccineBatches, $hpkCode) {
-                    $vaccineBatch['is_synchronised'] = true;
-                    $vaccineBatches->put($key, $vaccineBatch);
+            $matchingBatches = $vaccineBatches->where('lot_number', $hpkCode->lot_number)
+                ->where('hpk_code', $hpkCode->hpk_code);
 
-                    $hpkCode->is_synchronised = true;
+            if ($matchingBatches->isNotEmpty()) {
+                foreach ($matchingBatches as $key => $vaccineBatch) {
+                    if (is_array($vaccineBatch)) {
+                        $vaccineBatch['is_synchronised'] = true;
+                        $vaccineBatches->put($key, $vaccineBatch);
 
-                    return $vaccineBatch;
-                });
+                        $hpkCode->is_synchronised = true;
+                    }
+                    break; // Only process the first match
+                }
+            }
 
             return $hpkCode;
         });

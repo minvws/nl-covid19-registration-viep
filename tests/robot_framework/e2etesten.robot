@@ -64,7 +64,7 @@ Screening Approved flow
     Get number of approved
     Should Be Equal As Integers    ${approvedBefore +1}    ${approvedAfter}
 
-| * Test Case *                                     |                              | * role *         |  * html_message *
+| * Test Cases *                                    |                              | * role *         |  * html_message *
 | Register viep user with norole                    | Register VIEP User With Role | norole           |  U kunt geen gebruiker aanmaken zonder rollen
 | Register viep user with admin                     | Register VIEP User With Role | admin            |  Nieuwe gebruiker aangemaakt
 | Register viep user with viep user management      | Register VIEP User With Role | specimen         |  Nieuwe gebruiker aangemaakt

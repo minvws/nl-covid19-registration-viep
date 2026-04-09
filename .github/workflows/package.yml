@@ -8,14 +8,14 @@ on:
 jobs:
   build:
 
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Set env
         run: echo "RELEASE_VERSION=${GITHUB_REF#refs/*/}" >> $GITHUB_ENV
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v6
       - name: Install Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v6
         with:
           node-version: '16'
       - name: Install npm dependencies
@@ -23,7 +23,7 @@ jobs:
       - name: Install PHP
         uses: shivammathur/setup-php@master
         with:
-          php-version: 8.0
+          php-version: 8.2
       - name: Composer install (for indexing of vendor blade classes)
         env:
           COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ secrets.REPO_READ_ONLY_TOKEN }}"}}'
@@ -45,7 +45,7 @@ jobs:
       - name: Create tar
         run: tar -czf viep_${{ env.RELEASE_VERSION }}.tar.gz ./app ./bootstrap ./config ./database ./lang ./public ./resources ./routes ./storage ./vendor ./composer.json ./.db_requirements
       - name: Upload release tar
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v5
         with:
           name: viep_${{ env.RELEASE_VERSION }}
           path: viep_${{ env.RELEASE_VERSION }}.tar.gz

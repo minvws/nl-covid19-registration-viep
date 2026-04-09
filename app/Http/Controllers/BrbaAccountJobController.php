@@ -57,7 +57,7 @@ class BrbaAccountJobController extends BaseController
         }
 
         $user = Auth::user();
-        $this->apiService->acceptAccountJob($jobId, $user?->email ?? '');
+        $this->apiService->acceptAccountJob($jobId, $user->email ?? '');
 
         /** @var User $loggedInUser */
         $loggedInUser = Auth::user();
@@ -79,7 +79,7 @@ class BrbaAccountJobController extends BaseController
     {
         $user = Auth::user();
         $job = $this->apiService->fetchAccountJob($jobId);
-        $this->apiService->rejectAccountJob($jobId, $user?->email ?? '');
+        $this->apiService->rejectAccountJob($jobId, $user->email ?? '');
 
         // Basically do nothing with the request, just reject it.
 

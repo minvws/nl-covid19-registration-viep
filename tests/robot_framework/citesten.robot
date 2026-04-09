@@ -72,7 +72,7 @@ Download and verify pdf after creating brba user
     
 
 
-| * Test Case *                                     |                              | * role *         |  * html_message *
+| * Test Cases *                                    |                              | * role *         |  * html_message *
 | Register viep user with norole                    | Register VIEP User With Role | norole           |  U kunt geen gebruiker aanmaken zonder rollen
 | Register viep user with admin                     | Register VIEP User With Role | admin            |  Nieuwe gebruiker aangemaakt
 | Register viep user with viep user management      | Register VIEP User With Role | specimen         |  Nieuwe gebruiker aangemaakt
@@ -118,7 +118,7 @@ Create VIEP Admin User
     Run Process      ${command}     shell=True  alias=create_admin
     ${stdout}        ${stderr}      Get Process Result  create_admin  stdout=True  stderr=True
     Should Be Empty  ${stderr}      Error creating admin: ${stderr}
-    ${otp_code}      Get Regexp Matches  ${stdout}  [A-Z0-9]{16}
+    ${otp_code}      Get Regexp Matches  ${stdout}  [A-Z0-9]{32}
     Should Not Be Empty  ${otp_code}  No otp code found in: ${stdout}
     Set Suite Variable   ${otp_code}  ${otp_code[0]}
 

@@ -9,7 +9,7 @@ use App\Models\AbstractUser;
 use App\Models\HasAmpCode;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
-use MinVWS\Logging\Laravel\Events\Logging\AmpUploadEvent;
+use MinVWS\AuditLogger\Events\Logging\AmpUploadEvent;
 use MinVWS\Logging\Laravel\LogService;
 
 class AmpService

@@ -1,6 +1,8 @@
 pyotp
-robotframework-browser 
-robotframework-debugLibrary 
+robotframework>=7.0
+robotframework-browser>=18.0
+robotframework-requests
+robotframework-debugLibrary
 robotframework-otp
 robotframework-postgresqldb
 rpaframework-pdf

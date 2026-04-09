@@ -51,7 +51,7 @@ class AuditLog extends Model
     /**
      * The attributes that are mass assignable.
      *
-     * @var string[]
+     * @var list<string>
      */
     protected $fillable = [
         'email',

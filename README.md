@@ -127,3 +127,11 @@ docker-compose exec nl-covid19-registration-viep php artisan user:admin 'user@ex
   This is caused by a container with the same name already being created by nl-covid19-registration-web. To resolve, run `docker container rm [...]` for the container mentioned in the message.
 
 [laravel-docs]: https://laravel.com/docs/8.x
+
+## Licensing
+
+The source code of this NL COVID19 Registration WEB Portal is released under the [EUPL license](./LICENSES/EUPL-1.2.txt).
+The documentation is released under the [CC0 license](./LICENSES/CC0-1.0.txt).
+The EUPL 1.2 and the CC0 do not apply to photos, videos, infographics, fonts or other forms of media.
+
+Please see the [REUSE.toml](./REUSE.toml) file for more details, which follows the [Reuse specfication](https://reuse.software/spec/).

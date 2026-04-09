@@ -453,7 +453,7 @@ class ApiService implements ApiServiceInterface
             ],
         ]);
 
-        if ($response->getStatusCode() != 200) {
+        if ($response->getStatusCode() !== 200) {
             Log::warning('Could not accept account job from API', [
                 'account-job-id' => $id,
                 'http_code' => $response->getStatusCode(),
@@ -462,7 +462,7 @@ class ApiService implements ApiServiceInterface
             return false;
         }
 
-        return $response->getStatusCode() == 200;
+        return true;
     }
 
     public function rejectAccountJob(string $id, string $email): bool
@@ -474,7 +474,7 @@ class ApiService implements ApiServiceInterface
             ],
         ]);
 
-        if ($response->getStatusCode() != 200) {
+        if ($response->getStatusCode() !== 200) {
             Log::warning('Could not reject account job from API', [
                 'account-job-id' => $id,
                 'http_code' => $response->getStatusCode(),
@@ -483,7 +483,7 @@ class ApiService implements ApiServiceInterface
             return false;
         }
 
-        return $response->getStatusCode() == 200;
+        return true;
     }
 
     public function updateOrganisation(string $id, string $agbCode, string $label): bool
@@ -496,7 +496,7 @@ class ApiService implements ApiServiceInterface
             ],
         ]);
 
-        if ($response->getStatusCode() != 200) {
+        if ($response->getStatusCode() !== 200) {
             Log::warning('Could not update organisation in API', [
                 'organisation-id' => $id,
                 'http_code' => $response->getStatusCode(),
@@ -505,7 +505,7 @@ class ApiService implements ApiServiceInterface
             return false;
         }
 
-        return $response->getStatusCode() == 200;
+        return true;
     }
 
     public function createOrganisation(string $agbCode, string $label): bool
@@ -519,7 +519,7 @@ class ApiService implements ApiServiceInterface
             ],
         ]);
 
-        if ($response->getStatusCode() != 200) {
+        if ($response->getStatusCode() !== 200) {
             Log::warning('Could not create organisation in API', [
                 'http_code' => $response->getStatusCode(),
                 'response' => $response->getBody()->getContents(),
@@ -527,7 +527,7 @@ class ApiService implements ApiServiceInterface
             return false;
         }
 
-        return $response->getStatusCode() == 200;
+        return true;
     }
 
     public function createGeneralNotification(GeneralNotification $generalNotification): bool
@@ -553,7 +553,7 @@ class ApiService implements ApiServiceInterface
             ],
         ]);
 
-        if ($response->getStatusCode() != 200) {
+        if ($response->getStatusCode() !== 200) {
             Log::warning('Could not create general notification in API', [
                 'general-notification-uuid' => $generalNotification->uuid,
                 'http_code' => $response->getStatusCode(),
@@ -562,7 +562,7 @@ class ApiService implements ApiServiceInterface
             return false;
         }
 
-        return $response->getStatusCode() == 200;
+        return true;
     }
 
     public function updateGeneralNotification(GeneralNotification $generalNotification): bool
@@ -587,7 +587,7 @@ class ApiService implements ApiServiceInterface
             ],
         ]);
 
-        if ($response->getStatusCode() != 200) {
+        if ($response->getStatusCode() !== 200) {
             Log::warning('Could not update general notification in API', [
                 'general-notification-uuid' => $generalNotification->uuid,
                 'http_code' => $response->getStatusCode(),
@@ -596,7 +596,7 @@ class ApiService implements ApiServiceInterface
             return false;
         }
 
-        return $response->getStatusCode() == 200;
+        return true;
     }
 
     public function deleteGeneralNotification(GeneralNotification $generalNotification): bool
@@ -605,7 +605,7 @@ class ApiService implements ApiServiceInterface
             'http_errors' => false,
         ]);
 
-        if ($response->getStatusCode() != 200) {
+        if ($response->getStatusCode() !== 200) {
             Log::warning('Could not delete general notification in API', [
                 'general-notification-uuid' => $generalNotification->uuid,
                 'http_code' => $response->getStatusCode(),
@@ -614,7 +614,7 @@ class ApiService implements ApiServiceInterface
             return false;
         }
 
-        return $response->getStatusCode() == 200;
+        return true;
     }
 
     /**
@@ -631,7 +631,7 @@ class ApiService implements ApiServiceInterface
                 'query' => [],
             ]);
 
-            if ($response->getStatusCode() != 200) {
+            if ($response->getStatusCode() !== 200) {
                 Log::warning('Could not get account requests from API', [
                     'since' => $since,
                     'http_code' => $response->getStatusCode(),

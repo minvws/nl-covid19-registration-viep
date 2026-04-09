@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Casts\LowerCast;
+use App\Models\Traits\HasAdminCreatedByField;
 use App\Models\Traits\HasUuidField;
 use App\Role;
 use Illuminate\Auth\Authenticatable;
@@ -16,7 +17,7 @@ use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\Access\Authorizable;
-use MinVWS\Logging\Laravel\Contracts\LoggableUser;
+use MinVWS\AuditLogger\Contracts\LoggableUser;
 
 /**
  * App\Models\BrbaUser
@@ -61,7 +62,6 @@ use MinVWS\Logging\Laravel\Contracts\LoggableUser;
  * @method static \Illuminate\Database\Eloquent\Builder|BrbaUser newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|BrbaUser newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder|BrbaUser query()
- * @method static Builder|AbstractUser sortable($defaultParameters = null)
  * @method static \Illuminate\Database\Eloquent\Builder|BrbaUser whereActive($value)
  * @method static \Illuminate\Database\Eloquent\Builder|BrbaUser whereAddress($value)
  * @method static \Illuminate\Database\Eloquent\Builder|BrbaUser whereAdminCreatedBy($value)
@@ -102,6 +102,7 @@ class BrbaUser extends AbstractUser implements
     use CanResetPassword;
     use MustVerifyEmail;
     use HasUuidField;
+    use HasAdminCreatedByField;
 
     /**
       * The QR prefix for QR codes generated for users of this class
@@ -124,7 +125,7 @@ class BrbaUser extends AbstractUser implements
     /**
      * The attributes that are mass assignable.
      *
-     * @var string[]
+     * @var list<string>
      */
     protected $fillable = [
         'name',
@@ -145,7 +146,7 @@ class BrbaUser extends AbstractUser implements
     /**
      * The attributes that should be hidden for arrays.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     protected $hidden = [
         'remember_token',
@@ -202,5 +203,28 @@ class BrbaUser extends AbstractUser implements
         }
 
         return json_decode(decrypt($this->two_factor_recovery_codes), true);
+    }
+
+    public function getAuditId(): string
+    {
+        return $this->id;
+    }
+
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    /**
+     * @return array
+     */
+    public function getRoles(): array
+    {
+        return $this->roles ?? [];
+    }
+
+    public function getEmail(): string
+    {
+        return $this->email;
     }
 }

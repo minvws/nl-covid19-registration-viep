@@ -53,7 +53,7 @@ class BrbaCredential extends Model
     /**
      * The attributes that are mass assignable.
      *
-     * @var string[]
+     * @var list<string>
      */
     protected $fillable = [
         'amp_code',

@@ -1,7 +1,9 @@
 /node_modules
 /public/hot
+/public/build
 /public/storage
 /storage/*.key
+/storage/debugbar
 /vendor
 .env
 .env.backup
@@ -12,7 +14,6 @@ npm-debug.log
 yarn-error.log
 /ssl
 public/js/app.js*
-public/mix-manifest.json
 /env
 /tests/robot_framework/results
 _ide_helper.php

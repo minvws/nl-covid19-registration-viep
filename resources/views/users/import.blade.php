@@ -23,7 +23,7 @@
             </ol>
         </div>
 
-        <img src="/img/excel-upload.jpg" alt="excel screenshot">
+        <img src="{{ asset('img/excel-upload.jpg') }}" alt="excel screenshot">
     </div>
 </article>
 

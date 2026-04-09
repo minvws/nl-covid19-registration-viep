@@ -10,7 +10,7 @@ use App\Models\BrbaUser;
 use App\Models\User;
 use App\Services\Api\ApiServiceInterface;
 use Illuminate\Support\Facades\Auth;
-use MinVWS\Logging\Laravel\Events\Logging\UserCreatedLogEvent;
+use MinVWS\AuditLogger\Events\Logging\UserCreatedLogEvent;
 use MinVWS\Logging\Laravel\LogService;
 
 class UserService

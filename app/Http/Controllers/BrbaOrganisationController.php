@@ -15,8 +15,8 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
-use MinVWS\Logging\Laravel\Events\Logging\OrganisationChangeLogEvent;
-use MinVWS\Logging\Laravel\Events\Logging\OrganisationCreatedLogEvent;
+use MinVWS\AuditLogger\Events\Logging\OrganisationChangeLogEvent;
+use MinVWS\AuditLogger\Events\Logging\OrganisationCreatedLogEvent;
 use MinVWS\Logging\Laravel\LogService;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 

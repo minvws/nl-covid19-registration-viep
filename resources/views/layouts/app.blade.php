@@ -6,18 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config('app.name', '') }}</title>
-    <link rel="preload" media="screen and (min-width: 768px)" href="/huisstijl/img/ro-logo.svg" as="image">
-    <link rel="preload" href="/huisstijl/fonts/RO-SansWebText-Regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/huisstijl/fonts/RO-SansWebText-Bold.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="{{ url('huisstijl/css/pagination.css') }}">
-    <link rel="stylesheet" href="{{ url('css/app.css') }}">
-    <link rel="stylesheet" href="{{ url('css/colors.css') }}">
-    <link href="/huisstijl/img/favicon.ico" rel="shortcut icon">
-    <script defer src="/js/form-help.min.js"></script>
-    <script defer src="/js/navigation.min.js"></script>
-    <script src="{{ url('js/app.js') }}"></script>
-    <script defer src="/js/filters.min.js"></script>
-
+    <link rel="preload" media="screen and (min-width: 768px)" href="{{ asset('huisstijl/img/ro-logo.svg') }}" as="image">
+    <link rel="stylesheet" href="{{ asset('huisstijl/css/pagination.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/colors.css') }}">
+    <link href="{{ asset('huisstijl/img/favicon.ico') }}" rel="shortcut icon">
+    @vite(['resources/js/app.js', 'resources/scss/app.scss'])
+    <script defer src="{{ asset('js/form-help.min.js') }}"></script>
+    <script defer src="{{ asset('js/navigation.min.js') }}"></script>
+    <script defer src="{{ asset('js/filters.min.js') }}"></script>
     @yield('head')
 </head>
 <body>

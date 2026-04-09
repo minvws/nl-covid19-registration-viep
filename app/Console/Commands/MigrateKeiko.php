@@ -181,7 +181,7 @@ class MigrateKeiko extends Command
         $this->key = base64_decode(
             $this->ask(
                 'Please enter keiko NACL_FIELDS_KEY encoded in Base64, leave blank to use DATABASE_AT_REST_KEY:',
-                env('DATABASE_AT_REST_KEY')
+                (string) env('DATABASE_AT_REST_KEY')
             )
         );
 
@@ -400,8 +400,8 @@ class MigrateKeiko extends Command
     {
         config(['database.connections.keiko_db' => [
             'driver' => $this->ask('Please enter keiko_db driver:', 'pgsql'),
-            'host' => $this->ask('Please enter keiko_db host:', env('DB_HOST', '127.0.0.1')),
-            'port' => $this->ask('Please enter keiko_db port:', env('DB_PORT', '5432')),
+            'host' => $this->ask('Please enter keiko_db host:', (string) env('DB_HOST', '127.0.0.1')),
+            'port' => $this->ask('Please enter keiko_db port:', (string) env('DB_PORT', '5432')),
             'database' => $this->ask('Please enter keiko_db database name:', 'keiko_db'),
             'username' => $this->ask('Please enter keiko_db username:'),
             'password' => $this->ask('Please enter keiko_db password:'),
@@ -437,8 +437,8 @@ class MigrateKeiko extends Command
     {
         config(['database.connections.backend_db' => [
             'driver' => $this->ask('Please enter backend_db driver:', 'pgsql'),
-            'host' => $this->ask('Please enter backend_db host:', env('DB_HOST', '127.0.0.1')),
-            'port' => $this->ask('Please enter backend_db port:', env('DB_PORT', '5432')),
+            'host' => $this->ask('Please enter backend_db host:', (string) env('DB_HOST', '127.0.0.1')),
+            'port' => $this->ask('Please enter backend_db port:', (string) env('DB_PORT', '5432')),
             'database' => $this->ask('Please enter backend_db database name:', 'backend_db'),
             'username' => $this->ask('Please enter backend_db username:'),
             'password' => $this->ask('Please enter backend_db password:'),
