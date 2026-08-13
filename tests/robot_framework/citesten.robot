@@ -27,7 +27,6 @@ ${base_url}   localhost:8000
 Create new organization
     [Tags]  org
     Go To     http://localhost:8000/brba/organisation
-    debug
     Click    "Nieuwe organisatie aanmaken"
     Fill Text    id=label    org1
     Fill Text    id=agb_code    Test123
@@ -97,9 +96,7 @@ Sync HPK code
 Import HPK csv
   [Tags]  csv
   Go To  ${base_url}/vaccineBatches/importCsv
-  Wait Until Network Is Idle
   Upload File By Selector   id=fileSelect   ${EXECDIR}/public/hpk_codes.csv
-  Wait Until Network Is Idle
   Click  "Importeer"
   Get Text   //body  *=  Nieuwe vaccinatie batch(es) aangemaakt
   
@@ -156,7 +153,6 @@ Register VIEP User With Role
         IF  "${user_email}"=="default@example.com"  
       ${user_email}   Set Variable  ${role}@example.com
     END  
-    debug
     Fill text  id=name      ${role}
     Fill text  id=email     ${user_email}
     Fill text  id=location  Amsterdam

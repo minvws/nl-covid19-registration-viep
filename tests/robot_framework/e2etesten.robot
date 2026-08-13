@@ -97,9 +97,7 @@ Sync HPK code
 
 Import HPK csv
   Go To  ${base_url}/vaccineBatches/importCsv
-  Wait Until Network Is Idle
   Upload File By Selector   id=fileSelect   ${EXECDIR}/public/hpk_codes.csv  #lot nummer moet uniek zijn
-  Wait Until Network Is Idle
   Click  "Importeer"
   Get Text   //body  *=  Nieuwe vaccinatie batch(es) aangemaakt
 
@@ -242,7 +240,6 @@ Fill doctors form
     Fill text   id=zipcode  1054BW
     Fill text   id=house_number  74
     Fill text   id=practice_phone  0612345678
-    debug
     Click       id=submit
     Get Text    //body  *=  Bevestig aanvraag
     Click       "Bevestig aanvraag" 
@@ -351,7 +348,6 @@ Set number of approved
 
 Approve the first user in second screening 
     Click        id=secondButton
-    debug
     Click        xpath=//*[@id="main-content"]/article/div/div[2]/table/tbody/tr[1]/td[7]/a
     Click        "Screening goedkeuren"
 

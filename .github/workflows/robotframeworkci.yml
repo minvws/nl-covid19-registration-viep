@@ -1,10 +1,10 @@
 name: Robot Framework tests
 
 on:
-  push:
-    branches: [ main ]
   pull_request:
-    branches: [ main ]
+  push:
+    branches:
+      - main
 
 jobs:
   composer-install:
@@ -15,8 +15,8 @@ jobs:
       matrix:
         php-versions: [ '8.2' ]
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/cache@v4
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
         with:
           path: vendor/
           key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
@@ -42,7 +42,7 @@ jobs:
         php-versions: [ '8.2' ]
     services:
       postgres:
-        image: postgres:12.5
+        image: postgres:12.22
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -52,13 +52,13 @@ jobs:
         options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
     - name: Install PHP
       uses: shivammathur/setup-php@master
       with:
         php-version: ${{ matrix.php-versions }}
         extensions: xdebug, pgsql
-    - uses: actions/cache@v4
+    - uses: actions/cache@v6
       with:
         path: vendor/
         key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
@@ -101,9 +101,11 @@ jobs:
     - name: log .env
       run: cat .env
     - name: Set up Python 3.12
-      uses: actions/setup-python@v6
+      uses: actions/setup-python@v7
       with:
         python-version: "3.12"
+        cache: 'pip'
+        cache-dependency-path: 'tests/robot_framework/requirements.txt'
     - name: Install Robot Framework dependencies
       run: |
         sudo apt-get install --reinstall libpq-dev
@@ -114,7 +116,7 @@ jobs:
       run: |
         python -m robot -d tests/robot_framework/results -x outputxunit.xml -i CI -v headless:true tests/robot_framework
     - name: Upload RF test results
-      uses: actions/upload-artifact@v5
+      uses: actions/upload-artifact@v7
       if: always()
       with:
         name: reports

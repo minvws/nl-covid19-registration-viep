@@ -18,6 +18,13 @@
                 @csrf
                 <label for="filter">{{__('Keyword')}} <br><small>{{__('You can filter on name, email or roles like "ADMIN" and "VIEP_USER_MANAGEMENT"')}}</small></label>
                 <input id="filter" name="filter" placeholder="{{__('E.g search by username')}}" type="text" value="{{Request::get('filter')}}">
+
+                <label for="active_only">
+                    <input id="active_only" name="active_only" type="checkbox" value="1"
+                        @if (Request::get('active_only') === '1') checked @endif>
+                    {{__('Active users only')}}
+                </label>
+
                 <button type="submit">{{__("Filter")}}</button>
             </form>
         </section>

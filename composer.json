@@ -8,7 +8,7 @@
     "php": "^8.2",
     "ext-json": "*",
     "ext-sodium": "*",
-    "guzzlehttp/guzzle": "^7.4.5",
+    "guzzlehttp/guzzle": "^8.0.2",
     "kyslik/column-sortable": "^8.0",
     "laravel/fortify": "^1.13",
     "laravel/framework": "^10.48.29",
@@ -28,8 +28,6 @@
     "barryvdh/laravel-ide-helper": "^2.10",
     "fakerphp/faker": "^1.9.1",
     "jaschilz/php-coverage-badger": "^2.0",
-    "jorijn/laravel-security-checker": "^2.2",
-    "laravel-lang/lang": "^12.0",
     "laravel/sail": "^1.0.1",
     "minvws/laravel-translation-check": "^1.0",
     "mockery/mockery": "^1.4.4",
@@ -58,7 +56,6 @@
     }
   },
   "scripts": {
-    "install-lang-nl": "cp -fR ./vendor/laravel-lang/lang/locales/nl/*.php lang/nl",
     "post-autoload-dump": [
       "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
       "@php artisan package:discover --ansi"
@@ -72,9 +69,6 @@
     "psalm": "vendor/bin/psalm --config=psalm.xml",
     "phpstan": "vendor/bin/phpstan -c phpstan.neon",
     "phpcs": "phpcs --standard=phpcs.xml"
-  },
-  "scripts-descriptions": {
-    "install-lang-nl": "Move laravel-lang/lang NL files to resources directory"
   },
   "extra": {
     "laravel": {

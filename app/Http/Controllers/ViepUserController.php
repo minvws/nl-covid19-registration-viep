@@ -68,6 +68,10 @@ class ViepUserController extends BaseController
             $builder = $this->addSearchFilter($builder, $filter);
         }
 
+        if ($request->get('active_only') === '1') {
+            $builder->where('active', true);
+        }
+
         $pagelength = $request->get('pagelength', 50);
         $users = $builder->paginate((int)$pagelength);
 
@@ -364,8 +368,11 @@ class ViepUserController extends BaseController
 
         return $builder
             ->select('users.*')
-            ->whereRaw('LOWER(users.email) LIKE ? ', [ $wildcardFilter ])
-            ->orWhereRaw('LOWER(users.name) LIKE ? ', [ $wildcardFilter ])
-            ->orWhereJsonContains('roles', strtoupper($filter));
+            ->where(function (Builder $query) use ($wildcardFilter, $filter) {
+                $query
+                    ->whereRaw('LOWER(users.email) LIKE ? ', [ $wildcardFilter ])
+                    ->orWhereRaw('LOWER(users.name) LIKE ? ', [ $wildcardFilter ])
+                    ->orWhereJsonContains('roles', strtoupper($filter));
+            });
     }
 }

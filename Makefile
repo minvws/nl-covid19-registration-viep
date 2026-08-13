@@ -43,7 +43,7 @@ serve-dev:  ## Start the local development server
 test: ## Runs tests
 	echo "Clearing cache and running tests."
 	php artisan route:clear && php artisan config:clear
-	php artisan security-check:now
+	composer audit
 	vendor/bin/phpstan analyse
 	vendor/bin/phpcs
 	vendor/bin/phpmd app text phpmd.xml
@@ -54,7 +54,7 @@ test: ## Runs tests
 test-php: ## Test PHP
 	echo "Clearing cache and running tests"
 	php artisan route:clear && php artisan config:clear
-	php artisan security-check:now
+	composer audit
 	vendor/bin/phpstan analyse
 	vendor/bin/phpcs
 	vendor/bin/phpmd app text phpmd.xml

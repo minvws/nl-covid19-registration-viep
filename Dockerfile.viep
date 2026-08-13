@@ -17,6 +17,7 @@ RUN apt-get update \
         pdo \
         pdo_pgsql\
         pgsql \
+        sockets \
         zip \
     && apt-get -y autoremove \
     && apt-get clean \
@@ -35,9 +36,6 @@ RUN pecl install xdebug
 
 RUN usermod -u 1000 www-data
 RUN usermod -G staff www-data
-
-# The `artisan db` command requires psql to run :-(
-COPY --from=postgres:12-alpine /usr/local/bin/psql /usr/local/bin/psql
 
 # Allow PHP Composer to be run from inside the Docker container
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
