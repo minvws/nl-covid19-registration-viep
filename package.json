@@ -17,7 +17,7 @@
         "eslint": "^10.8.1",
         "eslint-config-prettier": "^10.1.8",
         "eslint-plugin-compat": "^7.0.2",
-        "eslint-plugin-prettier": "^5.5.5",
+        "eslint-plugin-prettier": "^5.5.7",
         "laravel-vite-plugin": "^3.1.0",
         "lodash": "^4.18.1",
         "sass": "^1.100.0",
